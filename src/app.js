@@ -1,0 +1,385 @@
+// ================= Lanternwood app =================
+const SUBJECTS = [
+  { key: 'reading', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
+  { key: 'math', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
+  { key: 'science', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
+  { key: 'art', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
+  { key: 'health', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
+  { key: 'history', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
+];
+const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
+const PASS = 8, QCOUNT = 10;
+const coinsFor = (lvl, score) => score >= PASS ? 10 + 2 * lvl : 3;
+const PERFECT_BONUS = 15;
+
+// ---------- Shop catalog ----------
+const GAMES = [
+  { id: 'words', subj: 'reading', name: 'Lantern Words', e: '🏮', price: 200, desc: 'Tap the floating lanterns with the right words.' },
+  { id: 'sums', subj: 'math', name: 'Firefly Sums', e: '✨', price: 200, desc: 'Catch the fireflies that make the magic number.' },
+  { id: 'sort', subj: 'science', name: 'Critter Sort', e: '🦔', price: 250, desc: 'Send each critter to its home, fast!' },
+  { id: 'paint', subj: 'art', name: 'Paint Studio', e: '🖌️', price: 300, desc: 'Paint, stamp and save your own pictures.' },
+  { id: 'picnic', subj: 'health', name: 'Picnic Catch', e: '🧺', price: 250, desc: 'Grab the everyday foods for a healthy picnic.' },
+  { id: 'then', subj: 'history', name: 'Time Lanterns', e: '🕰️', price: 250, desc: 'Is it from long ago or today? Catch the right ones!' },
+];
+const PET_COLORS = [{ id: 'mint', name: 'Mint', c: '#bfe7cf', d: '#8cc9a6', price: 0 }, { id: 'peach', name: 'Peach', c: '#ffd3b8', d: '#f0a988', price: 150 }, { id: 'lav', name: 'Lavender', c: '#d9cdf5', d: '#ae9ce0', price: 150 }, { id: 'sky', name: 'Sky', c: '#c8e3f7', d: '#91c0e3', price: 150 }, { id: 'rose', name: 'Rose', c: '#f9c9d8', d: '#e898b2', price: 200 }, { id: 'gold', name: 'Starlight Gold', c: '#ffe9a3', d: '#f0c552', price: 400 }];
+const PET_ACC = [
+  { id: 'bow', slot: 'head', e: '🎀', name: 'Ribbon Bow', price: 90 }, { id: 'cap', slot: 'head', e: '🧢', name: 'Ball Cap', price: 100 }, { id: 'flower', slot: 'head', e: '🌸', name: 'Blossom', price: 120 },
+  { id: 'tophat', slot: 'head', e: '🎩', name: 'Top Hat', price: 160 }, { id: 'grad', slot: 'head', e: '🎓', name: 'Smart Cap', price: 220 }, { id: 'crown', slot: 'head', e: '👑', name: 'Crown', price: 300 },
+  { id: 'glasses', slot: 'face', e: '👓', name: 'Glasses', price: 100 }, { id: 'shades', slot: 'face', e: '🕶️', name: 'Sunglasses', price: 140 },
+  { id: 'scarf', slot: 'neck', e: '🧣', name: 'Cozy Scarf', price: 110 }, { id: 'medal', slot: 'neck', e: '🏅', name: 'Gold Medal', price: 200 },
+  { id: 'bfly', slot: 'friend', e: '🦋', name: 'Butterfly Buddy', price: 150 }, { id: 'bug', slot: 'friend', e: '🐞', name: 'Ladybug Buddy', price: 120 }, { id: 'chick', slot: 'friend', e: '🐤', name: 'Chick Buddy', price: 180 }, { id: 'moth', slot: 'friend', e: '🌟', name: 'Wish Star', price: 260 },
+];
+const PET_FOOD = [{ id: 'berry', e: '🍓', name: 'Berry', price: 10 }, { id: 'carrot', e: '🥕', name: 'Carrot', price: 10 }, { id: 'rice', e: '🍙', name: 'Rice Ball', price: 15 }, { id: 'cookie', e: '🍪', name: 'Cookie', price: 15 }, { id: 'cupcake', e: '🧁', name: 'Cupcake', price: 25 }];
+const VILLAGE = [
+  { id: 'flowers', e: '🌷', name: 'Tulips', price: 40 }, { id: 'sunf', e: '🌻', name: 'Sunflowers', price: 50 }, { id: 'mush', e: '🍄', name: 'Mushroom', price: 50 }, { id: 'oak', e: '🌳', name: 'Oak Tree', price: 70 }, { id: 'pine', e: '🌲', name: 'Pine Tree', price: 70 },
+  { id: 'duck', e: '🦆', name: 'Duck', price: 90 }, { id: 'bunny', e: '🐇', name: 'Bunny', price: 90 }, { id: 'tent', e: '⛺', name: 'Tent', price: 100 }, { id: 'lamp', e: '🏮', name: 'Lantern Post', price: 110 }, { id: 'sheep', e: '🐑', name: 'Sheep', price: 120 },
+  { id: 'hut', e: '🛖', name: 'Cozy Hut', price: 140 }, { id: 'cottage', e: '🏠', name: 'Cottage', price: 180 }, { id: 'deer', e: '🦌', name: 'Deer', price: 180 }, { id: 'ghouse', e: '🏡', name: 'Garden House', price: 250 },
+  { id: 'fountain', e: '⛲', name: 'Fountain', price: 320 }, { id: 'circus', e: '🎪', name: 'Big Top', price: 380 }, { id: 'carousel', e: '🎠', name: 'Carousel', price: 480 }, { id: 'castle', e: '🏰', name: 'Castle', price: 700 },
+];
+const SKY = [{ id: 'stars', e: '✨', name: 'Twinkle Stars', price: 80, pos: 'left:12%;top:8%' }, { id: 'kite', e: '🪁', name: 'Kite', price: 100, pos: 'left:70%;top:20%' }, { id: 'balloon', e: '🎈', name: 'Balloon', price: 120, pos: 'left:40%;top:14%' }, { id: 'rainbow', e: '🌈', name: 'Rainbow', price: 260, pos: 'left:52%;top:30%;font-size:clamp(50px,9vw,96px)' }, { id: 'comet', e: '☄️', name: 'Comet', price: 200, pos: 'left:24%;top:30%' }, { id: 'dragon', e: '🐉', name: 'Sky Dragon', price: 550, pos: 'left:80%;top:4%' }];
+const STICKERS = [
+  ['🦊', 'Fox'], ['🦉', 'Owl'], ['🐢', 'Turtle'], ['🦄', 'Unicorn'], ['🐙', 'Octopus'], ['🦋', 'Butterfly'], ['🐝', 'Bee'], ['🐳', 'Whale'], ['🦔', 'Hedgehog'], ['🐸', 'Frog'],
+  ['🌙', 'Moon'], ['⭐', 'Star'], ['🌈', 'Rainbow'], ['☁️', 'Cloud'], ['🌻', 'Sunflower'], ['🍄', 'Mushroom'], ['🌸', 'Blossom'], ['🍀', 'Clover'], ['🌊', 'Wave'], ['🔥', 'Spark'],
+  ['🍓', 'Berry'], ['🍩', 'Donut'], ['🧁', 'Cupcake'], ['🍉', 'Melon'], ['🍭', 'Lolly'], ['🍪', 'Cookie'], ['🎈', 'Balloon'], ['🪁', 'Kite'], ['🎀', 'Bow'], ['👑', 'Crown'],
+  ['🚂', 'Train'], ['🚀', 'Rocket'], ['⛵', 'Sailboat'], ['🎠', 'Carousel'], ['🏮', 'Lantern'], ['🔮', 'Crystal'], ['🪄', 'Wand'], ['🗝️', 'Old Key'], ['💎', 'Gem'], ['🐉', 'Dragon'],
+];
+const STICKER_PACK = 50;
+const TROPHIES = [
+  { id: 'first', e: '🥉', name: 'First Lesson', test: s => s.history.length >= 1 },
+  { id: 'perfect', e: '💯', name: 'Perfect 10', test: s => s.history.some(h => h.score === 10) },
+  { id: 'ten', e: '🥈', name: '10 Lessons', test: s => s.history.length >= 10 },
+  { id: 'fifty', e: '🥇', name: '50 Lessons', test: s => s.history.length >= 50 },
+  { id: 'allsubj', e: '🌈', name: 'Tried Them All', test: s => SUBJECTS.every(x => s.history.some(h => h.subj === x.key)) },
+  ...SUBJECTS.map(x => ({ id: x.key + '5', e: x.emoji, name: `${x.name} Lv 5`, test: s => s.prog[x.key].unlocked >= 6 })),
+  ...SUBJECTS.map(x => ({ id: x.key + '10', e: '🏆', name: `${x.name} Master`, test: s => (s.prog[x.key].best[10] || 0) >= PASS })),
+  { id: 'rich', e: '💰', name: '1,000 Coins Earned', test: s => s.totalCoins >= 1000 },
+  { id: 'petpal', e: '💞', name: 'Pet Pal (fed 15×)', test: s => s.pet.fedCount >= 15 },
+  { id: 'builder', e: '🏘️', name: 'Village Builder', test: s => s.village.plots.filter(Boolean).length >= 8 },
+];
+
+// ---------- State & saving ----------
+const SAVE_KEY = 'lanternwood_save_v1';
+function freshState() {
+  const prog = {}; SUBJECTS.forEach(s => prog[s.key] = { unlocked: 1, best: {} });
+  return {
+    v: 1, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
+    owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
+    pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
+    stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
+    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' }, time: { day: today(), sec: 0 }, updated: Date.now()
+  };
+}
+function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function migrate(s) { const f = freshState(); for (const k in f) if (s[k] === undefined) s[k] = f[k]; SUBJECTS.forEach(x => { if (!s.prog[x.key]) s.prog[x.key] = { unlocked: 1, best: {} }; }); for (const k in f.owned) if (!s.owned[k]) s.owned[k] = f.owned[k]; for (const k in f.inv) if (!s.inv[k]) s.inv[k] = f.inv[k]; for (const k in f.settings) if (s.settings[k] === undefined) s.settings[k] = f.settings[k]; return s; }
+let S = (() => { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) { } return freshState(); })();
+let cloud = null, cloudBusy = false, cloudDirty = false, saveTimer = null;
+function save() {
+  S.updated = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+  cloudDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 2500);
+}
+async function pushCloud() {
+  if (!cloud || cloudBusy || !cloudDirty) return;
+  cloudBusy = true; cloudDirty = false;
+  try { await cloud.set({ json: JSON.stringify(S), t: S.updated }); } catch (e) { if (e && e.code === 'unavailable') cloudDirty = true; }
+  cloudBusy = false; if (cloudDirty) { clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 3000); }
+}
+(async function initCloud() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    const ref = db.doc('data/users/' + uid + '/save');
+    const snap = await ref.get();
+    cloud = ref;
+    if (snap.exists) {
+      const d = snap.data();
+      if (d && d.t > (S.updated || 0)) { S = migrate(JSON.parse(d.json)); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } if (!inLesson()) go(cur.screen, cur.p); }
+      else if (d && d.t < S.updated) { cloudDirty = true; pushCloud(); }
+    } else { cloudDirty = true; pushCloud(); }
+  } catch (e) { cloud = null; }
+})();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushCloud(); });
+
+// ---------- Sound & speech ----------
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(freq, dur = 0.15, type = 'sine', when = 0, vol = 0.18) { if (!S.settings.sfx) return; vol *= (S.settings.sfxVol ?? 0.8) * 1.3; if (vol <= 0) return; const ac = audio(); if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq; const t = ac.currentTime + when; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05); }
+const SFX = {
+  good() { tone(660, .14, 'triangle'); tone(880, .14, 'triangle', .1); tone(1320, .25, 'triangle', .2); },
+  bad() { tone(300, .18, 'sine'); tone(240, .25, 'sine', .14); },
+  coin() { tone(1180, .08, 'square', 0, .07); tone(1580, .18, 'square', .07, .07); },
+  tap() { tone(520, .06, 'triangle', 0, .1); },
+  win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', i * .12)); },
+  pop() { tone(900 + Math.random() * 400, .08, 'sine', 0, .15); },
+};
+let speaking = null;
+let ttsCap = null; (async () => { try { if (window.claude && window.claude.use) ttsCap = await window.claude.use('tts'); } catch (e) { } })();
+function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
+function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
+function speak(text, btn) {
+  text = stripTags(text).replace(/_+/g, ' blank ').replace(/🔊/g, '');
+  if ('speechSynthesis' in window) {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
+      speechSynthesis.speak(u); return;
+    } catch (e) { }
+  }
+  if (ttsCap) { if (btn) btn.classList.add('on'); ttsCap.speak(text, { voice: 'airy', rate: S.settings.rate || 0.9, language: 'en' }).catch(() => { }).finally(() => btn && btn.classList.remove('on')); }
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+
+// ---------- Art: mascot, lanterns, pet ----------
+function pipSVG(cls = '') {
+  return `<svg class="${cls}" viewBox="0 0 120 120"><defs><radialGradient id="glw"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc857" stop-opacity=".7"/><stop offset="1" stop-color="#ffc857" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="98" cy="78" r="24" fill="url(#glw)"/>
+  <path d="M30 34 L36 14 L46 30Z M90 34 L84 14 L74 30Z" fill="#4c7a52"/>
+  <ellipse cx="60" cy="68" rx="38" ry="42" fill="#6a9a62"/><ellipse cx="60" cy="80" rx="24" ry="26" fill="#f6e7c8"/>
+  <path d="M40 78 q4 4 8 0 M52 86 q4 4 8 0 M64 78 q4 4 8 0 M58 94 q4 4 8 0" stroke="#d8c39a" stroke-width="2" fill="none"/>
+  <circle cx="45" cy="52" r="15" fill="#fff"/><circle cx="75" cy="52" r="15" fill="#fff"/>
+  <circle cx="47" cy="54" r="8" fill="#2f2540"/><circle cx="73" cy="54" r="8" fill="#2f2540"/><circle cx="50" cy="50" r="3" fill="#fff"/><circle cx="76" cy="50" r="3" fill="#fff"/>
+  <path d="M55 64 L65 64 L60 72Z" fill="#f2a33a"/>
+  <ellipse cx="34" cy="62" rx="5" ry="3" fill="#f2a0a8" opacity=".7"/><ellipse cx="86" cy="62" rx="5" ry="3" fill="#f2a0a8" opacity=".7"/>
+  <path d="M22 70 q-6 18 10 28" stroke="#4c7a52" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M96 66 q8 2 4 12" stroke="#4c7a52" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <line x1="100" y1="62" x2="100" y2="68" stroke="#7a5c3e" stroke-width="2"/>
+  <rect x="92" y="68" width="16" height="20" rx="6" fill="#ffcf5c" stroke="#c98f1f" stroke-width="2"/><rect x="95" y="72" width="10" height="12" rx="4" fill="#fff6c7"/>
+  <path d="M46 108 l-4 6 M50 108 l0 7 M54 108 l4 6 M66 108 l-4 6 M70 108 l0 7 M74 108 l4 6" stroke="#f2a33a" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function lanternSVG(n, color, locked, stars) {
+  const c = locked ? '#b9aec6' : color;
+  return `<svg class="lan" viewBox="0 0 62 76"><line x1="31" y1="0" x2="31" y2="8" stroke="#7a5c3e" stroke-width="2"/><rect x="21" y="7" width="20" height="6" rx="2" fill="#4a3d5c"/>
+  ${locked ? '' : `<ellipse cx="31" cy="40" rx="30" ry="30" fill="${c}" opacity=".25"/>`}
+  <path d="M10 22 Q31 8 52 22 Q60 40 52 58 Q31 72 10 58 Q2 40 10 22Z" fill="${c}" stroke="#4a3d5c" stroke-width="2"/>
+  <path d="M20 16 Q14 40 20 64 M42 16 Q48 40 42 64 M31 13 L31 67" stroke="#4a3d5c" stroke-width="1" opacity=".35" fill="none"/>
+  <rect x="23" y="64" width="16" height="6" rx="2" fill="#4a3d5c"/><line x1="31" y1="70" x2="31" y2="76" stroke="#f2a33a" stroke-width="3"/>
+  <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
+}
+function petSVG(p, cls = '') {
+  const col = PET_COLORS.find(c => c.id === p.color) || PET_COLORS[0];
+  const acc = id => PET_ACC.find(a => a.id === id);
+  const head = acc(p.wear.head), face = acc(p.wear.face), neck = acc(p.wear.neck), friend = acc(p.wear.friend);
+  const happy = p.hearts >= 3;
+  return `<svg class="${cls}" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="182" rx="56" ry="9" fill="#000" opacity=".12"/>
+  <path d="M100 38 q-6 -20 -24 -22 q4 16 24 22Z" fill="#6fae63"/><path d="M100 38 q8 -24 30 -22 q-6 18 -30 22Z" fill="#86c47a"/>
+  <path d="M100 40 C150 40 170 82 168 118 C166 160 138 178 100 178 C62 178 34 160 32 118 C30 82 50 40 100 40Z" fill="${col.c}" stroke="${col.d}" stroke-width="4"/>
+  <ellipse cx="54" cy="66" rx="12" ry="20" fill="${col.c}" stroke="${col.d}" stroke-width="4" transform="rotate(-25 54 66)"/>
+  <ellipse cx="146" cy="66" rx="12" ry="20" fill="${col.c}" stroke="${col.d}" stroke-width="4" transform="rotate(25 146 66)"/>
+  <ellipse cx="100" cy="140" rx="40" ry="30" fill="#fff" opacity=".45"/>
+  ${happy ? `<path d="M64 102 q10 -12 20 0" stroke="#2f2540" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 102 q10 -12 20 0" stroke="#2f2540" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="74" cy="100" r="8" fill="#2f2540"/><circle cx="126" cy="100" r="8" fill="#2f2540"/><circle cx="77" cy="97" r="3" fill="#fff"/><circle cx="129" cy="97" r="3" fill="#fff"/>`}
+  <ellipse cx="58" cy="118" rx="10" ry="6" fill="#f59fb0" opacity=".7"/><ellipse cx="142" cy="118" rx="10" ry="6" fill="#f59fb0" opacity=".7"/>
+  ${happy ? `<path d="M88 118 q12 14 24 0" fill="#e86a7f" stroke="#2f2540" stroke-width="3"/>` : `<path d="M90 122 q10 ${p.hearts <= 1 ? -6 : 4} 20 0" fill="none" stroke="#2f2540" stroke-width="3" stroke-linecap="round"/>`}
+  <ellipse cx="76" cy="178" rx="14" ry="7" fill="${col.d}"/><ellipse cx="124" cy="178" rx="14" ry="7" fill="${col.d}"/>
+  ${neck ? `<text x="100" y="168" font-size="40" text-anchor="middle">${neck.e}</text>` : ''}
+  ${face ? `<text x="100" y="114" font-size="64" text-anchor="middle">${face.e}</text>` : ''}
+  ${head ? `<text x="100" y="52" font-size="52" text-anchor="middle">${head.e}</text>` : ''}
+  ${friend ? `<text x="170" y="60" font-size="34" text-anchor="middle" class="bob">${friend.e}</text>` : ''}
+  </svg>`;
+}
+
+// ---------- Helpers ----------
+const $ = sel => document.querySelector(sel);
+const app = () => document.getElementById('app');
+function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function addCoins(n) { S.coins += n; if (n > 0) S.totalCoins += n; }
+function modal(html, onClick) {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
+  m.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (e.target === m) { m.remove(); return; } if (!b) return; const r = onClick ? onClick(b.dataset.m, b, m) : null; if (r !== false) m.remove(); });
+  document.body.appendChild(m); return m;
+}
+function confirmBuy(name, e, price, then) {
+  if (S.coins < price) { modal(`<div class="bigemoji">${e}</div><h3>${esc(name)}</h3><p style="font-size:20px">You need <b>${price - S.coins}</b> more 🪙.<br>Finish lessons to earn coins!</p><button class="btn" data-m="ok">OK</button>`); SFX.bad(); return; }
+  modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { S.coins -= price; SFX.coin(); then(); save(); checkTrophies(); render(); } });
+}
+function confetti() {
+  const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const x = c.getContext('2d'); const cols = ['#f4b942', '#e9839b', '#4f9fa0', '#86b47a', '#8b55c9', '#fff'];
+  const P = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, a: Math.random() * 6, c: R.pick(cols) }));
+  let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }); if (f++ < 200) requestAnimationFrame(step); else c.remove(); })();
+}
+function checkTrophies() {
+  const got = [];
+  TROPHIES.forEach(t => { if (!S.trophies.includes(t.id) && t.test(S)) { S.trophies.push(t.id); got.push(t); } });
+  if (got.length) { setTimeout(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); save(); }
+}
+function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || Date.now())) / 36e5; const drop = Math.floor(hrs / 8); if (drop > 0) { p.hearts = Math.max(0, p.hearts - drop); p.lastTick = Date.now(); save(); } }
+
+// ---------- Time limit ----------
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || cur.screen === 'parent') return;
+  if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
+  S.time.sec++;
+  if (S.time.sec % 30 === 0) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+  if (S.time.sec % 120 === 0) save();
+  if (timeUp() && !inLesson() && cur.screen !== 'rest') { stopGame(); go('rest'); }
+}, 1000);
+function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
+
+// ---------- Router ----------
+let cur = { screen: 'home', p: {} };
+function go(screen, p = {}) {
+  if (speechSynthesis && speechSynthesis.cancel) try { speechSynthesis.cancel(); } catch (e) { }
+  if (timeUp() && !['parent', 'pin', 'rest', 'results'].includes(screen)) screen = 'rest';
+  stopGame(); cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync();
+}
+function render() { const f = SCREENS[cur.screen]; app().innerHTML = f(cur.p); if (AFTER[cur.screen]) AFTER[cur.screen](cur.p); }
+const inLesson = () => cur.screen === 'lesson';
+const AFTER = {};
+
+function topbar(title, back = 'home', extra = '') {
+  return `<div class="topbar">${back ? `<button class="iconbtn" data-go="${back}" aria-label="Back">⬅️</button>` : ''}<div class="title">${title}</div>${extra}
+  <span class="pill"><span class="ico">🪙</span>${S.coins}</span><span class="pill" title="Game tickets"><span class="ico">🎟️</span>${S.tickets}</span></div>`;
+}
+
+const SCREENS = {};
+// ---------- HOME ----------
+const GREETS = n => [`Hi ${n}! Pick a lesson to earn coins.`, `Welcome back, ${n}! The lanterns are glowing for you.`, `Ready to learn, ${n}? Every lesson earns a game ticket!`, `${n}, you're a superstar learner!`, `Let's light up a new lantern today, ${n}!`];
+SCREENS.home = () => {
+  tickPet();
+  const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; return `<button class="card subj" style="--tint:${s.tint}" data-subj="${s.key}"><span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
+  return `<div class="topbar"><div class="title">${esc(S.name)}'s Lanternwood<small>A magical place to learn</small></div>
+    <span class="pill"><span class="ico">🪙</span>${S.coins}</span><span class="pill"><span class="ico">🎟️</span>${S.tickets}</span>
+    <button class="iconbtn gear" id="gear" aria-label="Grown-ups (hold)">⚙️</button></div>
+  <div class="hero">${pipSVG('mascot bob')}<div class="bubble">${R.pick(GREETS(esc(S.name)))}</div></div>
+  <div class="grid subjects">${subj}</div>
+  <div class="sectionh">✨ Fun Zone</div>
+  <div class="grid treats">
+    <button class="card treat" data-go="games"><span class="te">🎮</span>Games<small>${S.tickets} ticket${S.tickets === 1 ? '' : 's'}</small></button>
+    <button class="card treat" data-go="shop"><span class="te">🛍️</span>Prize Shop<small>Spend your coins</small></button>
+    <button class="card treat" data-go="pet"><span class="te">🐾</span>${esc(S.pet.name)}<small>${'❤️'.repeat(S.pet.hearts)}${'🤍'.repeat(5 - S.pet.hearts)}</small></button>
+    <button class="card treat" data-go="stickers"><span class="te">📒</span>Sticker Book<small>${Object.keys(S.stickers).length}/${STICKERS.length}</small></button>
+    <button class="card treat" data-go="village"><span class="te">🏡</span>My Village<small>${S.village.plots.filter(Boolean).length}/12 spots</small></button>
+    <button class="card treat" data-go="settings"><span class="te">🎵</span>Settings<small>Music, sounds, voice</small></button>
+  </div>`;
+};
+AFTER.home = () => {
+  // hold-to-open grown-up gear
+  const g = $('#gear'); let t = null;
+  const start = e => { e.preventDefault(); g.style.background = 'rgba(255,255,255,.6)'; t = setTimeout(() => { g.style.background = ''; go('pin'); }, 1800); };
+  const end = () => { clearTimeout(t); g.style.background = ''; };
+  g.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => g.addEventListener(ev, end));
+  g.addEventListener('click', () => toast('Grown-ups: press and hold ⚙️'));
+};
+
+// ---------- LEVELS ----------
+SCREENS.levels = ({ subj }) => {
+  const s = SUBJ[subj], pr = S.prog[subj];
+  const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
+  return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + `<div class="grid levels">${cards}</div>`;
+};
+
+// ---------- LESSON ----------
+let L = null;
+const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
+const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
+function startLesson(subj, lvl) {
+  const qs = buildLesson(SUBJ[subj].levels[lvl - 1].gens(), QCOUNT);
+  L = { subj, lvl, qs, i: 0, marks: [], answered: false, typed: '' };
+  go('lesson');
+}
+SCREENS.lesson = () => {
+  const q = L.qs[L.i], s = SUBJ[L.subj];
+  const dots = L.qs.map((_, k) => `<i class="${k < L.i ? (L.marks[k] ? 'ok' : 'no') : k === L.i ? 'cur' : ''}"></i>`).join('');
+  let body;
+  if (q.type === 'mc') {
+    const n = q.choices.length;
+    const isNum = q.style === 'num';
+    body = `<div class="choices ${n === 3 ? 'n3' : ''}">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}">${c.label}</button>`).join('')}</div>`;
+  } else {
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del">⌫</button><button data-d="0">0</button><button data-d="ok" style="background:var(--moss);color:#fff">✔</button></div>`;
+  }
+  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit">✖️</button><div class="dots">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
+  <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb"></div></div></div>`;
+};
+AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) setTimeout(() => speak(q.say, $('.speak')), 250); };
+function answer(ok, chosenEl) {
+  if (L.answered) return; L.answered = true;
+  const q = L.qs[L.i]; L.marks[L.i] = ok;
+  const fb = $('#fb');
+  if (q.type === 'mc') {
+    document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
+  } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
+  if (ok) {
+    SFX.good(); const c = R.pick(CHEERS);
+    fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>`;
+    setTimeout(nextQ, 1100);
+  } else {
+    SFX.bad();
+    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
+    const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
+    fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div><div class="center" style="margin-top:12px"><button class="btn" data-act="next">Next ➜</button></div>`;
+    if (q.explain) setTimeout(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
+  }
+}
+function nextQ() {
+  if (cur.screen !== 'lesson') return;
+  L.i++; L.answered = false; L.typed = '';
+  if (L.i >= L.qs.length) finishLesson(); else render();
+}
+function finishLesson() {
+  const score = L.marks.filter(Boolean).length;
+  const pr = S.prog[L.subj];
+  const passed = score >= PASS, perfect = score === QCOUNT;
+  let coins = coinsFor(L.lvl, score) + (perfect ? PERFECT_BONUS : 0);
+  addCoins(coins); S.tickets += 1;
+  const prevBest = pr.best[L.lvl];
+  if (prevBest === undefined || score > prevBest) pr.best[L.lvl] = score;
+  let unlocked = false;
+  if (passed && L.lvl === pr.unlocked && pr.unlocked < 10) { pr.unlocked++; unlocked = true; }
+  S.history.unshift({ t: Date.now(), subj: L.subj, lvl: L.lvl, score, coins });
+  if (S.history.length > 300) S.history.length = 300;
+  save(); checkTrophies();
+  go('results', { score, coins, passed, perfect, unlocked, subj: L.subj, lvl: L.lvl });
+}
+SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
+  const s = SUBJ[subj];
+  const stars = score >= 10 ? '⭐⭐⭐' : score >= PASS ? '⭐⭐' : score >= 5 ? '⭐' : '';
+  const msg = perfect ? 'PERFECT! Every single one!' : passed ? 'You did it!' : 'Good practice!';
+  const sub = unlocked ? `🏮 You lit up <b>Level ${lvl + 1}</b>!` : passed ? 'Lantern still glowing bright!' : `Get ${PASS} right to light the next lantern. You can do it!`;
+  return `<div class="result"><div class="card" style="text-align:center;padding:24px">
+  ${pipSVG('mascot bob').replace('<svg', '<svg width="120" height="120"')}
+  <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
+  <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
+  <div class="row center">
+    <button class="btn amber" data-go="games">🎮 Play a game</button>
+    ${unlocked ? `<button class="btn" data-start="${subj}:${lvl + 1}">Next level ➜</button>` : `<button class="btn" data-start="${subj}:${lvl}">${passed ? 'Play again' : 'Try again'} 🔁</button>`}
+    <button class="btn ghost" data-go="levels" data-subj2="${subj}">${s.emoji} Levels</button>
+  </div></div></div>`;
+};
+AFTER.results = p => { if (p.passed) { confetti(); SFX.win(); } speak(p.perfect ? `Perfect score! You earned ${p.coins} coins!` : p.passed ? `You did it! ${p.score} out of 10. You earned ${p.coins} coins!` : `Good practice! You got ${p.score} out of 10. Try again to light the next lantern!`); };
+
+// ---------- REST ----------
+SCREENS.rest = () => `<div class="rest"><div>${pipSVG('mascot bob').replace('<svg', '<svg width="160" height="160"')}<h1 style="font-size:40px;margin:10px">Time to rest!</h1><p style="font-size:22px">Pip is sleepy and the lanterns are dimming.<br>Great learning today, ${esc(S.name)}! 🌙</p><p style="opacity:.7">Grown-ups: hold ⚙️ to change the time limit.</p><button class="iconbtn gear" id="gear" style="margin:auto">⚙️</button></div></div>`;
+AFTER.rest = AFTER.home;
+
+// ---------- Global click delegation ----------
+document.addEventListener('click', e => {
+  audio();
+  const t = e.target.closest('button, [data-go], [data-subj]'); if (!t) return;
+  if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); return go(t.dataset.go); }
+  if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
+  if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
+  if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l); }
+  if (cur.screen === 'lesson') {
+    const q = L.qs[L.i];
+    if (t.dataset.act === 'say') return speak(q.say, t);
+    if (t.dataset.act === 'next') return nextQ();
+    if (t.dataset.act === 'quit') { modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave') go('levels', { subj: L.subj }); }); return; }
+    if (t.dataset.ch !== undefined && !L.answered) { const c = q.choices[+t.dataset.ch]; return answer(c.value === q.answer, t); }
+    if (t.dataset.d && !L.answered) {
+      const d = t.dataset.d; SFX.tap();
+      if (d === 'del') L.typed = L.typed.slice(0, -1);
+      else if (d === 'ok') { if (L.typed) answer(String(+L.typed) === q.answer); return; }
+      else if (L.typed.length < 4) L.typed += d;
+      $('#nd').innerHTML = L.typed || '&nbsp;'; return;
+    }
+  }
+  if (HANDLERS[cur.screen]) HANDLERS[cur.screen](t, e);
+});
+const HANDLERS = {};

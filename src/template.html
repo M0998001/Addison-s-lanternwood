@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lanternwood">
+<meta name="theme-color" content="#232a57">
+<title>Addison's Lanternwood</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<svg id="bgstars" aria-hidden="true"></svg>
+<div id="app"></div>
+<script>
+/*JS*/
+// background stars + fireflies
+(function(){const s=document.getElementById('bgstars');let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
+for(let i=0;i<14;i++){const x=Math.random()*100,y=60+Math.random()*38;h+=`<circle cx="${x}%" cy="${y}%" r="2.5" fill="#ffe08a"><animate attributeName="opacity" values="0;1;0" dur="${(3+Math.random()*4).toFixed(1)}s" begin="${(Math.random()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
+s.innerHTML=h;})();
+go('home');
+// Offline support when hosted on its own site (GitHub Pages); skipped inside Claude
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|com)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+</script>
+</body>
+</html>

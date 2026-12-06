@@ -19,7 +19,8 @@ test('v1 fixtures migrate to v2 with every item intact', () => {
       assert.deepStrictEqual(clone(state[k]), v1[k], `${name}.${k}`);
     for (const k of ['name', 'color', 'hearts', 'fedCount']) assert.deepStrictEqual(state.pet[k], v1.pet[k], `${name}.pet.${k}`);
     for (const [slot, id] of Object.entries(v1.pet.wear)) if (id) assert.strictEqual(state.pet.wear[slot], id);
-    assert.deepStrictEqual(clone(state.settings), v1.settings, `${name}.settings`);
+    for (const [k, v] of Object.entries(v1.settings)) assert.deepStrictEqual(clone(state.settings[k]), v, `${name}.settings.${k}`);
+    assert.strictEqual(state.settings.teach, 'first'); assert.deepStrictEqual(clone(state.skills), {});
   }
 });
 test('rich fixture: history capped at 300 gives reconstructed, labelled totals', () => {

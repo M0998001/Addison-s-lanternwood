@@ -27,9 +27,11 @@ function MC(prompt, correct, wrongs, opts = {}) {
     type: 'mc', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '',
     choices: all.map(v => { const c = { value: String(v), label: opts.label ? opts.label(v) : esc(v) }; if (opts.sayChoice) c.say = String(opts.sayChoice(v)); return c; }),
     answer: String(correct), style: opts.style || 'word', explain: opts.explain || '', autoSay: !!opts.autoSay,
-    readChoices: opts.readChoices !== false
+    readChoices: opts.readChoices !== false, ...tagFields(opts)
   };
 }
+// Optional teaching data: skill id (for mastery tracking) and hint (for the 💡 Hint button)
+function tagFields(opts) { const t = {}; if (opts.skill) t.skill = opts.skill; if (opts.hint) t.hint = opts.hint; return t; }
 // Marks a question type whose choices must NOT be read aloud: hearing them would give the answer away
 // (e.g. "find the word you hear") or the choices sound the same (spelling choices, homophones).
 const noRead = f => (...a) => { const q = f(...a); if (q) q.readChoices = false; return q; };
@@ -44,7 +46,7 @@ function choiceSpeech(c) {
 }
 // Numeric answer typed on a number pad
 function NUM(prompt, answer, opts = {}) {
-  return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '' };
+  return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '', ...tagFields(opts) };
 }
 function stripTags(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 

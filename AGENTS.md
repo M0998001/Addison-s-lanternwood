@@ -82,4 +82,4 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 
 - Illustrations live in `art/` as `.webp` (keep each under ~150 KB). `build.py` picks them up, ships them with the offline cache and exposes their names as `ART_FILES`. Code must always have a fallback when a file is missing (`artImg`).
 - Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners).
-- Art must be original: no existing characters, films or brands.
+- Art must be original: no existing characters, films or brands. The current set was made in ChatGPT (the owner prefers ChatGPT for new art); convert downloads with `python3 tools/prepare_art.py <file> <name> …`.

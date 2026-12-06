@@ -285,3 +285,4 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .qtext:focus,#ttext:focus{outline:none}
 .pipimg{object-fit:contain}.hero img.mascot{width:96px;height:96px}@media (max-width:560px){.hero img.mascot{width:70px;height:70px}}
 @media (max-width:560px){.teachhead{flex-wrap:wrap;justify-content:space-between}.teachhead .art{width:96px;height:96px}.teachhead .bubble{order:3;flex-basis:100%;font-size:18px}}
+.choice.gone{opacity:.35;text-decoration:line-through;filter:grayscale(1);pointer-events:none}

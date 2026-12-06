@@ -77,3 +77,20 @@ const ART = [
 
 // Hearing the choices would give the answer away for "tap the ___" questions
 findColorQ = noRead(findColorQ); findShapeQ = noRead(findShapeQ);
+
+// Explanations
+const mixWhy = { 'red+yellow': 'Red and yellow make orange.', 'blue+yellow': 'Blue and yellow make green.', 'red+blue': 'Red and blue make purple.', 'red+white': 'Adding white makes red lighter: pink.', 'black+white': 'Black and white make gray.' };
+colorNameQ = withWhy(colorNameQ, q => `This color is ${q.answer}.`);
+findColorQ = withWhy(findColorQ, q => `The ${q.answer} paint is the one that looks ${q.answer}.`);
+shapeNameQ = withWhy(shapeNameQ, q => ({ circle: 'A circle is perfectly round.', square: 'A square has 4 equal sides.', triangle: 'A triangle has 3 sides.', rectangle: 'A rectangle has 4 sides: 2 long and 2 short.', oval: 'An oval is like a stretched circle, like an egg.', star: 'A star has 5 points.', heart: 'A heart has two bumps on top and a point at the bottom.', diamond: 'A diamond looks like a square standing on its corner.', hexagon: 'A hexagon has 6 sides.', pentagon: 'A pentagon has 5 sides.', octagon: 'An octagon has 8 sides, like a stop sign.' }[q.answer] || `This shape is a ${q.answer}.`));
+findShapeQ = withWhy(findShapeQ, q => `Look for the ${q.answer}.`);
+sidesQ = withWhy(sidesQ, (q, p) => `Count the straight sides: ${p.replace(/^How many sides does an? /, '').replace(/ have\?$/, '')} has ${q.answer}.`);
+objColorQ = withWhy(objColorQ, (q, p) => `A ${p.replace(/^What color is an? /, '').replace(/ usually\?$/, '')} is usually ${q.answer}.`);
+mixQ = withWhy(mixQ, q => { const k = Object.keys(mixWhy).find(k => mixWhy[k].includes(q.answer)); return k ? mixWhy[k] : `Those colors mix to make ${q.answer}.`; });
+patternQ = withWhy(patternQ, () => 'Look at the part that repeats, then say the pattern out loud to find what comes next.');
+lineQ = withWhy(lineQ, q => ({ straight: 'A straight line doesn\'t bend.', zigzag: 'A zigzag line goes up and down in sharp points.', wavy: 'A wavy line goes up and down smoothly, like water.', curly: 'A curly line loops around and around.', dotted: 'A dotted line is made of dots.', dashed: 'A dashed line is made of short lines with gaps.' }[q.answer]));
+tintQ = withWhy(tintQ, q => /lighter|darker/.test(q.answer) ? 'White makes colors lighter. Black makes colors darker.' : `Mixing those makes ${q.answer}. White makes colors lighter; black makes them darker.`);
+symQ = withWhy(symQ, () => 'If you fold it down the middle, both halves match!');
+solidQ = withWhy(solidQ, q => ({ sphere: 'A sphere is round like a ball.', cube: 'A cube is a box with 6 square sides.', cone: 'A cone is round on one end and pointy on the other.', cylinder: 'A cylinder is like a can: round on the top and bottom.' }[q.answer]));
+textureQ = withWhy(textureQ, (q, p) => `A ${p.replace(/^How would an? /, '').replace(/ feel\? \(texture\)$/, '')} feels ${q.answer}.`);
+complQ = withWhy(complQ, () => 'Opposites on the color wheel: red–green, blue–orange, yellow–purple.');

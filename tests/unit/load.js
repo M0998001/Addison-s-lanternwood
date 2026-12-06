@@ -1,10 +1,10 @@
 // Loads the DOM-free game sources (same order as build.py) into an isolated VM context for tests.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', '..', 'src');
-const FILES = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'catalog.js', 'core.js', 'skills.js'];
+const FILES = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js', 'catalog.js', 'core.js', 'skills.js'];
 const EXPORTS = ['R', 'MC', 'NUM', 'W', 'buildLesson', 'validQuestion', 'lessonKey', 'SUBJECTS', 'SUBJECT_KEYS', 'GAMES', 'PET_ACC', 'PET_COLORS', 'PET_FOOD', 'VILLAGE', 'SKY', 'STICKERS', 'TROPHIES', 'TRACK_IDS',
   'SCHEMA_VERSION', 'KEYS', 'HISTORY_MAX', 'today', 'freshState', 'statsFromHistory', 'migrate', 'normalize', 'loadFromRaw', 'createStore', 'validLessonSnapshot', 'applyLessonResult', 'spendCoins', 'spendTicket',
-  'choiceSpeech', 'noRead', 'exportBackup', 'backupCode', 'parseBackup', 'applyImport', 'backupSummary', 'newLessonId', 'lessonCoins', 'PASS_SCORE', 'SKILL_INFO', 'skillInfo', 'recordSkillOutcomes', 'skillStatus', 'recommendation', 'dayEntry', 'logLesson', 'weekSummary', 'lanternsLit', 'reportCSV', 'levelSkill', 'similarQ', 'lanternFrame', 'hintText'];
+  'choiceSpeech', 'noRead', 'exportBackup', 'backupCode', 'parseBackup', 'applyImport', 'backupSummary', 'newLessonId', 'lessonCoins', 'PASS_SCORE', 'SKILL_INFO', 'skillInfo', 'recordSkillOutcomes', 'skillStatus', 'recommendation', 'dayEntry', 'logLesson', 'weekSummary', 'lanternsLit', 'reportCSV', 'levelSkill', 'similarQ', 'lanternFrame', 'hintText', 'FACT_WHY', 'GROUP_WHY', 'likeQ', 'hintRemoves', 'stripTags', 'LEVEL_TIPS'];
 function load() {
   const code = FILES.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n') + `\n;({${EXPORTS.join(',')}})`;
   const ctx = vm.createContext({ console, Buffer, Date, Math, JSON, Error, Set, Map, Array, Object, String, Number, RegExp, isFinite, unescape, escape, encodeURIComponent, decodeURIComponent });

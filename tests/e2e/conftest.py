@@ -71,7 +71,7 @@ class App:
         if wait:
             pg.click('[data-act=next]'); pg.wait_for_timeout(120)
     def lesson(self, subj, lvl, right=10):
-        self.js(f"startLesson('{subj}',{lvl})"); self.page.wait_for_timeout(150)
+        self.js(f"startLesson('{subj}',{lvl},{{skipTeach:true}})"); self.page.wait_for_timeout(150)
         for i in range(10): self.answer(i < right)
         self.page.wait_for_timeout(300)
     def third_party(self):

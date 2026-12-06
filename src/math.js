@@ -61,9 +61,9 @@ function subQ(max, opts = {}) {
   return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?`, ...t });
 }
 function wordAdd(max) {
-  const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(1, Math.floor(max * 0.6)), b = R.int(1, max - a);
+  const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(2, Math.floor(max * 0.6)), b = R.int(1, max - a);
   const p = `${n} has ${a} ${t}. ${n} gets ${b} more. How many ${t} now?`;
-  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
+  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', explain: `${n} had ${a} and got ${b} more: ${a} + ${b} = ${a + b}.`, visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
 }
 function wordSub(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(3, max), b = R.int(1, a - 1);
@@ -75,12 +75,12 @@ function wordSub(max) {
 
 const MATH = [
   { title: 'Counting Lanterns', desc: 'Count, compare and order numbers to 20', gens: () => [
-    W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num' }); }, 3),
-    W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num' }); }),
-    W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num' }); }),
-    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2 }); }, 2),
-    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2 }); }),
-    W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
+    W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num', explain: `Touch each one as you count: there are ${n}.` }); }, 3),
+    W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num', explain: `Count up: ${n}, ${n + 1}. After means one more.` }); }),
+    W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num', explain: `Count up: ${n - 1}, ${n}. Before means one less.` }); }),
+    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2, explain: `${Math.max(a, b)} comes later when you count, so it is bigger.` }); }, 2),
+    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2, explain: `${Math.min(a, b)} comes first when you count, so it is smaller.` }); }),
+    W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, explain: `Group B has ${m} and group A has ${n}. ${m} is more.`, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
   ]},
   { title: 'Adding & Taking Away', desc: 'Add and subtract within 10', gens: () => [
     W(() => addQ(10), 3), W(() => subQ(10), 3),
@@ -97,10 +97,10 @@ const MATH = [
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
     W(() => { const t = R.int(1, 9), o = R.int(0, 9); return MC('What number do the blocks show?', t * 10 + o, [o * 10 + t, t * 10 + o + 10, t + o].filter(x => x !== t * 10 + o), { style: 'num', visual: tenBlocks(t, o), explain: `Each long rod is 10. ${t} tens and ${o} ones make ${t * 10 + o}.` }); }, 3),
-    W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num' }); }, 2),
-    W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?` }); }, 2),
+    W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num', explain: `In ${n}, the ${t} is in the tens place: ${t} tens and ${o} ones.` }); }, 2),
+    W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?`, explain: `Each number is ${by} more: ${s + 2 * by} + ${by} = ${s + 3 * by}.` }); }, 2),
     W(() => { const a = R.int(20, 120); let b = R.int(20, 120); while (b === a) b = R.int(20, 120); const sym = a > b ? '>' : '<'; return MC(`${a} ___ ${b}`, sym, [sym === '>' ? '<' : '>', '='], { n: 3, say: `Which sign goes between ${a} and ${b}? Greater than, less than, or equal?`, explain: 'The open mouth eats the bigger number!' }); }, 2),
-    W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num' }); }),
+    W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num', explain: t === 10 ? `Ten more makes the tens digit go up by one: ${ans}.` : `One more is the next number: ${ans}.` }); }),
   ]},
   { title: 'Clocks & Bigger Sums', desc: 'Add within 100, tell time to the half hour', gens: () => [
     W(() => { const a = R.int(1, 8) * 10 + R.int(0, 9), b = R.int(1, 9); const ans = a + b; if (a % 10 + b >= 10) return null; return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 10).concat([ans + 10, ans - 10]), { style: 'num', say: `What is ${a} plus ${b}?` }); }, 2),
@@ -113,22 +113,22 @@ const MATH = [
     W(() => { const a = R.int(15, 69), b = R.int(12, 99 - a); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(30, 99), b = R.int(11, a - 5); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a - b + 1, a - b - 1].filter(x => x >= 0), { style: 'num', say: `What is ${a} minus ${b}?` }); }, 2),
     W(() => { const kinds = Object.keys(COINS); const list = []; const n = R.int(2, 5); for (let i = 0; i < n; i++) list.push(R.pick(kinds)); list.sort((x, y) => COINS[y].v - COINS[x].v); const tot = list.reduce((s, k) => s + COINS[k].v, 0); return MC('How much money is this?', tot + '¢', nearNums(tot, 5, 1, 6).map(x => x + '¢'), { visual: coinRow(list), explain: 'Penny 1¢, nickel 5¢, dime 10¢, quarter 25¢. Count the big ones first!' }); }, 3),
-    W(() => { const k = R.pick(Object.keys(COINS)); return MC('What is this coin worth?', COINS[k].v + '¢', Object.keys(COINS).filter(x => x !== k).map(x => COINS[x].v + '¢'), { visual: coinRow([k]).replace(COINS[k].t, '?'), say: `This is a ${k}. How much is it worth?`, prompt2: k }); }),
+    W(() => { const k = R.pick(Object.keys(COINS)); return MC('What is this coin worth?', COINS[k].v + '¢', Object.keys(COINS).filter(x => x !== k).map(x => COINS[x].v + '¢'), { visual: coinRow([k]).replace(COINS[k].t, '?'), say: `This is a ${k}. How much is it worth?`, explain: `A ${k} is worth ${COINS[k].v}¢. Penny 1¢, nickel 5¢, dime 10¢, quarter 25¢.` }); }),
     W(() => { const n = R.int(2, 50); return MC(`Is ${n} even or odd?`, n % 2 ? 'odd' : 'even', [n % 2 ? 'even' : 'odd'], { n: 2, explain: 'Even numbers end in 0, 2, 4, 6, or 8.' }); }, 2),
   ]},
   { title: 'Hundreds Hill', desc: 'Place value to 1000, time to 5 minutes', gens: () => [
-    W(() => { const n = R.int(100, 999); const d = R.pick(['hundreds', 'tens', 'ones']); const ds = String(n); const v = d === 'hundreds' ? ds[0] : d === 'tens' ? ds[1] : ds[2]; return MC(`In ${n}, which digit is in the ${d.toUpperCase()} place?`, v, ds.split('').concat(['0', '5']), { style: 'num' }); }, 2),
-    W(() => { const h = R.int(1, 9), t = R.int(0, 9), o = R.int(0, 9); const n = h * 100 + t * 10 + o; return MC(`${h} hundreds + ${t} tens + ${o} ones = ?`, n, [h * 100 + o * 10 + t, t * 100 + h * 10 + o, n + 100].filter(x => x !== n), { style: 'num' }); }, 2),
+    W(() => { const n = R.int(100, 999); const d = R.pick(['hundreds', 'tens', 'ones']); const ds = String(n); const v = d === 'hundreds' ? ds[0] : d === 'tens' ? ds[1] : ds[2]; return MC(`In ${n}, which digit is in the ${d.toUpperCase()} place?`, v, ds.split('').concat(['0', '5']), { style: 'num', explain: `From the left: ${ds[0]} hundreds, ${ds[1]} tens, ${ds[2]} ones.` }); }, 2),
+    W(() => { const h = R.int(1, 9), t = R.int(0, 9), o = R.int(0, 9); const n = h * 100 + t * 10 + o; return MC(`${h} hundreds + ${t} tens + ${o} ones = ?`, n, [h * 100 + o * 10 + t, t * 100 + h * 10 + o, n + 100].filter(x => x !== n), { style: 'num', explain: `${h * 100} + ${t * 10} + ${o} = ${n}.` }); }, 2),
     W(() => { const a = R.int(100, 800), b = R.int(10, 199); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }),
     W(() => { const a = R.int(200, 900), b = R.pick([100, 10, 200, 50]); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b, a - b + 100], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.int(0, 11) * 5; return MC('What time is it?', fmtTime(h, m), [fmtTime(h, (m + 15) % 60), fmtTime(h % 12 + 1, m), fmtTime(m / 5 || 12, h * 5 % 60)], { visual: clockSVG(h, m), explain: 'Count by 5s for each number the long hand passes.' }); }, 3),
-    W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num' }); }),
+    W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num', explain: `Each number is 100 more: ${s + 200} + 100 = ${s + 300}.` }); }),
   ]},
   { title: 'Groups & Parts', desc: 'Begin multiplying; halves, thirds, fourths', gens: () => [
     W(() => { const r = R.int(2, 5), c = R.int(2, 5), e = R.pick(COUNT_EMOJI); return MC(`${r} rows of ${c}. How many in all?`, r * c, nearNums(r * c, 5, 2, 3).concat([r + c]), { style: 'num', visual: arraySVG(r, c, e), explain: `${r} groups of ${c} is ${r} × ${c} = ${r * c}.` }); }, 3),
     W(() => { const a = R.pick([2, 5, 10]), b = R.int(1, 10); return MC(`${a} × ${b} = ?`, a * b, nearNums(a * b, 5, 0, a > 2 ? 5 : 2).concat([a + b]), { style: 'num', say: `What is ${a} times ${b}?` }); }, 3),
     W(() => { const p = R.pick([2, 3, 4]), s = R.int(1, p - 1) || 1; const names = { 2: 'half', 3: 'third', 4: 'fourth' }; const correct = `${s}/${p}`; return MC('What part is colored?', correct, [`${p - s}/${p}`, `${s}/${p + 1}`, `1/${s + p}`, `${p}/${s}`].filter(x => x !== correct), { visual: fractionSVG(p, s, R.pick(['rect', 'circle'])), say: 'What fraction of the shape is colored?', explain: `There are ${p} equal parts and ${s} ${s > 1 ? 'are' : 'is'} colored: ${s}/${p}.` }); }, 2),
-    W(() => { const p = R.pick([2, 3, 4]); const nm = { 2: 'halves', 3: 'thirds', 4: 'fourths' }; return MC(`A pizza is cut into ${nm[p]}. How many equal pieces?`, p, [2, 3, 4, 6].filter(x => x !== p), { style: 'num', visual: '<div class="bigemoji">🍕</div>' }); }),
+    W(() => { const p = R.pick([2, 3, 4]); const nm = { 2: 'halves', 3: 'thirds', 4: 'fourths' }; return MC(`A pizza is cut into ${nm[p]}. How many equal pieces?`, p, [2, 3, 4, 6].filter(x => x !== p), { style: 'num', visual: '<div class="bigemoji">🍕</div>', explain: `Halves means 2 equal parts, thirds means 3, fourths means 4.` }); }),
   ]},
   { title: 'Times Tables', desc: 'Multiply & divide within 100, rounding', gens: () => [
     W(() => { const a = R.int(2, 10), b = R.int(2, 10); return NUM(`${a} × ${b} = ?`, a * b, { say: `What is ${a} times ${b}?` }); }, 3),
@@ -180,4 +180,22 @@ function similarQ(q, tries = 0) {
   out.practice = true;
   if ((out.prompt === q.prompt) && tries < 5) return similarQ(q, tries + 1);
   return out;
+}
+
+// ---------- Explanations for math questions that don't carry their own ----------
+// Shown after a wrong answer (and used by tests to make sure every question explains itself).
+function mathExplain(q) {
+  const p = stripTags(q.prompt), h = q.hint; let m;
+  if (h && h.kind === 'add' && !/^\d+ \+ \d+ = \?$/.test(p)) return `${h.a} and ${h.b} more make ${h.a + h.b}.`;
+  if (h && h.kind === 'sub' && !/^\d+ − \d+ = \?$/.test(p)) return `${h.a} take away ${h.b} leaves ${h.a - h.b}.`;
+  if ((m = /^(\d+) \+ (\d+) = \?$/.exec(p))) {
+    const a = +m[1], b = +m[2], s = a + b;
+    if (a >= 10 && b >= 10) return `Add the tens: ${a - a % 10} + ${b - b % 10} = ${a - a % 10 + b - b % 10}. Add the ones: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. Together that's ${s}.`;
+    return `${a} + ${b} = ${s}. Start at ${Math.max(a, b)} and count on ${Math.min(a, b)}.`;
+  }
+  if ((m = /^(\d+) − (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2], d = a - b; return b <= 10 ? `Start at ${a} and count back ${b}: ${d}. Check: ${d} + ${b} = ${a}.` : `${a} − ${b} = ${d}. Check: ${d} + ${b} = ${a}.`; }
+  if ((m = /^(\d+) \+ \? = (\d+)$/.exec(p))) { const a = +m[1], s = +m[2]; return `${s} − ${a} = ${s - a}, so ${a} + ${s - a} = ${s}.`; }
+  if ((m = /^(\d+) × (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2]; return `${a} × ${b} means ${a} groups of ${b}, which makes ${a * b}.`; }
+  if ((m = /^(\d+) ÷ (\d+) = \?$/.exec(p))) { const n = +m[1], d = +m[2]; return `${n} ÷ ${d} = ${n / d}, because ${d} × ${n / d} = ${n}.`; }
+  return '';
 }

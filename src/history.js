@@ -56,3 +56,11 @@ const HISTORY = [
   { title: 'First Peoples & Early America', desc: 'Native nations, Pilgrims, 1776', gens: () => [W(() => factQ(EARLY), 8), W(() => timelineQ(2), 2)] },
   { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 3), W(famousQ, 1), W(inventQ, 1)] },
 ];
+
+// Explanations
+thenNowQ = withWhy(thenNowQ, q => `Today we use a ${stripTags(q.answer).replace(/^\S+\s+/, '')}. Long ago, people didn't have one.`);
+dayQ = withWhy(dayQ, () => `The days go: ${DAYS.join(', ')}.`);
+monthQ = withWhy(monthQ, () => `The months go: ${MONTHS.join(', ')}.`);
+contQ = withWhy(contQ, q => /Ocean/.test(q.answer) ? `The 5 oceans are the ${OCEANS.join(', ')} Oceans.` : `The 7 continents are ${CONTINENTS.join(', ')}.`);
+inventQ = withWhy(inventQ, q => { const f = INVENT.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0][0].toUpperCase() + f[0].slice(1)} invented ${f[1]}.` : ''; });
+famousQ = withWhy(famousQ, q => { const f = FAMOUS.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0]} ${f[1]}.` : ''; });

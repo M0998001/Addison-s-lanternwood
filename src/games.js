@@ -26,10 +26,22 @@ function relaxedHud(finish) {
   const b = document.createElement('button'); b.className = 'btn small amber'; b.textContent = '✓ Done'; b.setAttribute('data-act', 'gdone');
   b.addEventListener('click', finish); $('.ghud').appendChild(b);
 }
+// Mini-games read each lantern aloud as it appears (🔊 in the corner turns it off/on).
+function sayShort(text) {
+  if (!('speechSynthesis' in window)) return;
+  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.rate = Math.min(1.2, (S.settings.rate || 0.9) + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+}
+function voiceToggle() {
+  const b = document.createElement('button'); b.className = 'iconbtn gvoice'; b.setAttribute('data-act', 'gvoice');
+  const draw = () => { b.textContent = S.settings.gameVoice ? '🔊' : '🔇'; b.setAttribute('aria-label', S.settings.gameVoice ? 'Stop reading lanterns aloud' : 'Read lanterns aloud'); };
+  draw(); b.addEventListener('click', () => { S.settings.gameVoice = !S.settings.gameVoice; if (!S.settings.gameVoice) stopSpeech(); save(); draw(); });
+  $('.ghud').insertBefore(b, $('.ghud .target'));
+}
 function floatGame({ id, seconds = 45, rounds, big = false }) {
   const ga = $('#ga'); const st = { score: 0, t: seconds };
   G = { dead: false, raf: 0, timer: 0 };
   G.finish = () => endGame(id, st.score, 'points', S.settings.relaxedGames);
+  voiceToggle();
   let round = null, roundEnds = 0, floaters = [], lastSpawn = 0;
   const newRound = () => { round = rounds(); roundEnds = performance.now() + 15000; $('#gtarget').innerHTML = round.title; speak(round.say || round.title); floaters.forEach(f => f.el.remove()); floaters = []; };
   newRound();
@@ -39,7 +51,9 @@ function floatGame({ id, seconds = 45, rounds, big = false }) {
   function spawn() {
     const good = R.chance(0.45); const item = good ? R.pick(round.good) : R.pick(round.bad);
     const el = document.createElement('div'); el.className = 'floater';
-    el.innerHTML = `<div class="lan ${big || /^\p{Extended_Pictographic}/u.test(item) ? 'big' : ''}">${item}</div>`;
+    const m = /^(\p{Extended_Pictographic}\S*)\s+(.+)$/u.exec(item); const show = m ? m[1] : item, word = m ? m[2] : item;
+    el.innerHTML = `<div class="lan ${big || /^\p{Extended_Pictographic}/u.test(show) ? 'big' : ''}" aria-label="${esc(word)}">${show}</div>`;
+    if (S.settings.gameVoice) sayShort(word);
     ga.appendChild(el);
     const f = { el, good, x: 10 + Math.random() * (W() - 140), y: H() + 10, sp: (40 + Math.random() * 30) * (H() / 600) * (1 + st.score * 0.01), wob: Math.random() * 6, hit: false };
     el.addEventListener('pointerdown', e => {
@@ -64,7 +78,7 @@ function wordsGame() {
     id: 'words', rounds: () => {
       const kind = lv <= 2 ? R.pick(['rhyme', 'letter', 'sight']) : R.pick(['rhyme', 'sight', 'sight', 'letter']);
       if (kind === 'rhyme') { const fams = Object.keys(FAMILIES); const f = R.pick(fams); const [a, ...rest] = R.shuffle(FAMILIES[f]); return { title: `Words that rhyme with <span class="hl">${a}</span>`, say: `Tap the words that rhyme with ${a}`, good: rest, bad: fams.filter(x => x !== f).flatMap(x => FAMILIES[x]) }; }
-      if (kind === 'letter') { const letters = Object.keys(BEGIN); const L = R.pick(letters); return { title: `Pictures that start with <span class="hl">${L}</span>`, say: `Tap the pictures that start with ${L}`, good: BEGIN[L].map(x => x.split(' ')[0]), bad: letters.filter(x => x !== L).flatMap(x => BEGIN[x].map(y => y.split(' ')[0])) }; }
+      if (kind === 'letter') { const letters = Object.keys(BEGIN); const L = R.pick(letters); return { title: `Pictures that start with <span class="hl">${L}</span>`, say: `Tap the pictures that start with ${L}`, good: BEGIN[L], bad: letters.filter(x => x !== L).flatMap(x => BEGIN[x]) }; }
       const list = SIGHT[Math.min(4, Math.floor((lv - 1) / 2))]; const w = R.pick(list); return { title: `Find the word <span class="hl">${w}</span>`, say: `Tap every lantern that says ${w}`, good: [w], bad: R.sample(list.filter(x => x !== w), 12) };
     }
   });
@@ -84,7 +98,7 @@ function sumsGame() {
   });
 }
 function picnicGame() {
-  floatGame({ id: 'picnic', big: true, rounds: () => { const which = R.chance(0.6) ? 'everyday' : R.pick(['fruit', 'vegetable', 'grain', 'protein', 'dairy']); if (which === 'everyday') return { title: 'Catch the <span class="hl">everyday foods</span>', say: 'Tap the healthy everyday foods for the picnic!', good: FOODS_HT['everyday food'].map(x => x.split(' ')[0]), bad: FOODS_HT['sometimes treat'].map(x => x.split(' ')[0]) }; return { title: `Catch the <span class="hl">${which}s</span>`, say: `Tap the ${which}s`, good: FOOD_GROUPS[which].map(x => x.split(' ')[0]), bad: Object.keys(FOOD_GROUPS).filter(k => k !== which).flatMap(k => FOOD_GROUPS[k].map(x => x.split(' ')[0])).concat(FOODS_HT['sometimes treat'].map(x => x.split(' ')[0]).slice(0, 3)) }; } });
+  floatGame({ id: 'picnic', big: true, rounds: () => { const which = R.chance(0.6) ? 'everyday' : R.pick(['fruit', 'vegetable', 'grain', 'protein', 'dairy']); if (which === 'everyday') return { title: 'Catch the <span class="hl">everyday foods</span>', say: 'Tap the healthy everyday foods for the picnic!', good: FOODS_HT['everyday food'], bad: FOODS_HT['sometimes treat'] }; return { title: `Catch the <span class="hl">${which}s</span>`, say: `Tap the ${which}s`, good: FOOD_GROUPS[which], bad: Object.keys(FOOD_GROUPS).filter(k => k !== which).flatMap(k => FOOD_GROUPS[k]).concat(FOODS_HT['sometimes treat'].slice(0, 3)) }; } });
 }
 function sortGame() {
   const ga = $('#ga'); let score = 0, t = 60; G = { dead: false, raf: 0, timer: 0 };
@@ -94,10 +108,11 @@ function sortGame() {
   let set, item, bins, streak = 0;
   ga.insertAdjacentHTML('beforeend', '<div class="sortitem" id="si"></div><div class="sortbins" id="sb"></div>');
   function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'polar (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
-  function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; }
+  function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; if (S.settings.gameVoice) Timers.later(() => sayShort(nm.join(' ')), 600); }
   newSet(); newItem();
   $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || !G || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
   G.finish = () => endGame('sort', score, 'points', S.settings.relaxedGames);
+  voiceToggle();
   $('#gt').textContent = t;
   if (S.settings.relaxedGames) relaxedHud(G.finish);
   else G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
@@ -133,9 +148,9 @@ function paintGame() {
 }
 
 function thenGame() {
-  const OLD = ['🕯️', '🐴', '📜', '🪶', '⛵', '☎️', '📻', '🏺', '🪣', '🛞'], NEW = ['📱', '💻', '🚗', '✈️', '💡', '📺', '🚰', '🎮', '🚀', '🎧'];
-  const SYMS = ['🦅', '🗽', '🔔', '🇺🇸', '🏛️', '🎆'], NOTSYM = ['🍕', '🐧', '🎸', '🚲', '🌵', '🦒', '🍩', '⚽'];
-  const HELP = ['🧑‍🚒', '👮', '🧑‍⚕️', '🧑‍🏫', '🧑‍🌾', '🧑‍🍳', '🧑‍✈️'], NOTHELP = ['🦄', '🐉', '👻', '🤖', '🧚', '🦖'];
+  const OLD = ['🕯️ candle', '🐴 horse and wagon', '📜 scroll', '🪶 feather pen', '⛵ sailing ship', '☎️ old phone', '📻 old radio', '🏺 clay pot', '🪣 well bucket', '🛞 wagon wheel'], NEW = ['📱 cell phone', '💻 computer', '🚗 car', '✈️ airplane', '💡 light bulb', '📺 TV', '🚰 faucet', '🎮 video game', '🚀 rocket', '🎧 headphones'];
+  const SYMS = ['🦅 bald eagle', '🗽 Statue of Liberty', '🔔 Liberty Bell', '🇺🇸 flag', '🏛️ White House', '🎆 fireworks'], NOTSYM = ['🍕 pizza', '🐧 penguin', '🎸 guitar', '🚲 bike', '🌵 cactus', '🦒 giraffe', '🍩 donut', '⚽ soccer ball'];
+  const HELP = ['🧑‍🚒 firefighter', '👮 police officer', '🧑‍⚕️ doctor', '🧑‍🏫 teacher', '🧑‍🌾 farmer', '🧑‍🍳 chef', '🧑‍✈️ pilot'], NOTHELP = ['🦄 unicorn', '🐉 dragon', '👻 ghost', '🤖 robot', '🧚 fairy', '🦖 dinosaur'];
   const lv = hiLevel('history');
   floatGame({ id: 'then', big: true, rounds: () => {
     const k = R.pick(lv >= 5 ? ['old', 'new', 'sym', 'help'] : lv >= 3 ? ['old', 'new', 'help'] : ['old', 'new']);

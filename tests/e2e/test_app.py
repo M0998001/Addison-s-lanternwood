@@ -36,7 +36,7 @@ def test_lesson_rewards_once_and_survive_reload(make_app):
 
 def test_resume_exact_question_and_score_after_closing(make_app):
     a = make_app().open()
-    a.js("startLesson('reading',1)"); a.page.wait_for_timeout(150)
+    a.js("startLesson('reading',1,{skipTeach:true})"); a.page.wait_for_timeout(150)
     for right in [True, False, True, True]: a.answer(right)
     before = a.js('({id:L.id,i:L.i,m:L.marks,p:L.qs.map(q=>q.prompt+q.answer)})')
     assert before['i'] == 4
@@ -53,7 +53,7 @@ def test_resume_exact_question_and_score_after_closing(make_app):
 
 def test_rapid_taps_and_navigation_never_skip_or_double_reward(make_app):
     a = make_app().open()
-    a.js("startLesson('math',1)"); a.page.wait_for_timeout(150)
+    a.js("startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(150)
     q = a.q()
     if q['t'] == 'mc':
         k = q['c'].index(q['a']); a.page.dblclick(f'[data-ch="{k}"]'); a.page.click('[data-act=check]')
@@ -65,21 +65,21 @@ def test_rapid_taps_and_navigation_never_skip_or_double_reward(make_app):
     # answer then leave before tapping Next: nothing late acts on the next screen
     a.answer(True, wait=False); a.js("go('home')"); a.page.wait_for_timeout(1500)
     assert a.screen() == 'home'
-    a.js("startLesson('math',1)"); a.page.wait_for_timeout(100)
+    a.js("startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(100)
     for i in range(10): a.answer(i > 0)
     a.page.wait_for_timeout(300)
     coins = a.js('S.coins')
     a.js("L = {id: S.rewarded[S.rewarded.length-1], subj:'math', lvl:1, qs:[], i:10, marks:Array(10).fill(true)}; finishLesson()")
     assert a.js('S.coins') == coins and a.js('S.stats.lessons') == 1
     # quit modal: stale modal can't act after navigation
-    a.js("startLesson('art',1)"); a.page.click('[data-act=quit]'); a.js("go('home')")
+    a.js("startLesson('art',1,{skipTeach:true})"); a.page.click('[data-act=quit]'); a.js("go('home')")
     assert a.js("document.querySelectorAll('.modal').length") == 0
     assert a.errors == []
 
 def mc_lesson(a, subj='science', lvl=1):
     """Start a lesson whose current question is multiple choice with readable answers."""
     for _ in range(20):
-        a.js(f"startLesson('{subj}',{lvl})"); a.page.wait_for_timeout(80)
+        a.js(f"startLesson('{subj}',{lvl},{{skipTeach:true}})"); a.page.wait_for_timeout(80)
         if a.js("L.qs[0].type === 'mc' && L.qs[0].readChoices !== false"): return
     raise AssertionError('no multiple-choice question found')
 
@@ -123,7 +123,9 @@ def test_read_the_answers_button_reads_each_choice_in_turn(make_app):
 
 def test_read_answers_is_off_where_it_would_give_the_answer_away(make_app):
     a = make_app().open()
-    a.js("startLesson('reading',1); L.qs[0] = sightQ(0); render()")
+    a.js("startLesson('reading',1,{skipTeach:true}); L.qs[0] = sightQ(0); render()")
+    assert not a.page.is_disabled('.readans'), 'every answer can be read by default'
+    a.js("S.settings.readAnswers = 'smart'; render()")
     assert a.page.is_disabled('.readans') and 'yourself' in a.page.inner_text('.readans')
     a.js("L.qs[0] = spellPicQ(TEAM_PICS); render()"); assert a.page.is_disabled('.readans')
     a.js("L.qs[0] = rhymeQ(); render()"); assert not a.page.is_disabled('.readans')
@@ -181,7 +183,7 @@ def test_time_limit_lifts_after_midnight(make_app):
 
 def test_lesson_in_progress_may_finish_after_limit(make_app):
     a = make_app().open()
-    a.js("startLesson('health',1)"); a.page.wait_for_timeout(100)
+    a.js("startLesson('health',1,{skipTeach:true})"); a.page.wait_for_timeout(100)
     a.js("S.settings.limit=15; S.time={day:today(),sec:900}"); a.page.wait_for_timeout(1300)
     assert a.screen() == 'lesson'
     for i in range(10): a.answer(True)
@@ -310,7 +312,7 @@ def test_offline_install_and_safe_update(make_app, site):
     old_id = a.js('BUILD_ID')
     for name in ['index.html', 'sw.js']:
         p = site['dir'] / name; p.write_text(p.read_text().replace(old_id, 'testupdate1'))
-    a.js("startLesson('math',1)"); a.page.wait_for_timeout(100)
+    a.js("startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(100)
     a.js("navigator.serviceWorker.getRegistration().then(r => r.update())")
     wait_for(a, 'swWaiting !== null')
     assert not a.page.is_visible('#updbar'), 'no update prompt during a lesson'

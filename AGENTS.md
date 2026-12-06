@@ -28,7 +28,9 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `math.js` … `history.js` | Subject question generators, 10 levels each | no |
 | `catalog.js` | Subjects list, shop catalogs, stickers, trophies, ID lists | no |
 | `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
+| `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
+| `teach.js` | Pip's teaching intros (data + screen), `artImg` | yes |
 | `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/pet/stickers/village/grown-ups, kid settings, mini-games | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
@@ -68,3 +70,16 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 ## Privacy
 
 `template.html` sets a Content-Security-Policy that allows only same-origin resources. Don't add external scripts, fonts, images or network calls. Fonts are system fonts; to self-host a font, add the licensed file plus its license to the repo and to `STATIC`.
+
+## Teaching and skills (Phase 2)
+
+- Tag questions with `skill` and `hint` through `MC`/`NUM` options; add the skill to `SKILL_INFO` in `skills.js` with its level. Untagged questions count toward `<subj>.L<level>`.
+- Hints currently support `{kind:'add'|'sub'|'missing'}`, drawn by `lanternFrame` in `math.js`; `similarQ` makes "Try one like it" questions.
+- Only first, unassisted answers in real lessons count toward mastery. Teaching and practice never change scores, coins or mastery.
+- To add a teaching intro: add steps to `TEACH` and map levels in `TEACH_FOR` (`teach.js`).
+
+## Art
+
+- Illustrations live in `art/` as `.webp` (keep each under ~150 KB). `build.py` picks them up, ships them with the offline cache and exposes their names as `ART_FILES`. Code must always have a fallback when a file is missing (`artImg`).
+- Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners).
+- Art must be original: no existing characters, films or brands.

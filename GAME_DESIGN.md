@@ -18,6 +18,13 @@ A cozy, personal learning game for Addison (1st grade, ages 6–8). Lessons come
 
 Lessons are generated fresh each time. Reading and math are fully generated; science, art, health and history draw from shuffled banks and generators. Each level falls back to questions from easier levels of the same subject only if it can't make 10 of its own.
 
+## Teaching, hints and practice (1.2 pilot: math levels 2–3)
+
+- **Pip's intro** before the first lesson of a taught level: hello → worked examples with lanterns counted aloud → two guided tries (help until right) → "Let's light your lantern!". Skip/replay anytime. Teaching never gives or takes coins.
+- **💡 Hint** shows the problem as lanterns (gold + purple for adding; blown-out lanterns for taking away; empty spots for missing numbers) with "Count with me". Using a hint marks that answer as *assisted*.
+- **🔁 Try one like it** after a wrong answer: a similar practice question that doesn't count.
+- **Mastery:** 8 of the last 10 first-try answers right without a hint. Reviews 1, 3, 7 days later, then about every 3 weeks. Low recent accuracy → "needs practice". The level unlock rule (8/10) is unchanged and levels never re-lock.
+
 ## Progression
 
 | Rule | Value |
@@ -92,4 +99,5 @@ This map is an approximation. Have a knowledgeable adult review it before claimi
 ## Settings
 
 - **Child Settings (no PIN):** music on/off, song, volume, music in lessons, game music, sound effects, auto read-aloud, voice, speed.
-- **Grown-ups (PIN):** name, daily time limit (learning and games together), read-aloud speed, levels, coins and tickets, history, backups, PIN, reset.
+- **Child Settings** also has **Calm mode** (no bouncing, sparkles or confetti).
+- **Grown-ups (PIN):** name, daily time limit (everything), separate daily game limit, teaching intros, practice/review suggestions and intervals, timed or relaxed mini-games, Today's focus, levels, coins and tickets, week view, skills, report/CSV, history, backups, PIN, reset.

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0 — Phase 2 pilot: teach before testing, mastery and review, parent tools, accessibility
+
+A pilot of handoff Phase 2 on one skill (adding, math levels 2–3), as the handoff recommends. Prices and rewards are unchanged; the 8/10 unlock rule is unchanged.
+
+### Added
+- **P2-01 Teach before testing (pilot):** the first time she opens math level 2 or 3, Pip shows worked examples. Lanterns light up and are counted aloud (counting on for level 3). Then come two guided practice questions she can't fail (wrong answers trigger "let's count together"). Skippable, replayable with "📖 Learn with Pip", and can be set to first time / every time / off.
+- **Hints and "Try one like it":** adding and taking-away questions in math levels 2–3 have a 💡 Hint button (a lantern picture plus "Count with me"). After a wrong answer, "🔁 Try one like it" gives a practice question that doesn't count. Hinted answers are recorded as assisted; practice never changes the score or mastery.
+- **P2-02 Skill mastery and spaced review:** first-try, no-hint answers are tracked per skill (fine-grained skills for the pilot, per level elsewhere). Mastered = 8 of the last 10. Reviews come 1, 3 and 7 days later, then about every 3 weeks (intervals adjustable). Skills with low recent accuracy are flagged for practice. Levels never re-lock.
+- **Pip suggests** card on the home screen: the grown-up's "Today's focus", else a skill that needs practice, else a review that's due.
+- **P2-05 Grown-ups:** this-week view (learning vs games vs other minutes, lessons, right-first-try, hints, per-day bars), skills table with status and "Mark reviewed", lanterns lit out of 60, Today's focus, a separate daily game limit (tickets are kept), relaxed untimed games (no best-score bonus), a printable report and a CSV download.
+- **P2-04 Accessibility:** pinch zoom allowed; Calm mode plus respect for the device's reduce-motion setting; focus moves to each new question; keyboard play (1–4 pick, Enter check/next, H hint, Esc close); tapping a speaker while it talks stops it; toasts are announced to screen readers.
+- Region names for each subject (Reading Grove, Crystal Caverns, Science Hollow, Rainbow Gardens, Wellness Meadow, Time Tower), with optional illustrations from `art/`.
+
+### Save format
+- Additive, optional fields (`skills`, `daily`, `assignment`, `seenTeach`, `trackingSince`, extra `stats` counters, new settings); schema version stays 2. Older builds ignore them, so a rollback keeps all 1.1 data and loses only the new tracking. Time and first-try tracking start from the day 1.2 is installed; the dashboard says so.
+
+### Not in this pilot (next, after feedback)
+- Teaching modes for other skills and subjects; new activity types (storybooks, drag-and-drop spelling, movable clock hands, coloring, timelines); explanations for every wrong answer across all banks; curriculum review by a knowledgeable adult; reward settings and multiple child profiles.
+- Illustrations from ChatGPT: the code is ready and falls back to the drawn Pip until the image files are added.
+
+
 ## 1.1.0 — Phase 1: reliability, saves, privacy and tests
 
 Implements handoff items P0-01 to P0-03 and P1-04 to P1-10, plus two owner-requested lesson changes. Prices and rewards are unchanged.

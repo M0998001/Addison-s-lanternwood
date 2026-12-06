@@ -235,3 +235,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 
 .savewarn{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#fde3df;color:#7a2318;border:2px solid #e0685a;border-radius:16px;padding:10px 16px;font-weight:600;font-size:16px;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .updbar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:85;background:var(--amber2);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:16px;box-shadow:var(--shadow);max-width:92vw}
+
+/* pick-then-check answers */
+.choice.sel{border-color:var(--teal);background:#e2f4f1;box-shadow:0 5px 0 #8cc8bf;transform:translateY(-2px)}
+.choice.sel:after{content:"✓";position:absolute;top:6px;right:10px;font-size:18px;color:var(--teal);font-family:var(--font)}
+.choice{position:relative}
+.choice.reading{outline:5px solid var(--amber);outline-offset:3px}
+.lessonactions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.lessonactions .btn{min-width:180px}
+.checkbtn[disabled]{opacity:.4}
+.readans.on{animation:pulse .8s infinite alternate}
+@media (max-width:560px){.lessonactions .btn{min-width:0;flex:1;font-size:18px;padding:12px 14px}}
+.choice[disabled]{pointer-events:none}
+.choice.right:after{content:"✓";position:absolute;top:6px;right:10px;font-size:20px;color:var(--good)}
+.choice.wrong:after{content:"✗";position:absolute;top:6px;right:10px;font-size:20px;color:var(--bad)}

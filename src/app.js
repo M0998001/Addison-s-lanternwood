@@ -51,6 +51,30 @@ function speak(text, btn) {
   }
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+// Speaks lines one after another, lighting up each line's element while it is read.
+// A watchdog keeps it moving if a device never reports the end of an utterance (or has no voice).
+function speakLines(lines, btn) {
+  stopSpeech();
+  const tok = Timers.token; let i = 0;
+  const clear = () => lines.forEach(l => l.el && l.el.classList.remove('reading'));
+  const done = () => { clear(); Music.duck(false); if (btn) btn.classList.remove('on'); };
+  if (btn) btn.classList.add('on'); Music.duck(true);
+  const step = () => {
+    if (tok !== Timers.token) return clear();
+    if (i >= lines.length) return done();
+    const line = lines[i++]; let moved = false; const t0 = Date.now();
+    // each choice stays lit at least 0.8s, even if speech ends instantly (no voice / muted)
+    const next = () => { if (moved) return; moved = true; Timers.later(() => { if (line.el) line.el.classList.remove('reading'); Timers.later(step, 250); }, Math.max(0, 800 - (Date.now() - t0))); };
+    clear(); if (line.el) line.el.classList.add('reading');
+    Timers.later(next, 1500 + line.text.length * 110);
+    try {
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(stripTags(line.text)); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      u.onend = u.onerror = next; speechSynthesis.speak(u);
+    } catch (e) { }
+  };
+  step();
+}
 function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { } try { Music.duck(false); } catch (e) { } }
 
 // ---------- Art: mascot, lanterns, pet ----------
@@ -219,7 +243,7 @@ SCREENS.levels = ({ subj }) => {
 // ---------- LESSON ----------
 // L holds the whole lesson (exact questions, position and answers). It is saved after every answer, so
 // closing the app mid-lesson resumes at the same question with the same score.
-let L = null;
+let L = null; // L.sel = index of the selected (not yet checked) choice; never saved
 const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
 const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
 function startLesson(subj, lvl) {
@@ -250,7 +274,11 @@ SCREENS.lesson = () => {
   if (q.type === 'mc') {
     const n = q.choices.length;
     const isNum = q.style === 'num';
-    body = `<div class="choices ${n === 3 ? 'n3' : ''}">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}">${c.label}</button>`).join('')}</div>`;
+    const readBtn = q.readChoices !== false
+      ? `<button class="btn amber readans" data-act="readans" aria-label="Read the answers out loud">🔊 Read the answers</button>`
+      : `<button class="btn ghost readans" disabled title="These answers would give it away if read out loud">🔇 Read these yourself</button>`;
+    body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
+    <div class="lessonactions" id="acts">${readBtn}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
   } else {
     body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>`;
   }
@@ -261,24 +289,40 @@ SCREENS.lesson = () => {
 AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
 function answer(ok, chosenEl) {
   if (!L || L.answered) return; L.answered = true;
+  Timers.reset(); stopSpeech(); // stop "Read the answers" if it is still going
+  document.querySelectorAll('.choice').forEach(b => { b.classList.remove('sel', 'reading'); b.removeAttribute('aria-pressed'); b.disabled = true; });
   const q = L.qs[L.i]; L.marks[L.i] = ok;
   Store.saveLesson(L);
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
-  const at = L.i, id = L.id;
+  const acts = $('#acts'); if (acts) acts.remove();
+  const nextBtn = `<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
-    fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>`;
-    Timers.later(() => nextQ(id, at), 1100);
+    fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
   } else {
     SFX.bad();
     const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
     const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
-    fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div><div class="center" style="margin-top:12px"><button class="btn" data-act="next">Next ➜</button></div>`;
+    fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div>${nextBtn}`;
     if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
+}
+// Tapping a choice only selects it; she can change her mind until she taps Check.
+function selectChoice(k) {
+  if (!L || L.answered) return;
+  L.sel = k; SFX.tap();
+  document.querySelectorAll('.choice').forEach((b, j) => { b.classList.toggle('sel', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
+  const c = $('[data-act=check]'); if (c) c.disabled = false;
+}
+// Reads every choice in turn, lighting each one up as it is spoken. Stops on navigation like all speech.
+function readAnswers(btn) {
+  const q = L && L.qs[L.i]; if (!q || q.type !== 'mc' || q.readChoices === false) return;
+  const btns = [...document.querySelectorAll('.choice')];
+  const lines = q.choices.map((c, k) => ({ text: (k === q.choices.length - 1 && k > 0 ? 'or, ' : '') + choiceSpeech(c) + '?', el: btns[k] }));
+  speakLines(lines, btn);
 }
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
@@ -328,7 +372,9 @@ document.addEventListener('click', e => {
     if (t.dataset.act === 'say') return speak(q.say, t);
     if (t.dataset.act === 'next') return nextQ(L.id, L.i);
     if (t.dataset.act === 'quit') { const id = L.id, subj = L.subj; modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave' && L && L.id === id) { Store.clearLesson(); go('levels', { subj }); } }); return; }
-    if (t.dataset.ch !== undefined && !L.answered) { const c = q.choices[+t.dataset.ch]; return answer(c.value === q.answer, t); }
+    if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
+    if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
+    if (t.dataset.act === 'readans') return readAnswers(t);
     if (t.dataset.d && !L.answered) {
       const d = t.dataset.d; SFX.tap();
       if (d === 'del') L.typed = L.typed.slice(0, -1);

@@ -25,9 +25,22 @@ function MC(prompt, correct, wrongs, opts = {}) {
   const all = R.shuffle([correct].concat(w.slice(0, n - 1)));
   return {
     type: 'mc', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '',
-    choices: all.map(v => ({ value: String(v), label: opts.label ? opts.label(v) : esc(v) })),
-    answer: String(correct), style: opts.style || 'word', explain: opts.explain || '', autoSay: !!opts.autoSay
+    choices: all.map(v => { const c = { value: String(v), label: opts.label ? opts.label(v) : esc(v) }; if (opts.sayChoice) c.say = String(opts.sayChoice(v)); return c; }),
+    answer: String(correct), style: opts.style || 'word', explain: opts.explain || '', autoSay: !!opts.autoSay,
+    readChoices: opts.readChoices !== false
   };
+}
+// Marks a question type whose choices must NOT be read aloud: hearing them would give the answer away
+// (e.g. "find the word you hear") or the choices sound the same (spelling choices, homophones).
+const noRead = f => (...a) => { const q = f(...a); if (q) q.readChoices = false; return q; };
+// What the "Read the answers" button says for one choice.
+const SYMBOL_WORDS = { '<': 'less than', '>': 'greater than', '=': 'equal to', '.': 'period', '?': 'question mark', '!': 'exclamation point' };
+function choiceSpeech(c) {
+  if (c.say) return c.say;
+  if (SYMBOL_WORDS[c.value]) return SYMBOL_WORDS[c.value];
+  const t = stripTags(c.label).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+  return t || c.value;
 }
 // Numeric answer typed on a number pad
 function NUM(prompt, answer, opts = {}) {

@@ -149,7 +149,7 @@ const LEVEL_TIPS = {
   'health:1': ['Everyday foods like fruits, veggies and whole grains help you grow. Treats are for sometimes.', 'Wash your hands with soap for 20 seconds, as long as singing Happy Birthday twice!'],
   'health:2': ['There are 5 food groups: fruits, vegetables, grains, protein and dairy.', 'A healthy plate has a little of each, and half of it is fruits and veggies.'],
   'health:3': ['Your heart pumps blood. Your lungs breathe. Your brain thinks.', 'Your bones hold you up, and your muscles help you move.'],
-  'health:4': ['Before you cross the street, stop and look left, right and left again.', 'Always wear a seat belt in the car and a helmet on your bike.', 'If you get lost, find a store worker or a mom with kids, and stay where you are.'],
+  'health:4': ['Before you cross the street, stop and look left, right and left again.', 'Always wear a seat belt in the car and a helmet on your bike.', 'If you get lost, find a store worker or a parent with kids, and stay where you are.'],
   'health:5': ['All feelings are okay! Happy, sad, angry, scared and excited are all feelings.', 'When big feelings come, try a slow breath: smell the flower, blow out the candle.'],
   'health:6': ['Kids need about an hour of moving and playing every day.', 'Sleep helps you grow and learn. Water is the best drink for your body.'],
   'health:7': ['Brush your teeth 2 times a day for 2 minutes.', 'Germs are too tiny to see. Washing hands and covering sneezes keep them from spreading.'],
@@ -166,4 +166,20 @@ const LEVEL_TIPS = {
   'history:8': ['Famous Americans did brave and helpful things. Leaders, scientists and explorers all changed our country.'],
   'history:9': ['Native Americans were the first people to live in America.', 'The Pilgrims sailed on the Mayflower in 1620. In 1776 the 13 colonies declared independence.'],
   'history:10': ['A timeline shows things in the order they happened, from long ago to now.', 'Long ago, people built pyramids in Egypt and the Great Wall in China.'],
+};
+
+// Storybook for the Reading level 6 intro: "Pip and the Lost Light" (pictures: art/story_1…4).
+const STORY_LOST_LIGHT = {
+  title: 'Pip and the Lost Light',
+  pages: [
+    'Pip had a little lantern. One night, the lantern went dark. "Oh no!" said Pip.',
+    'Pip met a tiny firefly named Glim. "I can help!" said Glim. "Follow my light."',
+    'They went over the stream. They went past the big tree. Glim glowed and glowed.',
+    'Glim touched the lantern. Glow! The lantern was bright again. "Thank you, friend!" said Pip.',
+  ],
+  questions: [
+    ['What went dark?', 'Pip\'s lantern', ['the moon', 'the big tree', 'the stream'], 'Page 1 says the lantern went dark.'],
+    ['Who helped Pip?', 'Glim the firefly', ['a frog', 'a bear', 'the moon'], 'Glim is the tiny firefly who said, "I can help!"'],
+    ['How did Pip feel at the end?', 'happy and thankful', ['sad', 'angry', 'scared'], 'Pip said, "Thank you, friend!" so Pip felt happy and thankful.'],
+  ],
 };

@@ -32,12 +32,22 @@ function autoTeach(subj, lvl) {
     title: lv.title, steps: [
       { art: 'pip_hello', text: n => `Hi ${n}! Let's learn about ${lv.title}. ${tips[0]}` },
       ...tips.slice(1).map(t => ({ art: 'pip_count', text: () => t })),
+      ...(subj === 'reading' && lvl === 6 ? storySteps(STORY_LOST_LIGHT) : []),
+      ...(subj === 'health' && lvl === 5 ? [{ art: 'pip_hello', breathe: true, text: () => 'Let\'s try it together. Watch the lantern grow as you breathe in, and shrink as you breathe out.' }] : []),
       { art: 'pip_count', example: true, text: () => 'Let me show you one. Watch for the green answer!' },
       { tryGen: true, text: () => 'Your turn! Pick an answer, then tap Check.' },
       { tryGen: true, text: () => 'One more! You can tap Read the answers if you want to hear them.' },
       { art: 'pip_cheer', text: n => `Great learning, ${n}! You are ready. Let's light your lantern!` },
     ]
   };
+}
+// A story read page by page (each page can be read aloud), then questions about it.
+function storySteps(st) {
+  return [
+    { art: 'pip_hello', text: () => `Story time! Let's read "${st.title}" together. Tap the speaker to hear each page.` },
+    ...st.pages.map((p, k) => ({ storyPage: k + 1, text: () => p })),
+    ...st.questions.map(([q, a, w, why]) => ({ tryGen: true, makeQ: () => MC(q, a, w, { explain: why }), text: () => 'Think about the story. Pick an answer, then tap Check.' })),
+  ];
 }
 const teachLesson = id => id.startsWith('auto:') ? (T.auto || (T.auto = autoTeach(id.split(':')[1], +id.split(':')[2]))) : TEACH[id];
 // A practice question from this level's generators, as multiple choice (never counts toward anything).
@@ -69,13 +79,17 @@ function teachTry(max) {
 SCREENS.teach = () => {
   const lesson = teachLesson(T.id), st = lesson.steps[T.step], last = T.step === lesson.steps.length - 1;
   if (st.tryMax && !T.tryQ) { T.tryQ = teachTry(st.tryMax); T.sel = null; T.solved = false; }
-  if ((st.tryGen || st.example) && !T.genQ) { T.genQ = teachGenQ(T.subj, T.lvl); T.sel = null; T.solved = !T.genQ || !!st.example; }
+  if ((st.tryGen || st.example) && !T.genQ) { T.genQ = st.makeQ ? st.makeQ() : teachGenQ(T.subj, T.lvl); T.sel = null; T.solved = !T.genQ || !!st.example; }
   let body = '';
   if ((st.tryGen || st.example) && T.genQ) {
     const q = T.genQ, isNum = q.style === 'num';
     body = `<div class="qtext reading" style="font-size:22px;margin-top:8px">${q.prompt}</div>${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
       <div class="choices ${q.choices.length === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''} ${st.example || T.solved ? (c.value === q.answer ? 'right' : 'dim') : ''}" data-tgch="${k}" aria-pressed="false" ${st.example || T.solved ? 'disabled' : ''}>${c.label}</button>`).join('')}</div>
       ${st.example ? `<div class="feedback good"><span class="fe">💡</span><div>${esc(q.explain)}</div></div>` : `<div class="lessonactions">${q.readChoices !== false || S.settings.readAnswers !== 'smart' ? '<button class="btn amber" data-act="tgread">🔊 Read the answers</button>' : ''}<button class="btn checkbtn" data-act="tgcheck" disabled>✔ Check</button></div><div id="tfb" aria-live="polite"></div>`}`;
+  } else if (st.breathe) {
+    body = breatheBox();
+  } else if (st.storyPage) {
+    body = `<div class="storypage">${ART_FILES.includes('story_' + st.storyPage) ? `<img src="art/story_${st.storyPage}.webp" alt="" decoding="async">` : `<div class="storyfallback">${pipSVG('bob')}</div>`}<div class="storynum">Page ${st.storyPage}</div></div>`;
   } else if (st.demo) {
     const d = st.demo;
     body = `<div class="visual">${lanternFrame({ kind: 'add', a: d.a, b: d.b })}</div>
@@ -97,6 +111,23 @@ SCREENS.teach = () => {
   <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn ghost" data-act="tprev" ${T.step === 0 ? 'disabled' : ''}>◀ Back</button>
   ${last ? `<button class="btn amber" data-act="tdone">🏮 Start the lesson</button>` : `<button class="btn" data-act="tnext" ${canNext ? '' : 'disabled'}>Next ▶</button>`}</div></div></div>`;
 };
+// Calm breathing: the lantern grows for 4 seconds (in) and shrinks for 4 (out), 3 times. Used in the
+// Health level 5 intro and on its own from the Health levels screen.
+function breatheBox() { return `<div class="breathe"><div class="blantern" id="blan">🏮</div><div class="bword" id="bword" aria-live="polite">Ready?</div><button class="btn amber" data-act="breathe">🌬️ Start breathing</button></div>`; }
+function runBreathing(after) {
+  const el = $('#blan'), word = $('#bword'); if (!el) return;
+  const calm = S.settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k = 0;
+  const step = () => {
+    if (!$('#blan')) return;
+    if (k >= 6) { word.textContent = 'Well done! 🌟'; el.className = 'blantern'; speak('Well done. You are calm and ready.'); if (after) after(); return; }
+    const inhale = k % 2 === 0; word.textContent = inhale ? 'Breathe in… 🌸' : 'Breathe out… 🕯️';
+    el.className = 'blantern ' + (inhale ? (calm ? 'in calm' : 'in') : (calm ? 'out calm' : 'out'));
+    speak(inhale ? 'Breathe in. Smell the flower.' : 'Breathe out. Blow out the candle.');
+    k++; Timers.later(step, 4200);
+  };
+  step();
+}
 const teachSpeech = st => st.text(S.name) + (st.example && T.genQ ? ` ${T.genQ.say} The answer is ${choiceSpeech(T.genQ.choices.find(c => c.value === T.genQ.answer))}. ${T.genQ.explain}` : (st.tryGen && T.genQ ? ` ${T.genQ.say}` : ''));
 AFTER.teach = () => { const st = teachLesson(T.id).steps[T.step]; Timers.later(() => speak(teachSpeech(st), $('[data-act=tsay]')), 300); focusMain('#ttext'); };
 // Lights up and numbers each lantern while saying the count. Counting on: the gold group is said as one number.
@@ -113,6 +144,7 @@ HANDLERS.teach = t => {
   if (!T) return;
   const lesson = teachLesson(T.id), st = lesson.steps[T.step], act = t.dataset.act;
   if (act === 'tsay') return speak(teachSpeech(st), t);
+  if (act === 'breathe') { t.disabled = true; return runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); }
   if (act === 'tgread' && T.genQ) return readButtons([...document.querySelectorAll('[data-tgch]')], T.genQ.choices.map(choiceSpeech), t);
   if (t.dataset.tgch !== undefined && st.tryGen && !T.solved) { T.sel = +t.dataset.tgch; SFX.tap(); document.querySelectorAll('[data-tgch]').forEach((b, j) => { b.classList.toggle('sel', j === T.sel); b.setAttribute('aria-pressed', j === T.sel); }); $('[data-act=tgcheck]').disabled = false; return; }
   if (act === 'tgcheck' && T.sel != null && !T.solved) {
@@ -143,3 +175,7 @@ HANDLERS.teach = t => {
     else { SFX.bad(); T.sel = null; document.querySelectorAll('[data-tch]').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', false); }); $('[data-act=tcheck]').disabled = true; fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>Not quite. Let's count together, then try again!</div></div>`; countAlong(q.a, q.b, q.a + q.b > 10, null); }
   }
 };
+
+// Stand-alone calm breathing screen (button on the Health levels screen).
+SCREENS.breathe = () => `${topbar('🌬️ Breathe with Pip', '', '<button class="btn small ghost" data-act="bback">⬅️ Back</button>')}<div class="qcard teach"><div class="teachhead">${artImg('pip_hello', 'teachart')}<div class="bubble reading">When feelings get big, slow breaths help your body calm down. Breathe in as the lantern grows, and out as it shrinks.</div></div>${breatheBox()}</div>`;
+HANDLERS.breathe = t => { if (t.dataset.act === 'bback') return go('levels', { subj: 'health' }); if (t.dataset.act === 'breathe') { t.disabled = true; runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); } };

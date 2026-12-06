@@ -177,11 +177,11 @@ function multiQ() { const [s, w, a, x] = R.pick(MULTI); return MC(`In this sente
 
 const READING = [
   { title: 'Letter Sounds', desc: 'Beginning sounds and letters', gens: () => [W(beginSoundQ, 3), W(letterForPicQ, 3), W(caseQ, 2), W(() => sightQ(0), 1)] },
-  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 3)] },
+  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 2), W(() => buildWordQ(CVC), 2)] },
   { title: 'Blends & Digraphs', desc: 'sh, ch, th, wh, st, tr and more', gens: () => [W(digraphQ, 3), W(rhymeQ, 2), W(missingVowelQ, 1), W(() => sightQ(1), 3), W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 3)), 1)] },
-  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 3), W(() => sightQ(2), 2), W(fillQ, 1)] },
-  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1)] },
-  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1)] },
+  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 2), W(() => sightQ(2), 2), W(fillQ, 1), W(() => buildWordQ(TEAM_PICS), 2)] },
+  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1), W(() => sentenceQ(5), 2)] },
+  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1), W(() => sentenceQ(6), 2)] },
   { title: 'Word Builders', desc: 'Syllables, ar/or/ir, contractions, past tense', gens: () => [W(syllQ, 2), W(() => spellPicQ(RCTRL_PICS), 2), W(contractQ, 2), W(pastQ, 2), W(() => storyQ(7), 2)] },
   { title: 'Word Detectives', desc: 'Prefixes, suffixes, synonyms, nouns & verbs', gens: () => [W(affixQ, 2), W(() => pairQ(SYNONYMS, 'same'), 2), W(posQ, 2), W(() => pluralQ(IRREG), 2), W(() => abcQ(false), 1), W(() => storyQ(8), 1)] },
   { title: 'Deep Readers', desc: 'Main idea, clues, punctuation, homophones', gens: () => [W(passageQ, 3), W(inferQ, 3), W(punctQ, 1), W(homoQ, 2), W(() => sightQ(4), 1)] },
@@ -220,3 +220,16 @@ const INFER_WHY = { cold: 'Coats, hats and mittens are what we wear when it is c
   scared: 'Hiding and holding her bear tight are clues that Ava is scared.', 'it rained': 'Wet ground and puddles are clues that it rained.', lunch: 'A growling tummy at noon means it is time for lunch.',
   excited: 'Jumping and shouting "We won!" are clues that Zoe is excited.', 'a birthday party': 'Balloons, candles on a cake and gifts are clues for a birthday party.', 'the wet dog': 'Muddy paw prints and a wet dog by the door are clues that the dog made them.',
   'the beach': 'A towel, sunscreen and a shovel and pail are things for the beach.' };
+
+// ---- Tap-to-build ----
+// Spell a picture word from letter tiles. Saying the word is fine: this practices spelling, not recognizing.
+function buildWordQ(bank) {
+  const item = R.pick(bank), [e, w] = (Array.isArray(item) ? item[0] : item).split(' ');
+  return ORDER('Build the word for the picture.', w.split(''), { sep: '', style: 'letters', visual: `<div class="bigemoji">${e}</div>`, say: `Build the word ${w}.`, explain: `${w} is spelled ${w.split('').join(', ')}.` });
+}
+// Put the words in order. Each sentence has one sensible order: a capital starts it and a period ends it.
+const SENTENCES = ['The cat is on the bed.', 'I can see a big dog.', 'We like to play.', 'My hat is red.', 'The sun is hot.', 'Pip can fly up high.', 'She has a pet fish.', 'He ran to the park.', 'I like to read books.', 'The frog can hop.', 'Mom made a cake.', 'We went to the store.', 'The bird sang a song.', 'I have two blue socks.', 'The bus is big and yellow.', 'Look at the little duck.'];
+function sentenceQ(maxWords = 6) {
+  const s = R.pick(SENTENCES.filter(x => x.split(' ').length <= maxWords));
+  return ORDER('Put the words in order to make a sentence.', s.split(' '), { say: 'Put the words in order to make a sentence.', explain: `${s} A sentence starts with a capital letter and ends with a period.` });
+}

@@ -17,7 +17,6 @@ function clockSVG(h, m) {
   <line x1="60" y1="60" x2="${60 + 40 * Math.sin(ma * Math.PI / 180)}" y2="${60 - 40 * Math.cos(ma * Math.PI / 180)}" stroke="#d0644b" stroke-width="3" stroke-linecap="round"/>
   <circle cx="60" cy="60" r="3.5" fill="#2d2440"/></svg>`;
 }
-const fmtTime = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
 const COINS = { penny: { v: 1, c: '#c47a45', r: 17, t: '1¢' }, nickel: { v: 5, c: '#b9bcc2', r: 20, t: '5¢' }, dime: { v: 10, c: '#d3d6db', r: 15, t: '10¢' }, quarter: { v: 25, c: '#c9ccd2', r: 23, t: '25¢' } };
 function coinRow(list) {
   return '<div class="coins">' + list.map(k => { const c = COINS[k]; return `<svg width="${(c.r * 2 + 4) * 1.9}" height="${(c.r * 2 + 4) * 1.9}" viewBox="0 0 ${c.r * 2 + 4} ${c.r * 2 + 4}"><circle cx="${c.r + 2}" cy="${c.r + 2}" r="${c.r}" fill="${c.c}" stroke="#6b5b4b" stroke-width="2"/><text x="${c.r + 2}" y="${c.r + 7}" text-anchor="middle" font-size="${c.r * 0.7}" font-weight="700" fill="#3b2f2a" font-family="sans-serif">${c.t}</text></svg>`; }).join('') + '</div>';
@@ -78,6 +77,7 @@ const MATH = [
     W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num', explain: `Touch each one as you count: there are ${n}.` }); }, 3),
     W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num', explain: `Count up: ${n}, ${n + 1}. After means one more.` }); }),
     W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num', explain: `Count up: ${n - 1}, ${n}. Before means one less.` }); }),
+    W(() => orderNumsQ(0, 20, 3)),
     W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2, explain: `${Math.max(a, b)} comes later when you count, so it is bigger.` }); }, 2),
     W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2, explain: `${Math.min(a, b)} comes first when you count, so it is smaller.` }); }),
     W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, explain: `Group B has ${m} and group A has ${n}. ${m} is more.`, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
@@ -92,7 +92,7 @@ const MATH = [
     W(() => addQ(20, { minA: 3 }), 2), W(() => subQ(20, { minA: 8 }), 2),
     W(() => addQ(20, { minA: 5, num: true })), W(() => subQ(20, { minA: 10, num: true })),
     W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?`, skill: 'math.missing', hint: { kind: 'missing', a, total: s } }); }, 2),
-    W(() => wordAdd(20)), W(() => wordSub(20)),
+    W(() => wordAdd(20)), W(() => wordSub(20)), W(() => numberLineQ(20), 2),
     W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?`, skill: 'math.add20', hint: { kind: 'add', a: 10, b: d } }); }),
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
@@ -100,6 +100,7 @@ const MATH = [
     W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num', explain: `In ${n}, the ${t} is in the tens place: ${t} tens and ${o} ones.` }); }, 2),
     W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?`, explain: `Each number is ${by} more: ${s + 2 * by} + ${by} = ${s + 3 * by}.` }); }, 2),
     W(() => { const a = R.int(20, 120); let b = R.int(20, 120); while (b === a) b = R.int(20, 120); const sym = a > b ? '>' : '<'; return MC(`${a} ___ ${b}`, sym, [sym === '>' ? '<' : '>', '='], { n: 3, say: `Which sign goes between ${a} and ${b}? Greater than, less than, or equal?`, explain: 'The open mouth eats the bigger number!' }); }, 2),
+    W(() => orderNumsQ(20, 120, 4)),
     W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num', explain: t === 10 ? `Ten more makes the tens digit go up by one: ${ans}.` : `One more is the next number: ${ans}.` }); }),
   ]},
   { title: 'Clocks & Bigger Sums', desc: 'Add within 100, tell time to the half hour', gens: () => [
@@ -107,7 +108,7 @@ const MATH = [
     W(() => { const a = R.int(1, 8) * 10 + R.int(0, 9), b = R.int(1, 9 - Math.floor(a / 10)) * 10; return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(3, 9) * 10, b = R.int(1, a / 10 - 1) * 10; return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.pick([0, 30]); const other = [fmtTime(h, m === 0 ? 30 : 0), fmtTime(h % 12 + 1, m), fmtTime(m === 30 ? (h % 12 + 1) : h, m === 30 ? 30 : 0)]; return MC('What time is it?', fmtTime(h, m), other.concat([fmtTime((h + 5) % 12 + 1, m)]), { visual: clockSVG(h, m), explain: 'The short hand shows the hour. The long hand shows the minutes.' }); }, 3),
-    W(() => wordAdd(50)),
+    W(() => wordAdd(50)), W(() => setClockQ(30), 2),
   ]},
   { title: 'Coins & Regrouping', desc: '2-digit add/subtract, money, even & odd', gens: () => [
     W(() => { const a = R.int(15, 69), b = R.int(12, 99 - a); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
@@ -122,6 +123,7 @@ const MATH = [
     W(() => { const a = R.int(100, 800), b = R.int(10, 199); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }),
     W(() => { const a = R.int(200, 900), b = R.pick([100, 10, 200, 50]); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b, a - b + 100], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.int(0, 11) * 5; return MC('What time is it?', fmtTime(h, m), [fmtTime(h, (m + 15) % 60), fmtTime(h % 12 + 1, m), fmtTime(m / 5 || 12, h * 5 % 60)], { visual: clockSVG(h, m), explain: 'Count by 5s for each number the long hand passes.' }); }, 3),
+    W(() => setClockQ(5), 2), W(() => orderNumsQ(100, 999, 3)),
     W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num', explain: `Each number is 100 more: ${s + 200} + 100 = ${s + 300}.` }); }),
   ]},
   { title: 'Groups & Parts', desc: 'Begin multiplying; halves, thirds, fourths', gens: () => [
@@ -198,4 +200,28 @@ function mathExplain(q) {
   if ((m = /^(\d+) × (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2]; return `${a} × ${b} means ${a} groups of ${b}, which makes ${a * b}.`; }
   if ((m = /^(\d+) ÷ (\d+) = \?$/.exec(p))) { const n = +m[1], d = +m[2]; return `${n} ÷ ${d} = ${n / d}, because ${d} × ${n / d} = ${n}.`; }
   return '';
+}
+
+// ---- New activity types ----
+// A number line from lo to hi with the start marked (the jump itself is left for her to do).
+function numberLineSVG(lo, hi, start) {
+  const n = hi - lo, W = 340, x = v => 14 + (v - lo) * (W - 28) / n;
+  let t = '';
+  for (let v = lo; v <= hi; v++) t += `<line x1="${x(v)}" y1="34" x2="${x(v)}" y2="${v % 5 === 0 ? 46 : 42}" stroke="#4b3f72" stroke-width="2"/>${v % 5 === 0 || v === start ? `<text x="${x(v)}" y="62" font-size="12" text-anchor="middle" fill="#4b3f72" font-weight="${v === start ? 800 : 500}">${v}</text>` : ''}`;
+  return `<svg class="numline" viewBox="0 0 ${W} 70" role="img" aria-label="Number line from ${lo} to ${hi}, starting at ${start}"><line x1="10" y1="38" x2="${W - 10}" y2="38" stroke="#4b3f72" stroke-width="3"/>${t}<circle cx="${x(start)}" cy="38" r="8" fill="#f4b740" stroke="#7a4b00" stroke-width="2"/><text x="${x(start)}" y="22" font-size="16" text-anchor="middle">🦉</text></svg>`;
+}
+function numberLineQ(max = 20) {
+  const fwd = R.chance(0.5), j = R.int(2, 5), s = fwd ? R.int(0, max - j) : R.int(j, max), end = fwd ? s + j : s - j;
+  const path = []; for (let k = 1; k <= j; k++) path.push(fwd ? s + k : s - k);
+  return MC(`Pip starts at ${s} and hops ${fwd ? 'forward' : 'back'} ${j}. Where does Pip land?`, end, nearNums(end, 5, 0, 2), { style: 'num', visual: numberLineSVG(0, max, s), skill: fwd ? 'math.add20' : 'math.sub20', explain: `Hop ${fwd ? 'forward' : 'back'} one at a time: ${path.join(', ')}. Pip lands on ${end}.` });
+}
+function orderNumsQ(lo, hi, n = 4) {
+  const nums = R.sample(Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), n).sort((a, b) => a - b);
+  const up = R.chance(0.7), seq = up ? nums : nums.slice().reverse();
+  return ORDER(`Put the numbers in order from ${up ? 'smallest to biggest' : 'biggest to smallest'}.`, seq, { style: 'num', sep: ', ', explain: `${seq.join(', ')}. ${up ? 'Smaller numbers come first when we count.' : 'Start with the biggest number.'}` });
+}
+function setClockQ(step) {
+  const h = R.int(1, 12), m = R.int(0, 60 / step - 1) * step;
+  const words = m === 0 ? `${h} o'clock` : m === 30 && step === 30 ? `half past ${h}` : fmtTime(h, m);
+  return CLOCK(`Set the clock to <b>${fmtTime(h, m)}</b>.`, h, m, { step, say: `Set the clock to ${words}.`, explain: m === 0 ? `Short hand on the ${h}, long hand straight up on the 12.` : `Short hand just past the ${h}, long hand on the ${m / 5}: count by 5s to ${m}.` });
 }

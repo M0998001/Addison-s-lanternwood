@@ -13,7 +13,7 @@ const KEYS = {
 const HISTORY_MAX = 300;
 const REWARDED_MAX = 50;
 const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
-const GALLERY_MAX = 6;
+const GALLERY_MAX = 12;
 const GALLERY_ITEM_MAX = 400000;
 
 function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }

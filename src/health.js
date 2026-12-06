@@ -14,16 +14,28 @@ const KIND = [['A new kid is sitting alone at lunch. What could you do?', 'invit
 const CHOICES = [['Which snack is the best fuel before playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['About how much of your plate should be fruits and veggies?', 'about half', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
 
 const HEALTH = [
-  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 5)] },
+  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 4), W(() => routineQ(['washing your hands']), 1)] },
   { title: 'Food Groups', desc: 'Fruits, veggies, grains, protein, dairy', gens: () => [W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 5), W(() => classifyQ(FOOD_GROUPS, g => `Which one is a ${g.toUpperCase()}?`), 4), W(() => factQ(HYGIENE), 1)] },
   { title: 'My Amazing Body', desc: 'Body parts and what they do', gens: () => [W(() => factQ(BODY), 7), W(() => factQ(SENSES), 3)] },
-  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 8), W(() => factQ(HYGIENE), 2)] },
+  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 7), W(() => factQ(HYGIENE), 2), W(() => routineQ(['crossing the street']), 1)] },
   { title: 'Feelings', desc: 'Name feelings and calm down', gens: () => [W(feelingQ, 5), W(() => factQ(CALM), 5)] },
-  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 7), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
-  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 7), W(() => factQ(HYGIENE), 3)] },
+  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 6), W(() => routineQ(['getting ready for bed']), 1), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
+  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 6), W(() => factQ(HYGIENE), 3), W(() => routineQ(['brushing your teeth', 'washing your hands']), 1)] },
   { title: 'Fire, Sun & Water', desc: 'Fire safety, sunscreen, swimming', gens: () => [W(() => factQ(FIRE_SUN_WATER), 8), W(() => factQ(SAFETY), 2)] },
   { title: 'Kind Friends', desc: 'Kindness and solving problems', gens: () => [W(() => factQ(KIND), 7), W(() => factQ(CALM), 2), W(feelingQ, 1)] },
   { title: 'Health Hero', desc: 'Healthy choices and body systems', gens: () => [W(() => factQ(CHOICES), 3), W(() => factQ(BODY), 2), W(() => factQ(EXERCISE), 1), W(() => factQ(DENTAL_GERMS), 1), W(() => factQ(FIRE_SUN_WATER), 1), W(() => factQ(KIND), 1), W(() => factQ(SAFETY), 1)] },
 ];
 
 feelingQ = withWhy(feelingQ, q => `Look at the eyes and mouth. This face looks ${q.answer}.`);
+
+// Put a healthy routine in order (tap-to-build).
+const ROUTINES = {
+  'washing your hands': ['wet your hands', 'add soap', 'scrub for 20 seconds', 'rinse', 'dry'],
+  'crossing the street': ['stop at the curb', 'look left', 'look right', 'look left again', 'walk across'],
+  'brushing your teeth': ['put on toothpaste', 'brush for 2 minutes', 'spit', 'rinse your brush'],
+  'getting ready for bed': ['take a bath', 'put on pajamas', 'brush your teeth', 'read a story', 'lights out'],
+};
+function routineQ(keys) {
+  const k = R.pick(keys), steps = ROUTINES[k];
+  return ORDER(`Put the steps for ${k} in order.`, steps, { sep: ' → ', explain: `For ${k}: ${steps.join(', then ')}.` });
+}

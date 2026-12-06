@@ -50,6 +50,19 @@ function choiceSpeech(c) {
 function NUM(prompt, answer, opts = {}) {
   return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '', ...tagFields(opts) };
 }
+// Tap-to-build: tap tiles in the right order (letters → word, words → sentence, steps → routine).
+function ORDER(prompt, items, opts = {}) {
+  items = items.map(String); let idx = items.map((_, k) => k);
+  for (let t = 0; t < 20; t++) { idx = R.shuffle(idx); if (idx.some((v, k) => items[v] !== items[k])) break; }
+  return { type: 'order', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', tiles: idx.map(k => items[k]), answer: items.join('|'), sep: opts.sep === undefined ? ' ' : opts.sep, style: opts.style || 'word', explain: opts.explain || '', ...tagFields(opts) };
+}
+// Set-the-clock: turn the hands with − / + buttons. step is how far the minute hand moves per tap.
+function CLOCK(prompt, h, m, opts = {}) {
+  const step = opts.step || 30; let sh, sm;
+  do { sh = R.int(1, 12); sm = R.int(0, 60 / step - 1) * step; } while (sh === h && sm === m);
+  return { type: 'clock', prompt, say: opts.say || stripTags(prompt), visual: '', answer: fmtTime(h, m), start: fmtTime(sh, sm), step, explain: opts.explain || '', ...tagFields(opts) };
+}
+function fmtTime(h, m) { return `${h}:${String(m).padStart(2, '0')}`; }
 function stripTags(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 // Near-number distractors
@@ -111,6 +124,17 @@ function validQuestion(q) {
   const text = q.prompt + ' ' + (q.say || '') + ' ' + q.answer;
   if (/\bundefined\b|\bNaN\b|\bnull\b|\[object/.test(text)) return 'broken text';
   if (q.type === 'num') return /^\d{1,4}$/.test(q.answer) ? null : 'numeric answer not a whole number';
+  if (q.type === 'order') {
+    if (!Array.isArray(q.tiles) || q.tiles.length < 2 || q.tiles.length > 8 || q.tiles.some(t => typeof t !== 'string' || !t || /\bundefined\b|\bNaN\b/.test(t))) return 'bad tiles';
+    const parts = q.answer.split('|');
+    if (parts.slice().sort().join('|') !== q.tiles.slice().sort().join('|')) return 'tiles do not make the answer';
+    return q.tiles.join('|') === q.answer ? 'tiles already in order' : null;
+  }
+  if (q.type === 'clock') {
+    const ok = t => /^(1[0-2]|[1-9]):[0-5]\d$/.test(t) && +t.split(':')[1] % q.step === 0;
+    if (![5, 15, 30].includes(q.step) || !ok(q.answer) || !ok(q.start) || q.start === q.answer) return 'bad clock';
+    return null;
+  }
   if (q.type !== 'mc') return 'unknown type';
   if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 4) return 'needs 2-4 choices';
   const vals = q.choices.map(c => c && c.value), labels = q.choices.map(c => c && c.label);
@@ -155,7 +179,7 @@ function likeQ(q, gens) {
   const g = gens && gens[q.gi];
   for (let t = 0; g && t < 40; t++) {
     let p; try { p = g.f(); } catch (e) { continue; }
-    if (!p) continue;
+    if (!p || (p.type !== 'mc' && p.type !== 'num')) continue;
     if (p.type === 'num') p = Object.assign(MC(p.prompt, +p.answer, nearNums(+p.answer, 5, 0, 3), { style: 'num', say: p.say, visual: p.visual, explain: p.explain, skill: p.skill, hint: p.hint }), { gi: q.gi });
     if (validQuestion(p) !== null || (p.prompt === q.prompt && p.answer === q.answer && p.visual === q.visual)) continue;
     if (!p.explain && typeof mathExplain === 'function') p.explain = mathExplain(p);

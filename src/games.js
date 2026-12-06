@@ -117,34 +117,130 @@ function sortGame() {
   if (S.settings.relaxedGames) relaxedHud(G.finish);
   else G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
+// ---------- Paint Studio: brush, fill, stamps, coloring pages, undo/redo, gallery, download ----------
+// Coloring pages are line art from /art (coloring_*.webp) or drawn in code. The lines sit on their own layer
+// (multiplied over the paint), so painting never covers them and Fill stops at them.
+const COLOR_PAGES = [
+  { id: 'blank', name: 'Blank', e: '⬜' },
+  { id: 'coloring_pip', name: 'Pip', e: '🦉', file: 'coloring_pip' },
+  { id: 'coloring_garden', name: 'Lantern garden', e: '🏮', file: 'coloring_garden' },
+  { id: 'coloring_cottage', name: 'Cozy cottage', e: '🏡', file: 'coloring_cottage' },
+  { id: 'draw_lantern', name: 'Lantern & stars', e: '⭐', draw: (x, w, h) => {
+    const cx = w / 2, cy = h * 0.55, r = Math.min(w, h) * 0.28;
+    x.beginPath(); x.ellipse(cx, cy, r * 0.8, r, 0, 0, 7); x.stroke();
+    for (const k of [-0.45, 0, 0.45]) { x.beginPath(); x.ellipse(cx, cy, r * 0.8 * Math.abs(k) + 1, r, 0, 0, 7); if (k) x.stroke(); }
+    x.strokeRect(cx - r * 0.35, cy - r - 18, r * 0.7, 18); x.strokeRect(cx - r * 0.35, cy + r, r * 0.7, 16);
+    x.beginPath(); x.moveTo(cx, cy - r - 18); x.lineTo(cx, 8); x.stroke();
+    const star = (sx, sy, sr) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * 0.45 : sr; x.lineTo(sx + rr * Math.cos(a), sy + rr * Math.sin(a)); } x.closePath(); x.stroke(); };
+    star(w * 0.15, h * 0.2, 34); star(w * 0.85, h * 0.25, 28); star(w * 0.82, h * 0.8, 36); star(w * 0.17, h * 0.78, 26);
+    x.beginPath(); x.arc(w * 0.5 - r * 1.6, h * 0.12 + 30, 30, 0.6, 5.7); x.arc(w * 0.5 - r * 1.6 + 14, h * 0.12 + 26, 24, 5.4, 0.9, true); x.stroke();
+  } },
+  { id: 'draw_fish', name: 'Happy fish', e: '🐟', draw: (x, w, h) => {
+    const cx = w * 0.45, cy = h * 0.5, rx = w * 0.26, ry = h * 0.26;
+    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx + rx - 6, cy); x.lineTo(cx + rx + w * 0.16, cy - ry * 0.8); x.lineTo(cx + rx + w * 0.16, cy + ry * 0.8); x.closePath(); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.5, cy - ry * 0.25, 16, 0, 7); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.62, cy + ry * 0.2, 22, 0.2, 1.6); x.stroke();
+    for (const k of [-0.1, 0.25, 0.6]) { x.beginPath(); x.moveTo(cx + rx * k, cy - ry * 0.95); x.quadraticCurveTo(cx + rx * k + 30, cy, cx + rx * k, cy + ry * 0.95); x.stroke(); }
+    for (const [bx, by, br] of [[0.12, 0.2, 18], [0.16, 0.38, 12], [0.1, 0.55, 22], [0.88, 0.12, 14]]) { x.beginPath(); x.arc(w * bx, h * by, br, 0, 7); x.stroke(); }
+    x.beginPath(); x.moveTo(0, h * 0.93); for (let k = 0; k <= 8; k++) x.quadraticCurveTo(w * (k + 0.5) / 8, h * 0.85, w * (k + 1) / 8, h * 0.93); x.stroke();
+  } },
+];
+const PAINT_HISTORY = 10;
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
-  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#ffffff'];
+  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#9fd8f5', '#b8e07a', '#ffffff'];
+  const colNames = ['black', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'sky blue', 'lime', 'white'];
   const stamps = ['⭐', '🌸', '❤️', '🦋', '🌙', '🍄', '☁️', '🐟'];
-  wrap.innerHTML = `<div class="row" style="justify-content:space-between"><span class="pill">⏱️ <span id="pt">3:00</span></span><div class="row"><button class="btn small ghost" data-tool="brush">🖌️ Brush</button><button class="btn small ghost" data-tool="stamp">🌸 Stamps</button><button class="btn small ghost" data-tool="erase">🧽 Eraser</button><select id="bsize"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select><button class="btn small rose" data-tool="clear">Clear</button><button class="btn small" data-tool="save">💾 Save</button></div></div>
-  <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}"></button>`).join('')}</div>
-  <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
-  <canvas class="paint" id="cv"></canvas>
-  ${S.gallery.length ? `<div class="sectionh">🖼️ My Gallery</div><div class="row">${S.gallery.map(g => `<img src="${g}" style="width:150px;border-radius:12px;box-shadow:var(--shadow);background:#fff">`).join('')}</div>` : ''}`;
-  const cv = $('#cv'); const ratio = window.devicePixelRatio || 1; const w = cv.clientWidth, h = Math.min(window.innerHeight * 0.58, w * 0.7);
-  cv.style.height = h + 'px'; cv.width = w * ratio; cv.height = h * ratio; const x = cv.getContext('2d'); x.scale(ratio, ratio); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
-  let col = cols[1], tool = 'brush', stamp = stamps[0], last = null;
+  const pages = COLOR_PAGES.filter(p => !p.file || ART_FILES.includes(p.file));
+  const toolBtn = (t, label) => `<button class="btn small ghost" data-tool="${t}" aria-pressed="${t === 'fill'}">${label}</button>`;
+  wrap.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><span class="pill">⏱️ <span id="pt">3:00</span></span>
+    <div class="row paintbar">${toolBtn('brush', '🖌️ Brush')}${toolBtn('fill', '🪣 Fill')}${toolBtn('stamp', '🌸 Stamps')}${toolBtn('erase', '🧽 Eraser')}
+    <select id="bsize" aria-label="Brush size"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select></div></div>
+    <div class="row paintbar" style="margin-top:6px"><button class="btn small ghost" data-act="pundo" aria-label="Undo">↩️ Undo</button><button class="btn small ghost" data-act="predo" aria-label="Redo">↪️ Redo</button>
+    <button class="btn small ghost" data-act="ppages">📄 Pages</button><button class="btn small rose" data-act="pclear">🗑️ Clear</button><button class="btn small" data-act="psave">💾 Save</button><button class="btn small ghost" data-act="pdown">⬇️ Download</button></div>
+    <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}" aria-label="${colNames[i]}"></button>`).join('')}</div>
+    <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
+    <div class="paintstack"><canvas class="paint" id="cv"></canvas><canvas class="paint lines" id="lv" aria-hidden="true"></canvas></div>
+    <div id="gal"></div>`;
+  const cv = $('#cv'), lv = $('#lv'), ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = Math.round(Math.min(window.innerHeight * 0.58, w * 0.72));
+  for (const c of [cv, lv]) { c.style.height = h + 'px'; c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); }
+  const x = cv.getContext('2d', { willReadFrequently: true }), lx = lv.getContext('2d', { willReadFrequently: true });
+  x.scale(ratio, ratio); lx.scale(ratio, ratio); x.lineCap = x.lineJoin = 'round';
+  let col = cols[1], tool = 'fill', stamp = stamps[0], last = null, page = 'blank', mask = null, undo = [], redo = [];
+  const W = cv.width, H = cv.height;
+  const whiteOut = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); };
+  const snap = () => { undo.push(x.getImageData(0, 0, W, H)); if (undo.length > PAINT_HISTORY) undo.shift(); redo = []; };
+  const setPage = id => {
+    page = id; const p = pages.find(z => z.id === id) || pages[0];
+    lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); lx.restore(); mask = null;
+    const done = () => { const d = lx.getImageData(0, 0, W, H).data; mask = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) mask[k] = d[k * 4 + 3] > 60 && d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] < 300 ? 1 : 0; };
+    if (p.draw) { lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.strokeStyle = '#111'; lx.lineWidth = 6; lx.lineCap = lx.lineJoin = 'round'; p.draw(lx, w, h); done(); }
+    else if (p.file) { const im = new Image(); im.onload = () => { if (G.dead) return; const sc = Math.min(w / im.width, h / im.height); lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.drawImage(im, (w - im.width * sc) / 2, (h - im.height * sc) / 2, im.width * sc, im.height * sc); done(); }; im.src = `art/${p.file}.webp`; }
+  };
+  // Fill: spreads over pixels like the one tapped, stopping at coloring-page lines.
+  const fillAt = (px, py) => {
+    const sx = Math.floor(px * ratio), sy = Math.floor(py * ratio); if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+    if (mask && mask[sy * W + sx]) return;
+    const img = x.getImageData(0, 0, W, H), d = img.data, i0 = (sy * W + sx) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2];
+    const fr = parseInt(col.slice(1, 3), 16), fg = parseInt(col.slice(3, 5), 16), fb = parseInt(col.slice(5, 7), 16);
+    if (Math.abs(fr - r0) + Math.abs(fg - g0) + Math.abs(fb - b0) < 12) return;
+    const like = k => { if (mask && mask[k]) return false; const j = k * 4; return Math.abs(d[j] - r0) + Math.abs(d[j + 1] - g0) + Math.abs(d[j + 2] - b0) < 90; };
+    const seen = new Uint8Array(W * H), stack = [sy * W + sx];
+    while (stack.length) {
+      let k = stack.pop(); const yy = Math.floor(k / W); let xl = k - yy * W;
+      while (xl > 0 && !seen[k - 1] && like(k - 1)) { k--; xl--; }
+      let up = false, dn = false;
+      for (; xl < W && !seen[k] && like(k); k++, xl++) {
+        seen[k] = 1; const j = k * 4; d[j] = fr; d[j + 1] = fg; d[j + 2] = fb; d[j + 3] = 255;
+        if (yy > 0) { const u = k - W; if (!seen[u] && like(u)) { if (!up) { stack.push(u); up = true; } } else up = false; }
+        if (yy < H - 1) { const v = k + W; if (!seen[v] && like(v)) { if (!dn) { stack.push(v); dn = true; } } else dn = false; }
+      }
+    }
+    x.putImageData(img, 0, 0);
+  };
+  const composite = (outW) => { const sc = document.createElement('canvas'); sc.width = outW; sc.height = Math.round(outW * H / W); const c = sc.getContext('2d'); c.drawImage(cv, 0, 0, sc.width, sc.height); c.globalCompositeOperation = 'multiply'; c.drawImage(lv, 0, 0, sc.width, sc.height); return sc; };
+  const drawGallery = () => { $('#gal').innerHTML = S.gallery.length ? `<div class="sectionh">🖼️ My Gallery <small>(${S.gallery.length} of ${GALLERY_MAX})</small></div><div class="row">${S.gallery.map((g, k) => `<button class="galitem" data-gal="${k}" aria-label="Painting ${k + 1}"><img src="${g}" alt=""></button>`).join('')}</div>` : ''; };
+  const downloadURL = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const stamp_ = () => `lanternwood-painting-${today()}.png`;
+  whiteOut(); setPage('blank'); drawGallery();
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; } last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2, 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill(); });
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); snap();
+    if (tool === 'fill') { fillAt(p[0], p[1]); SFX.pop(); last = null; return; }
+    if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; }
+    last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2 * (tool === 'erase' ? 2 : 1), 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill();
+  });
   cv.addEventListener('pointermove', e => { if (!last) return; const p = pos(e); x.strokeStyle = tool === 'erase' ? '#fff' : col; x.lineWidth = +$('#bsize').value * (tool === 'erase' ? 2 : 1); x.beginPath(); x.moveTo(...last); x.lineTo(...p); x.stroke(); last = p; });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => last = null));
+  const saveArt = () => { const url = composite(320).toDataURL('image/jpeg', 0.7); S.gallery.unshift(url); S.gallery = S.gallery.slice(0, GALLERY_MAX); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); drawGallery(); };
+  G.paint = { fillAt, setPage, saveArt, state: () => ({ undo: undo.length, redo: redo.length, page, tool }), pixel: (px, py) => Array.from(x.getImageData(Math.floor(px * ratio), Math.floor(py * ratio), 1, 1).data) };
   wrap.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.col) { col = b.dataset.col; tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; }
-    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); }
+    if (b.dataset.col) { col = b.dataset.col; if (tool === 'stamp' || tool === 'erase') tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; markTool(); speak(b.getAttribute('aria-label')); return; }
+    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); return; }
+    if (b.dataset.gal !== undefined) {
+      const k = +b.dataset.gal, url = S.gallery[k]; if (!url) return;
+      return modal(`<img src="${url}" alt="Your painting" style="width:100%;border-radius:14px;background:#fff"><div class="row center" style="margin-top:10px"><button class="btn" data-m="down">⬇️ Download</button><button class="btn rose" data-m="del">🗑️ Remove</button><button class="btn ghost" data-m="x">Close</button></div>`, m => {
+        if (m === 'down') downloadURL(url, `lanternwood-painting-${k + 1}.jpg`);
+        if (m === 'del') { S.gallery.splice(k, 1); save(); drawGallery(); }
+      });
+    }
+    const act = b.dataset.act;
+    if (act === 'pundo' && undo.length) { redo.push(x.getImageData(0, 0, W, H)); x.putImageData(undo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'predo' && redo.length) { undo.push(x.getImageData(0, 0, W, H)); x.putImageData(redo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'pclear') return modal('<div class="bigemoji">🗑️</div><h3>Clear your whole painting?</h3><div class="row center"><button class="btn ghost" data-m="no">Keep it</button><button class="btn rose" data-m="yes">Clear</button></div>', m => { if (m === 'yes') { snap(); whiteOut(); } });
+    if (act === 'psave') return saveArt();
+    if (act === 'pdown') return composite(Math.min(W, 1600)).toBlob(bl => { const u = URL.createObjectURL(bl); downloadURL(u, stamp_()); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png');
+    if (act === 'ppages') return modal(`<h3>📄 Pick a page</h3><div class="pagepick">${pages.map(p => `<button class="btn ghost" data-m="${p.id}">${p.e} ${esc(p.name)}</button>`).join('')}</div><p class="small muted">Picking a page starts a new painting. Undo brings the old one back.</p>`, m => { if (m && pages.some(p => p.id === m)) { snap(); whiteOut(); setPage(m); if (m !== 'blank') { tool = 'fill'; markTool(); } } });
     const tl = b.dataset.tool; if (!tl) return;
-    if (tl === 'clear') { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); return; }
-    if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
-    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
+    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : ''; markTool();
   });
+  const markTool = () => wrap.querySelectorAll('[data-tool]').forEach(z => z.setAttribute('aria-pressed', z.dataset.tool === tool));
   G.finish = () => { stopGame(); go('games'); };
   if (S.settings.relaxedGames) { const pt = $('#pt'); if (pt) pt.textContent = '∞'; }
-  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') saveArt(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {

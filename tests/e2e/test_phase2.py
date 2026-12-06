@@ -182,3 +182,117 @@ def test_generic_hint_and_try_one_like_it_for_non_math(make_app):
     assert a.js('L.marks[0]') is False
     a.js("S.settings.hints = false; save(); L.i = 1; L.answered = false; render()")
     assert a.page.locator('[data-act=hint]').count() == 0
+
+def test_tap_to_build_tiles(make_app):
+    a = make_app().open()
+    a.js("startLesson('reading',5,{skipTeach:true}); L.qs[0] = sentenceQ(5); L.built = null; render()")
+    n = a.js('L.qs[0].tiles.length')
+    assert a.page.is_disabled('[data-act=check]')
+    ans = a.js("L.qs[0].answer.split('|')")
+    # place one wrong first, take it back, then build the right order
+    first_wrong = a.js("L.qs[0].tiles.findIndex(t => t !== L.qs[0].answer.split('|')[0])")
+    a.page.click(f'[data-tile="{first_wrong}"]'); assert a.page.locator('.tile.placed').count() == 1
+    a.page.click('[data-act=unbuild]'); assert a.page.locator('.tile.placed').count() == 0
+    used = []
+    for w in ans:
+        k = a.js("([w, used]) => L.qs[0].tiles.findIndex((t, k) => t === w && !used.includes(k))", [w, used]); used.append(k)
+        a.page.click(f'[data-tile="{k}"]')
+    assert a.page.locator('.tile.placed').count() == n and not a.page.is_disabled('[data-act=check]')
+    a.page.click('[data-act=check]')
+    assert a.js('L.marks[0]') is True and a.page.locator('.buildslots.right').count() == 1
+    assert a.errors == []
+
+def test_set_the_clock(make_app):
+    a = make_app().open()
+    a.js("startLesson('math',5,{skipTeach:true}); L.qs[0] = setClockQ(30); L.clock = null; render()")
+    target = a.js('L.qs[0].answer')
+    th, tm = map(int, target.split(':'))
+    for _ in range(14):
+        h = int(a.js("L.clock.split(':')[0]"))
+        if h == th: break
+        a.page.click('[data-clk="h+"]')
+    for _ in range(3):
+        m = int(a.js("L.clock.split(':')[1]"))
+        if m == tm: break
+        a.page.click('[data-clk="m+"]')
+    if a.js('L.clock') != target:  # minutes wrapping can move the hour on
+        for _ in range(14):
+            if a.js('L.clock') == target: break
+            a.page.click('[data-clk="h+"]')
+    assert a.js('L.clock') == target
+    a.page.click('[data-act=check]')
+    assert a.js('L.marks[0]') is True
+    a.js("L.i = 1; L.answered = false; L.qs[1] = setClockQ(5); L.clock = null; render()")
+    start = a.js('L.clock'); a.page.click('[data-clk="h-"]'); a.page.click('[data-clk="h+"]'); assert a.js('L.clock') == start, 'hour - then + returns'
+    a.page.click('[data-clk="m+"]'); assert a.js('L.clock') != start
+    assert a.errors == []
+
+def test_number_line_and_new_types_render(make_app):
+    a = make_app().open()
+    a.js("startLesson('math',3,{skipTeach:true}); L.qs[0] = numberLineQ(20); render()")
+    assert a.page.locator('svg.numline').count() == 1
+    for gen in ["cycleQ()", "routineQ(['washing your hands'])", "timelineOrderQ(3)", "buildWordQ(CVC)", "orderNumsQ(0,20,3)"]:
+        a.js(f"L.qs[0] = {gen}; L.built = null; render()")
+        assert a.page.locator('[data-tile]').count() >= 2, gen
+    assert a.errors == []
+
+def test_paint_studio_fill_pages_undo_clear_gallery_download(make_app):
+    a = make_app().open()
+    a.js("S.settings.relaxedGames=true; save(); go('play',{id:'paint'})"); a.page.wait_for_timeout(300)
+    box = a.page.locator('#cv').bounding_box()
+    # pick the code-drawn lantern page, then fill inside the lantern body and outside it
+    a.page.click('[data-act=ppages]'); a.page.click('.modal [data-m="draw_lantern"]'); a.page.wait_for_timeout(200)
+    cx, cy = box['width'] / 2, box['height'] * 0.55
+    a.page.click('#pal [aria-label="blue"]')
+    a.page.mouse.click(box['x'] + cx + 6, box['y'] + cy)   # just right of the centre line, inside a lantern section
+    inside = a.js(f"G.paint.pixel({cx + 6},{cy})"); outside = a.js(f"G.paint.pixel(12,{box['height'] - 12})")
+    assert inside[:3] == [0x3d, 0x7f, 0xd9], inside
+    assert outside[:3] == [255, 255, 255], 'fill stops at the lines'
+    assert a.js('G.paint.state().undo') >= 2
+    a.page.click('[data-act=pundo]'); assert a.js(f"G.paint.pixel({cx + 6},{cy})")[:3] == [255, 255, 255]
+    a.page.click('[data-act=predo]'); assert a.js(f"G.paint.pixel({cx + 6},{cy})")[:3] == [0x3d, 0x7f, 0xd9]
+    a.page.click('[data-act=pclear]'); a.page.click('.modal [data-m=no]')
+    assert a.js(f"G.paint.pixel({cx + 6},{cy})")[:3] == [0x3d, 0x7f, 0xd9], '"Keep it" keeps the painting'
+    for _ in range(13): a.page.click('[data-act=psave]')
+    assert a.js('S.gallery.length') == 12 and a.page.locator('.galitem').count() == 12
+    with a.page.expect_download() as dl: a.page.click('[data-act=pdown]')
+    assert dl.value.suggested_filename.endswith('.png')
+    a.page.click('[data-gal="0"]'); a.page.click('.modal [data-m=del]')
+    assert a.js('S.gallery.length') == 11
+    a.page.click('[data-act=pclear]'); a.page.click('.modal [data-m=yes]')
+    assert a.js(f"G.paint.pixel({cx + 6},{cy})")[:3] == [255, 255, 255]
+    assert a.errors == []
+
+def test_storybook_intro_and_questions(make_app):
+    a = make_app().open()
+    a.js("S.prog.reading.unlocked = 6; save(); openTeach('reading', 6)")
+    steps = a.js('teachLesson(T.id).steps')
+    pages = [k for k in range(len(steps)) if a.js(f'!!teachLesson(T.id).steps[{k}].storyPage')]
+    assert len(pages) == 4
+    a.js(f'T.step = {pages[1]}; render()')
+    assert 'Glim' in a.page.inner_text('#ttext') and a.page.locator('.storypage').count() == 1
+    a.js(f'T.step = {pages[3] + 2}; T.genQ = null; render()')
+    assert a.js('T.genQ.prompt') == 'Who helped Pip?'
+    right = a.js('T.genQ.choices.findIndex(c => c.value === T.genQ.answer)')
+    a.page.click(f'[data-tgch="{right}"]'); a.page.click('[data-act=tgcheck]')
+    assert not a.page.is_disabled('[data-act=tnext]')
+    assert a.errors == []
+
+def test_calm_breathing(make_app):
+    a = make_app().open()
+    a.js("go('levels',{subj:'health'})"); a.page.click('[data-act=breatheopen]')
+    assert a.screen() == 'breathe'
+    a.page.click('[data-act=breathe]'); a.page.wait_for_timeout(300)
+    assert 'in' in a.page.inner_text('#bword').lower() and 'in' in a.js("document.getElementById('blan').className")
+    a.page.click('[data-act=bback]'); assert a.screen() == 'levels'
+    a.js("S.prog.health.unlocked = 5; save(); openTeach('health', 5)")
+    assert any(a.js(f'!!teachLesson(T.id).steps[{k}].breathe') for k in range(a.js('teachLesson(T.id).steps.length')))
+    assert a.errors == []
+
+def test_game_voice_toggle_and_named_items(make_app):
+    a = make_app().open()
+    a.js("S.settings.relaxedGames=true; save(); go('play',{id:'then'})"); a.page.wait_for_timeout(1500)
+    assert a.page.locator('.gvoice').count() == 1 and a.js('S.settings.gameVoice') is True
+    a.page.click('.gvoice'); assert a.js('S.settings.gameVoice') is False
+    a.page.click('.gvoice'); assert a.js('S.settings.gameVoice') is True
+    assert a.errors == []

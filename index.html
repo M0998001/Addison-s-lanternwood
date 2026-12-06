@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="lanternwood-version" content="1.2.0 (a72f29ec23)"><style>
+<meta name="lanternwood-version" content="1.3.0 (b708ac87aa)"><style>
 :root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
@@ -302,6 +302,40 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .pipimg{object-fit:contain}.hero img.mascot{width:96px;height:96px}@media (max-width:560px){.hero img.mascot{width:70px;height:70px}}
 @media (max-width:560px){.teachhead{flex-wrap:wrap;justify-content:space-between}.teachhead .art{width:96px;height:96px}.teachhead .bubble{order:3;flex-basis:100%;font-size:18px}}
 .choice.gone{opacity:.35;text-decoration:line-through;filter:grayscale(1);pointer-events:none}
+/* Tap-to-build and set-the-clock */
+.buildslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:62px;padding:10px;border-radius:18px;background:rgba(255,255,255,.55);border:3px dashed var(--line,#c9bfe6);margin:10px 0}
+.buildslots.right{border:3px solid var(--good)}.buildslots.wrong{border:3px solid var(--bad)}
+.buildslots .slot{display:inline-block;min-width:54px;height:48px;border-radius:12px;background:rgba(0,0,0,.06)}
+.buildslots.letters .slot{min-width:46px}
+.buildslots .arrow{font-weight:800;color:var(--ink2,#6a5d8f)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.tile{font:inherit;font-size:20px;font-weight:700;padding:10px 16px;min-height:52px;border-radius:14px;border:2px solid #b9a9e6;background:#fff;color:var(--ink,#2e2552);box-shadow:0 3px 0 #b9a9e6;cursor:pointer}
+.tile.letter{font-size:30px;min-width:52px;text-transform:lowercase}
+.tile:disabled{opacity:.3;box-shadow:none}.tile.placed{background:#fff6dc;border-color:#f4b740;box-shadow:0 3px 0 #e0a52c}
+.tile.reading{outline:4px solid var(--amber,#f4b740)}
+.clockctl{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.clockctl .cgroup{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);padding:8px 12px;border-radius:16px}
+.clockctl .cgroup span{font-weight:700;color:var(--ink2,#6a5d8f)}.clockctl .cgroup b{font-size:26px;min-width:40px;text-align:center}
+.clockctl .btn.small{font-size:26px;min-width:52px;min-height:52px}
+.numline{width:100%;max-width:420px;height:auto}
+/* Paint Studio */
+.paintstack{position:relative;margin-top:8px}
+.paintstack canvas.lines{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply}
+.paintbar{gap:6px;flex-wrap:wrap}.paintbar [aria-pressed=true]{background:var(--amber,#f4b740);color:#2e2552}
+.galitem{padding:0;border:0;background:#fff;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}.galitem img{width:140px;display:block;border-radius:12px}
+.pagepick{display:flex;flex-direction:column;gap:8px}
+/* Storybook and calm breathing */
+.storypage{position:relative;margin:10px 0;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#2e2552}
+.storypage img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.storyfallback{display:flex;justify-content:center;padding:30px}.storyfallback svg{width:160px;height:160px}
+.storynum{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.qcard.teach .bubble.reading{font-size:21px;line-height:1.45}
+.breathe{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}
+.blantern{font-size:70px;line-height:1;transition:transform 4s ease-in-out,filter 4s ease-in-out;transform:scale(1)}
+.blantern.in{transform:scale(1.9);filter:drop-shadow(0 0 24px #ffd36b)}.blantern.out{transform:scale(1)}
+.blantern.calm{transition:filter 4s ease-in-out}.blantern.in.calm{transform:none}
+.bword{font-size:24px;font-weight:800;min-height:34px}
+.buildslots{position:relative}.buildslots.right:after{content:"✓";position:absolute;top:4px;right:10px;font-size:22px;color:var(--good)}.buildslots.wrong:after{content:"✗";position:absolute;top:4px;right:10px;font-size:22px;color:var(--bad)}
 
 </style>
 </head>
@@ -309,7 +343,7 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
-const APP_VERSION = '1.2.0', BUILD_ID = 'a72f29ec23', ART_FILES = ["pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science"];
+const APP_VERSION = '1.3.0', BUILD_ID = 'b708ac87aa', ART_FILES = ["pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science"];
 // ---------- Utilities ----------
 // Random source is swappable so tests can run seeded, reproducible lessons.
 function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -362,6 +396,19 @@ function choiceSpeech(c) {
 function NUM(prompt, answer, opts = {}) {
   return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '', ...tagFields(opts) };
 }
+// Tap-to-build: tap tiles in the right order (letters → word, words → sentence, steps → routine).
+function ORDER(prompt, items, opts = {}) {
+  items = items.map(String); let idx = items.map((_, k) => k);
+  for (let t = 0; t < 20; t++) { idx = R.shuffle(idx); if (idx.some((v, k) => items[v] !== items[k])) break; }
+  return { type: 'order', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', tiles: idx.map(k => items[k]), answer: items.join('|'), sep: opts.sep === undefined ? ' ' : opts.sep, style: opts.style || 'word', explain: opts.explain || '', ...tagFields(opts) };
+}
+// Set-the-clock: turn the hands with − / + buttons. step is how far the minute hand moves per tap.
+function CLOCK(prompt, h, m, opts = {}) {
+  const step = opts.step || 30; let sh, sm;
+  do { sh = R.int(1, 12); sm = R.int(0, 60 / step - 1) * step; } while (sh === h && sm === m);
+  return { type: 'clock', prompt, say: opts.say || stripTags(prompt), visual: '', answer: fmtTime(h, m), start: fmtTime(sh, sm), step, explain: opts.explain || '', ...tagFields(opts) };
+}
+function fmtTime(h, m) { return `${h}:${String(m).padStart(2, '0')}`; }
 function stripTags(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 // Near-number distractors
@@ -423,6 +470,17 @@ function validQuestion(q) {
   const text = q.prompt + ' ' + (q.say || '') + ' ' + q.answer;
   if (/\bundefined\b|\bNaN\b|\bnull\b|\[object/.test(text)) return 'broken text';
   if (q.type === 'num') return /^\d{1,4}$/.test(q.answer) ? null : 'numeric answer not a whole number';
+  if (q.type === 'order') {
+    if (!Array.isArray(q.tiles) || q.tiles.length < 2 || q.tiles.length > 8 || q.tiles.some(t => typeof t !== 'string' || !t || /\bundefined\b|\bNaN\b/.test(t))) return 'bad tiles';
+    const parts = q.answer.split('|');
+    if (parts.slice().sort().join('|') !== q.tiles.slice().sort().join('|')) return 'tiles do not make the answer';
+    return q.tiles.join('|') === q.answer ? 'tiles already in order' : null;
+  }
+  if (q.type === 'clock') {
+    const ok = t => /^(1[0-2]|[1-9]):[0-5]\d$/.test(t) && +t.split(':')[1] % q.step === 0;
+    if (![5, 15, 30].includes(q.step) || !ok(q.answer) || !ok(q.start) || q.start === q.answer) return 'bad clock';
+    return null;
+  }
   if (q.type !== 'mc') return 'unknown type';
   if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 4) return 'needs 2-4 choices';
   const vals = q.choices.map(c => c && c.value), labels = q.choices.map(c => c && c.label);
@@ -467,7 +525,7 @@ function likeQ(q, gens) {
   const g = gens && gens[q.gi];
   for (let t = 0; g && t < 40; t++) {
     let p; try { p = g.f(); } catch (e) { continue; }
-    if (!p) continue;
+    if (!p || (p.type !== 'mc' && p.type !== 'num')) continue;
     if (p.type === 'num') p = Object.assign(MC(p.prompt, +p.answer, nearNums(+p.answer, 5, 0, 3), { style: 'num', say: p.say, visual: p.visual, explain: p.explain, skill: p.skill, hint: p.hint }), { gi: q.gi });
     if (validQuestion(p) !== null || (p.prompt === q.prompt && p.answer === q.answer && p.visual === q.visual)) continue;
     if (!p.explain && typeof mathExplain === 'function') p.explain = mathExplain(p);
@@ -497,7 +555,6 @@ function clockSVG(h, m) {
   <line x1="60" y1="60" x2="${60 + 40 * Math.sin(ma * Math.PI / 180)}" y2="${60 - 40 * Math.cos(ma * Math.PI / 180)}" stroke="#d0644b" stroke-width="3" stroke-linecap="round"/>
   <circle cx="60" cy="60" r="3.5" fill="#2d2440"/></svg>`;
 }
-const fmtTime = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
 const COINS = { penny: { v: 1, c: '#c47a45', r: 17, t: '1¢' }, nickel: { v: 5, c: '#b9bcc2', r: 20, t: '5¢' }, dime: { v: 10, c: '#d3d6db', r: 15, t: '10¢' }, quarter: { v: 25, c: '#c9ccd2', r: 23, t: '25¢' } };
 function coinRow(list) {
   return '<div class="coins">' + list.map(k => { const c = COINS[k]; return `<svg width="${(c.r * 2 + 4) * 1.9}" height="${(c.r * 2 + 4) * 1.9}" viewBox="0 0 ${c.r * 2 + 4} ${c.r * 2 + 4}"><circle cx="${c.r + 2}" cy="${c.r + 2}" r="${c.r}" fill="${c.c}" stroke="#6b5b4b" stroke-width="2"/><text x="${c.r + 2}" y="${c.r + 7}" text-anchor="middle" font-size="${c.r * 0.7}" font-weight="700" fill="#3b2f2a" font-family="sans-serif">${c.t}</text></svg>`; }).join('') + '</div>';
@@ -558,6 +615,7 @@ const MATH = [
     W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num', explain: `Touch each one as you count: there are ${n}.` }); }, 3),
     W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num', explain: `Count up: ${n}, ${n + 1}. After means one more.` }); }),
     W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num', explain: `Count up: ${n - 1}, ${n}. Before means one less.` }); }),
+    W(() => orderNumsQ(0, 20, 3)),
     W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2, explain: `${Math.max(a, b)} comes later when you count, so it is bigger.` }); }, 2),
     W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2, explain: `${Math.min(a, b)} comes first when you count, so it is smaller.` }); }),
     W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, explain: `Group B has ${m} and group A has ${n}. ${m} is more.`, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
@@ -572,7 +630,7 @@ const MATH = [
     W(() => addQ(20, { minA: 3 }), 2), W(() => subQ(20, { minA: 8 }), 2),
     W(() => addQ(20, { minA: 5, num: true })), W(() => subQ(20, { minA: 10, num: true })),
     W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?`, skill: 'math.missing', hint: { kind: 'missing', a, total: s } }); }, 2),
-    W(() => wordAdd(20)), W(() => wordSub(20)),
+    W(() => wordAdd(20)), W(() => wordSub(20)), W(() => numberLineQ(20), 2),
     W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?`, skill: 'math.add20', hint: { kind: 'add', a: 10, b: d } }); }),
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
@@ -580,6 +638,7 @@ const MATH = [
     W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num', explain: `In ${n}, the ${t} is in the tens place: ${t} tens and ${o} ones.` }); }, 2),
     W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?`, explain: `Each number is ${by} more: ${s + 2 * by} + ${by} = ${s + 3 * by}.` }); }, 2),
     W(() => { const a = R.int(20, 120); let b = R.int(20, 120); while (b === a) b = R.int(20, 120); const sym = a > b ? '>' : '<'; return MC(`${a} ___ ${b}`, sym, [sym === '>' ? '<' : '>', '='], { n: 3, say: `Which sign goes between ${a} and ${b}? Greater than, less than, or equal?`, explain: 'The open mouth eats the bigger number!' }); }, 2),
+    W(() => orderNumsQ(20, 120, 4)),
     W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num', explain: t === 10 ? `Ten more makes the tens digit go up by one: ${ans}.` : `One more is the next number: ${ans}.` }); }),
   ]},
   { title: 'Clocks & Bigger Sums', desc: 'Add within 100, tell time to the half hour', gens: () => [
@@ -587,7 +646,7 @@ const MATH = [
     W(() => { const a = R.int(1, 8) * 10 + R.int(0, 9), b = R.int(1, 9 - Math.floor(a / 10)) * 10; return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(3, 9) * 10, b = R.int(1, a / 10 - 1) * 10; return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.pick([0, 30]); const other = [fmtTime(h, m === 0 ? 30 : 0), fmtTime(h % 12 + 1, m), fmtTime(m === 30 ? (h % 12 + 1) : h, m === 30 ? 30 : 0)]; return MC('What time is it?', fmtTime(h, m), other.concat([fmtTime((h + 5) % 12 + 1, m)]), { visual: clockSVG(h, m), explain: 'The short hand shows the hour. The long hand shows the minutes.' }); }, 3),
-    W(() => wordAdd(50)),
+    W(() => wordAdd(50)), W(() => setClockQ(30), 2),
   ]},
   { title: 'Coins & Regrouping', desc: '2-digit add/subtract, money, even & odd', gens: () => [
     W(() => { const a = R.int(15, 69), b = R.int(12, 99 - a); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
@@ -602,6 +661,7 @@ const MATH = [
     W(() => { const a = R.int(100, 800), b = R.int(10, 199); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }),
     W(() => { const a = R.int(200, 900), b = R.pick([100, 10, 200, 50]); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b, a - b + 100], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.int(0, 11) * 5; return MC('What time is it?', fmtTime(h, m), [fmtTime(h, (m + 15) % 60), fmtTime(h % 12 + 1, m), fmtTime(m / 5 || 12, h * 5 % 60)], { visual: clockSVG(h, m), explain: 'Count by 5s for each number the long hand passes.' }); }, 3),
+    W(() => setClockQ(5), 2), W(() => orderNumsQ(100, 999, 3)),
     W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num', explain: `Each number is 100 more: ${s + 200} + 100 = ${s + 300}.` }); }),
   ]},
   { title: 'Groups & Parts', desc: 'Begin multiplying; halves, thirds, fourths', gens: () => [
@@ -678,6 +738,30 @@ function mathExplain(q) {
   if ((m = /^(\d+) × (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2]; return `${a} × ${b} means ${a} groups of ${b}, which makes ${a * b}.`; }
   if ((m = /^(\d+) ÷ (\d+) = \?$/.exec(p))) { const n = +m[1], d = +m[2]; return `${n} ÷ ${d} = ${n / d}, because ${d} × ${n / d} = ${n}.`; }
   return '';
+}
+
+// ---- New activity types ----
+// A number line from lo to hi with the start marked (the jump itself is left for her to do).
+function numberLineSVG(lo, hi, start) {
+  const n = hi - lo, W = 340, x = v => 14 + (v - lo) * (W - 28) / n;
+  let t = '';
+  for (let v = lo; v <= hi; v++) t += `<line x1="${x(v)}" y1="34" x2="${x(v)}" y2="${v % 5 === 0 ? 46 : 42}" stroke="#4b3f72" stroke-width="2"/>${v % 5 === 0 || v === start ? `<text x="${x(v)}" y="62" font-size="12" text-anchor="middle" fill="#4b3f72" font-weight="${v === start ? 800 : 500}">${v}</text>` : ''}`;
+  return `<svg class="numline" viewBox="0 0 ${W} 70" role="img" aria-label="Number line from ${lo} to ${hi}, starting at ${start}"><line x1="10" y1="38" x2="${W - 10}" y2="38" stroke="#4b3f72" stroke-width="3"/>${t}<circle cx="${x(start)}" cy="38" r="8" fill="#f4b740" stroke="#7a4b00" stroke-width="2"/><text x="${x(start)}" y="22" font-size="16" text-anchor="middle">🦉</text></svg>`;
+}
+function numberLineQ(max = 20) {
+  const fwd = R.chance(0.5), j = R.int(2, 5), s = fwd ? R.int(0, max - j) : R.int(j, max), end = fwd ? s + j : s - j;
+  const path = []; for (let k = 1; k <= j; k++) path.push(fwd ? s + k : s - k);
+  return MC(`Pip starts at ${s} and hops ${fwd ? 'forward' : 'back'} ${j}. Where does Pip land?`, end, nearNums(end, 5, 0, 2), { style: 'num', visual: numberLineSVG(0, max, s), skill: fwd ? 'math.add20' : 'math.sub20', explain: `Hop ${fwd ? 'forward' : 'back'} one at a time: ${path.join(', ')}. Pip lands on ${end}.` });
+}
+function orderNumsQ(lo, hi, n = 4) {
+  const nums = R.sample(Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), n).sort((a, b) => a - b);
+  const up = R.chance(0.7), seq = up ? nums : nums.slice().reverse();
+  return ORDER(`Put the numbers in order from ${up ? 'smallest to biggest' : 'biggest to smallest'}.`, seq, { style: 'num', sep: ', ', explain: `${seq.join(', ')}. ${up ? 'Smaller numbers come first when we count.' : 'Start with the biggest number.'}` });
+}
+function setClockQ(step) {
+  const h = R.int(1, 12), m = R.int(0, 60 / step - 1) * step;
+  const words = m === 0 ? `${h} o'clock` : m === 30 && step === 30 ? `half past ${h}` : fmtTime(h, m);
+  return CLOCK(`Set the clock to <b>${fmtTime(h, m)}</b>.`, h, m, { step, say: `Set the clock to ${words}.`, explain: m === 0 ? `Short hand on the ${h}, long hand straight up on the 12.` : `Short hand just past the ${h}, long hand on the ${m / 5}: count by 5s to ${m}.` });
 }
 
 // ---------- READING ----------
@@ -859,11 +943,11 @@ function multiQ() { const [s, w, a, x] = R.pick(MULTI); return MC(`In this sente
 
 const READING = [
   { title: 'Letter Sounds', desc: 'Beginning sounds and letters', gens: () => [W(beginSoundQ, 3), W(letterForPicQ, 3), W(caseQ, 2), W(() => sightQ(0), 1)] },
-  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 3)] },
+  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 2), W(() => buildWordQ(CVC), 2)] },
   { title: 'Blends & Digraphs', desc: 'sh, ch, th, wh, st, tr and more', gens: () => [W(digraphQ, 3), W(rhymeQ, 2), W(missingVowelQ, 1), W(() => sightQ(1), 3), W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 3)), 1)] },
-  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 3), W(() => sightQ(2), 2), W(fillQ, 1)] },
-  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1)] },
-  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1)] },
+  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 2), W(() => sightQ(2), 2), W(fillQ, 1), W(() => buildWordQ(TEAM_PICS), 2)] },
+  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1), W(() => sentenceQ(5), 2)] },
+  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1), W(() => sentenceQ(6), 2)] },
   { title: 'Word Builders', desc: 'Syllables, ar/or/ir, contractions, past tense', gens: () => [W(syllQ, 2), W(() => spellPicQ(RCTRL_PICS), 2), W(contractQ, 2), W(pastQ, 2), W(() => storyQ(7), 2)] },
   { title: 'Word Detectives', desc: 'Prefixes, suffixes, synonyms, nouns & verbs', gens: () => [W(affixQ, 2), W(() => pairQ(SYNONYMS, 'same'), 2), W(posQ, 2), W(() => pluralQ(IRREG), 2), W(() => abcQ(false), 1), W(() => storyQ(8), 1)] },
   { title: 'Deep Readers', desc: 'Main idea, clues, punctuation, homophones', gens: () => [W(passageQ, 3), W(inferQ, 3), W(punctQ, 1), W(homoQ, 2), W(() => sightQ(4), 1)] },
@@ -903,6 +987,19 @@ const INFER_WHY = { cold: 'Coats, hats and mittens are what we wear when it is c
   excited: 'Jumping and shouting "We won!" are clues that Zoe is excited.', 'a birthday party': 'Balloons, candles on a cake and gifts are clues for a birthday party.', 'the wet dog': 'Muddy paw prints and a wet dog by the door are clues that the dog made them.',
   'the beach': 'A towel, sunscreen and a shovel and pail are things for the beach.' };
 
+// ---- Tap-to-build ----
+// Spell a picture word from letter tiles. Saying the word is fine: this practices spelling, not recognizing.
+function buildWordQ(bank) {
+  const item = R.pick(bank), [e, w] = (Array.isArray(item) ? item[0] : item).split(' ');
+  return ORDER('Build the word for the picture.', w.split(''), { sep: '', style: 'letters', visual: `<div class="bigemoji">${e}</div>`, say: `Build the word ${w}.`, explain: `${w} is spelled ${w.split('').join(', ')}.` });
+}
+// Put the words in order. Each sentence has one sensible order: a capital starts it and a period ends it.
+const SENTENCES = ['The cat is on the bed.', 'I can see a big dog.', 'We like to play.', 'My hat is red.', 'The sun is hot.', 'Pip can fly up high.', 'She has a pet fish.', 'He ran to the park.', 'I like to read books.', 'The frog can hop.', 'Mom made a cake.', 'We went to the store.', 'The bird sang a song.', 'I have two blue socks.', 'The bus is big and yellow.', 'Look at the little duck.'];
+function sentenceQ(maxWords = 6) {
+  const s = R.pick(SENTENCES.filter(x => x.split(' ').length <= maxWords));
+  return ORDER('Put the words in order to make a sentence.', s.split(' '), { say: 'Put the words in order to make a sentence.', explain: `${s} A sentence starts with a capital letter and ends with a period.` });
+}
+
 // ---------- SCIENCE ----------
 const LIVING = { 'living thing': ['🐶 dog', '🌳 tree', '🐟 fish', '🌻 flower', '🐦 bird', '🍄 mushroom', '🐛 caterpillar', '👧 girl', '🌵 cactus', '🐞 ladybug'], 'nonliving thing': ['🪨 rock', '🚗 car', '🧸 teddy bear', '✏️ pencil', '🪑 chair', '💧 water drop', '⚽ ball', '📱 phone', '🧱 brick', '🥄 spoon'] };
 const SENSES = [['Which body part do you use to SMELL?', '👃 nose', ['👂 ear', '👅 tongue', '✋ hand']], ['Which body part do you use to HEAR?', '👂 ear', ['👃 nose', '👁️ eye', '🦶 foot']], ['Which body part do you use to SEE?', '👁️ eye', ['👂 ear', '👅 tongue', '👃 nose']], ['Which body part do you use to TASTE?', '👅 tongue', ['👁️ eye', '👂 ear', '🦶 foot']], ['Which sense tells you a blanket feels soft?', 'touch', ['taste', 'hearing', 'smell']], ['Which sense tells you a cookie is sweet?', 'taste', ['hearing', 'sight', 'touch']], ['Which sense tells you a bell is ringing?', 'hearing', ['taste', 'smell', 'touch']], ['Which sense tells you the flowers smell nice?', 'smell', ['hearing', 'taste', 'sight']]];
@@ -934,11 +1031,18 @@ const SCIENCE = [
   { title: 'Light, Sound & Stuff', desc: 'Shadows, vibrations, materials', gens: () => [W(() => factQ(LIGHT_SOUND), 5), W(() => groupOfQ(MATERIALS, (it, nm) => `Is ${an(nm)} hard, soft, or bendy?`, { n: 3 }), 3), W(() => factQ(SKYFACTS), 1), W(() => factQ(WEATHER), 1)] },
   { title: 'Solid, Liquid, Gas', desc: 'States of matter, melting, freezing', gens: () => [W(() => groupOfQ(STATES, (it, nm) => `Is ${nm} a solid, liquid, or gas?`, { n: 3 }), 4), W(() => factQ(MATTER), 4), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Animal Groups & Habitats', desc: 'Mammals, birds, reptiles; where animals live', gens: () => [W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 3), W(() => factQ(GROUP_FACTS), 3), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 4)] },
-  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 5), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1)] },
+  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 4), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1), W(cycleQ, 2)] },
   { title: 'Our Earth', desc: 'Land, water, rocks, soil, erosion', gens: () => [W(() => factQ(EARTH), 7), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 2), W(() => factQ(MATTER), 1)] },
   { title: 'Pushes, Pulls & Magnets', desc: 'Forces, gravity, friction, magnets', gens: () => [W(() => factQ(FORCES), 7), W(() => factQ(EARTH), 1), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Junior Scientist', desc: 'Fossils, traits, climate and a bit of everything', gens: () => [W(() => factQ(ADV), 5), W(() => factQ(FORCES), 1), W(() => factQ(LIFECYCLE), 1), W(() => factQ(EARTH), 1), W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 1), W(() => factQ(FOODCHAIN), 1)] },
 ];
+
+// Put a life cycle in order (tap-to-build).
+const CYCLES = { butterfly: ['🥚 egg', '🐛 caterpillar', '🛌 chrysalis', '🦋 butterfly'], frog: ['🥚 eggs', '〰️ tadpole', '🐸 froglet', '🐸 frog'], plant: ['🌰 seed', '🌱 sprout', '🌿 young plant', '🌻 flowering plant'], chicken: ['🥚 egg', '🐣 chick', '🐔 chicken'] };
+function cycleQ() {
+  const k = R.pick(Object.keys(CYCLES)), steps = CYCLES[k];
+  return ORDER(`Put the ${k}'s life cycle in order, from first to last.`, steps.map(s => s.replace(/^\S+\s+/, '')), { sep: ' → ', explain: `A ${k} grows like this: ${steps.map(s => s.replace(/^\S+\s+/, '')).join(', then ')}.` });
+}
 
 // ---------- ART ----------
 const PALETTE = { red: '#e3463c', orange: '#f28b2c', yellow: '#f6d03f', green: '#4caf5a', blue: '#3d7fd9', purple: '#8b55c9', pink: '#f28cc0', brown: '#8a5a36', black: '#222222', white: '#ffffff', gray: '#9a9a9a' };
@@ -1053,19 +1157,31 @@ const KIND = [['A new kid is sitting alone at lunch. What could you do?', 'invit
 const CHOICES = [['Which snack is the best fuel before playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['About how much of your plate should be fruits and veggies?', 'about half', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
 
 const HEALTH = [
-  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 5)] },
+  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 4), W(() => routineQ(['washing your hands']), 1)] },
   { title: 'Food Groups', desc: 'Fruits, veggies, grains, protein, dairy', gens: () => [W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 5), W(() => classifyQ(FOOD_GROUPS, g => `Which one is a ${g.toUpperCase()}?`), 4), W(() => factQ(HYGIENE), 1)] },
   { title: 'My Amazing Body', desc: 'Body parts and what they do', gens: () => [W(() => factQ(BODY), 7), W(() => factQ(SENSES), 3)] },
-  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 8), W(() => factQ(HYGIENE), 2)] },
+  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 7), W(() => factQ(HYGIENE), 2), W(() => routineQ(['crossing the street']), 1)] },
   { title: 'Feelings', desc: 'Name feelings and calm down', gens: () => [W(feelingQ, 5), W(() => factQ(CALM), 5)] },
-  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 7), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
-  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 7), W(() => factQ(HYGIENE), 3)] },
+  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 6), W(() => routineQ(['getting ready for bed']), 1), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
+  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 6), W(() => factQ(HYGIENE), 3), W(() => routineQ(['brushing your teeth', 'washing your hands']), 1)] },
   { title: 'Fire, Sun & Water', desc: 'Fire safety, sunscreen, swimming', gens: () => [W(() => factQ(FIRE_SUN_WATER), 8), W(() => factQ(SAFETY), 2)] },
   { title: 'Kind Friends', desc: 'Kindness and solving problems', gens: () => [W(() => factQ(KIND), 7), W(() => factQ(CALM), 2), W(feelingQ, 1)] },
   { title: 'Health Hero', desc: 'Healthy choices and body systems', gens: () => [W(() => factQ(CHOICES), 3), W(() => factQ(BODY), 2), W(() => factQ(EXERCISE), 1), W(() => factQ(DENTAL_GERMS), 1), W(() => factQ(FIRE_SUN_WATER), 1), W(() => factQ(KIND), 1), W(() => factQ(SAFETY), 1)] },
 ];
 
 feelingQ = withWhy(feelingQ, q => `Look at the eyes and mouth. This face looks ${q.answer}.`);
+
+// Put a healthy routine in order (tap-to-build).
+const ROUTINES = {
+  'washing your hands': ['wet your hands', 'add soap', 'scrub for 20 seconds', 'rinse', 'dry'],
+  'crossing the street': ['stop at the curb', 'look left', 'look right', 'look left again', 'walk across'],
+  'brushing your teeth': ['put on toothpaste', 'brush for 2 minutes', 'spit', 'rinse your brush'],
+  'getting ready for bed': ['take a bath', 'put on pajamas', 'brush your teeth', 'read a story', 'lights out'],
+};
+function routineQ(keys) {
+  const k = R.pick(keys), steps = ROUTINES[k];
+  return ORDER(`Put the steps for ${k} in order.`, steps, { sep: ' → ', explain: `For ${k}: ${steps.join(', then ')}.` });
+}
 
 // ---------- HISTORY & SOCIAL STUDIES ----------
 const THEN_NOW = [['🕯️ candle', '💡 light bulb', 'light a room'], ['🐴 horse and wagon', '🚗 car', 'travel on roads'], ['☎️ old phone with a cord', '📱 cell phone', 'call a friend'], ['🪶 feather quill pen', '🖊️ ballpoint pen', 'write'], ['⛵ sailing ship', '✈️ airplane', 'cross the ocean'], ['🔥 fire in a fireplace', '🍳 stove', 'cook food'], ['📜 scroll', '📚 printed book', 'read stories'], ['🪣 bucket from a well', '🚰 faucet', 'get water'], ['📻 radio', '📺 TV', 'watch the news'], ['🧊 icebox', '🧊 refrigerator', 'keep food cold']].filter(x => x[0].split(' ')[0] !== x[1].split(' ')[0]);
@@ -1123,7 +1239,7 @@ const HISTORY = [
   { title: 'Inventors', desc: 'People who changed how we live', gens: () => [W(inventQ, 7), W(() => factQ(INVFACTS), 2), W(thenNowQ, 1)] },
   { title: 'Famous Americans', desc: 'Leaders, explorers and heroes', gens: () => [W(famousQ, 8), W(() => factQ(SYMBOLS), 2)] },
   { title: 'First Peoples & Early America', desc: 'Native nations, Pilgrims, 1776', gens: () => [W(() => factQ(EARLY), 8), W(() => timelineQ(2), 2)] },
-  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 3), W(famousQ, 1), W(inventQ, 1)] },
+  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 2), W(() => timelineOrderQ(3), 2), W(famousQ, 1), W(inventQ, 1)] },
 ];
 
 // Explanations
@@ -1133,6 +1249,13 @@ monthQ = withWhy(monthQ, () => `The months go: ${MONTHS.join(', ')}.`);
 contQ = withWhy(contQ, q => /Ocean/.test(q.answer) ? `The 5 oceans are the ${OCEANS.join(', ')} Oceans.` : `The 7 continents are ${CONTINENTS.join(', ')}.`);
 inventQ = withWhy(inventQ, q => { const f = INVENT.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0][0].toUpperCase() + f[0].slice(1)} invented ${f[1]}.` : ''; });
 famousQ = withWhy(famousQ, q => { const f = FAMOUS.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0]} ${f[1]}.` : ''; });
+
+// Put events in time order (tap-to-build timeline).
+function timelineOrderQ(n = 3) {
+  const evs = R.sample(EVENTS, n).sort((a, b) => a[1] - b[1]);
+  const yr = y => y < -100000 ? 'millions of years ago' : y < 0 ? `about ${-y} B.C.` : `in ${y}`;
+  return ORDER('Put these in order, from long ago to closer to now.', evs.map(e => e[0]), { sep: ' → ', explain: evs.map(e => `${e[0]} ${yr(e[1])}.`).join(' ') });
+}
 
 // ---------- EXPLANATIONS: the "why" shown after a wrong answer (no DOM) ----------
 // FACT_WHY is keyed by the question text in the fact banks; GROUP_WHY explains sorting categories.
@@ -1285,7 +1408,7 @@ const LEVEL_TIPS = {
   'health:1': ['Everyday foods like fruits, veggies and whole grains help you grow. Treats are for sometimes.', 'Wash your hands with soap for 20 seconds, as long as singing Happy Birthday twice!'],
   'health:2': ['There are 5 food groups: fruits, vegetables, grains, protein and dairy.', 'A healthy plate has a little of each, and half of it is fruits and veggies.'],
   'health:3': ['Your heart pumps blood. Your lungs breathe. Your brain thinks.', 'Your bones hold you up, and your muscles help you move.'],
-  'health:4': ['Before you cross the street, stop and look left, right and left again.', 'Always wear a seat belt in the car and a helmet on your bike.', 'If you get lost, find a store worker or a mom with kids, and stay where you are.'],
+  'health:4': ['Before you cross the street, stop and look left, right and left again.', 'Always wear a seat belt in the car and a helmet on your bike.', 'If you get lost, find a store worker or a parent with kids, and stay where you are.'],
   'health:5': ['All feelings are okay! Happy, sad, angry, scared and excited are all feelings.', 'When big feelings come, try a slow breath: smell the flower, blow out the candle.'],
   'health:6': ['Kids need about an hour of moving and playing every day.', 'Sleep helps you grow and learn. Water is the best drink for your body.'],
   'health:7': ['Brush your teeth 2 times a day for 2 minutes.', 'Germs are too tiny to see. Washing hands and covering sneezes keep them from spreading.'],
@@ -1302,6 +1425,22 @@ const LEVEL_TIPS = {
   'history:8': ['Famous Americans did brave and helpful things. Leaders, scientists and explorers all changed our country.'],
   'history:9': ['Native Americans were the first people to live in America.', 'The Pilgrims sailed on the Mayflower in 1620. In 1776 the 13 colonies declared independence.'],
   'history:10': ['A timeline shows things in the order they happened, from long ago to now.', 'Long ago, people built pyramids in Egypt and the Great Wall in China.'],
+};
+
+// Storybook for the Reading level 6 intro: "Pip and the Lost Light" (pictures: art/story_1…4).
+const STORY_LOST_LIGHT = {
+  title: 'Pip and the Lost Light',
+  pages: [
+    'Pip had a little lantern. One night, the lantern went dark. "Oh no!" said Pip.',
+    'Pip met a tiny firefly named Glim. "I can help!" said Glim. "Follow my light."',
+    'They went over the stream. They went past the big tree. Glim glowed and glowed.',
+    'Glim touched the lantern. Glow! The lantern was bright again. "Thank you, friend!" said Pip.',
+  ],
+  questions: [
+    ['What went dark?', 'Pip\'s lantern', ['the moon', 'the big tree', 'the stream'], 'Page 1 says the lantern went dark.'],
+    ['Who helped Pip?', 'Glim the firefly', ['a frog', 'a bear', 'the moon'], 'Glim is the tiny firefly who said, "I can help!"'],
+    ['How did Pip feel at the end?', 'happy and thankful', ['sad', 'angry', 'scared'], 'Pip said, "Thank you, friend!" so Pip felt happy and thankful.'],
+  ],
 };
 
 // ---------- CATALOG: subjects, prizes, trophies (no DOM; shared by app and tests) ----------
@@ -1382,7 +1521,7 @@ const KEYS = {
 const HISTORY_MAX = 300;
 const REWARDED_MAX = 50;
 const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
-const GALLERY_MAX = 6;
+const GALLERY_MAX = 12;
 const GALLERY_ITEM_MAX = 400000;
 
 function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -2109,7 +2248,7 @@ SCREENS.levels = ({ subj }) => {
   const s = SUBJ[subj], pr = S.prog[subj];
   const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
   const top = Math.min(pr.unlocked, s.levels.length);
-  const teachRow = teachIdFor(subj, top) ? `<button class="btn small ghost" data-teach="${top}">📖 Learn with Pip: ${esc(s.levels[top - 1].title)}</button>${top > 1 ? '<button class="btn small ghost" data-act="teachpick">📚 Other lessons with Pip</button>' : ''}` : '';
+  const teachRow = (teachIdFor(subj, top) ? `<button class="btn small ghost" data-teach="${top}">📖 Learn with Pip: ${esc(s.levels[top - 1].title)}</button>${top > 1 ? '<button class="btn small ghost" data-act="teachpick">📚 Other lessons with Pip</button>' : ''}` : '') + (subj === 'health' ? '<button class="btn small ghost" data-act="breatheopen">🌬️ Breathe with Pip</button>' : '');
   const banner = ART_FILES.includes('region_' + subj) ? `<div class="regionbanner"><img src="art/region_${subj}.webp" alt="" decoding="async"><span>${s.region}</span></div>` : '';
   return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + banner + (teachRow ? `<div class="row" style="margin-bottom:12px">${teachRow}</div>` : '') + `<div class="grid levels">${cards}</div>`;
 };
@@ -2155,6 +2294,14 @@ SCREENS.lesson = () => {
     const gone = (L.removed || [])[L.i];
     body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}${k === gone ? ' gone' : ''}" data-ch="${k}" aria-pressed="false"${k === gone ? ' disabled aria-label="Not this one"' : ''}>${c.label}</button>`).join('')}</div>
     <div class="lessonactions" id="acts">${readBtn}${hasHint(q) ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+  } else if (q.type === 'order') {
+    if (!L.built) L.built = [];
+    body = `<div id="build">${buildArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn amber readans" data-act="readtiles" aria-label="Read the tiles out loud">🔊 Read the tiles</button><button class="btn ghost" data-act="unbuild">↩️ Undo</button><button class="btn checkbtn" data-act="check" ${L.built.length === q.tiles.length ? '' : 'disabled'}>✔ Check</button></div>`;
+  } else if (q.type === 'clock') {
+    if (!L.clock) L.clock = q.start;
+    body = `<div id="clockset">${clockArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn checkbtn" data-act="check">✔ Check</button></div>`;
   } else {
     body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint && S.settings.hints !== false ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
@@ -2162,6 +2309,38 @@ SCREENS.lesson = () => {
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
   ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] && q.hint ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
+// Tap-to-build: tiles go into the slots in the order she taps them; tap a placed tile (or Undo) to take it back.
+function buildArea(q) {
+  const used = new Set(L.built), cls = `tile ${q.style === 'letters' ? 'letter' : ''}`;
+  const slots = q.tiles.map((_, k) => k < L.built.length ? `<button class="${cls} placed" data-unplace="${k}" aria-label="${esc(q.tiles[L.built[k]])}, tap to take back">${esc(q.tiles[L.built[k]])}</button>` : `<span class="slot" aria-hidden="true"></span>`).join(q.sep.includes('→') ? '<span class="arrow" aria-hidden="true">→</span>' : '');
+  return `<div class="buildslots ${q.style === 'letters' ? 'letters' : ''}" aria-label="Your answer">${slots}</div>
+  <div class="tiles" role="group" aria-label="Tiles">${q.tiles.map((t, k) => `<button class="${cls}" data-tile="${k}" ${used.has(k) || L.answered ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
+}
+function placeTile(k) {
+  const q = L.qs[L.i]; if (L.answered || L.built.includes(k)) return;
+  L.built.push(k); SFX.tap(); if (S.settings.gameVoice !== false) sayTile(q.tiles[k]);
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = L.built.length !== q.tiles.length;
+}
+function unplaceTile(pos) {
+  const q = L.qs[L.i]; if (L.answered || !L.built.length) return;
+  L.built.splice(pos == null ? L.built.length - 1 : pos, 1); SFX.tap();
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = true;
+}
+const sayTile = t => speak(t.length === 1 ? t.toUpperCase() : t);
+// Set-the-clock: − / + for the hour and the minutes, and a live clock face.
+function clockArea(q) {
+  const [h, m] = L.clock.split(':').map(Number);
+  return `<div class="visual">${clockSVG(h, m)}</div><div class="clockctl">
+    <div class="cgroup"><span>Hour</span><button class="btn small" data-clk="h-" aria-label="Hour back">−</button><b>${h}</b><button class="btn small" data-clk="h+" aria-label="Hour forward">+</button></div>
+    <div class="cgroup"><span>Minutes</span><button class="btn small" data-clk="m-" aria-label="Minutes back">−</button><b>${String(m).padStart(2, '0')}</b><button class="btn small" data-clk="m+" aria-label="Minutes forward">+</button></div></div>`;
+}
+function turnClock(dir) {
+  const q = L.qs[L.i]; if (L.answered) return;
+  let [h, m] = L.clock.split(':').map(Number);
+  if (dir[0] === 'h') h = dir[1] === '+' ? h % 12 + 1 : (h + 10) % 12 + 1;
+  else { m += dir[1] === '+' ? q.step : -q.step; if (m >= 60) { m = 0; h = h % 12 + 1; } if (m < 0) { m = 60 - q.step; h = (h + 10) % 12 + 1; } }
+  L.clock = fmtTime(h, m); SFX.tap(); $('#clockset').innerHTML = clockArea(q);
+}
 const hintBtn = () => `<button class="btn ghost" data-act="hint" aria-label="Show a hint">💡 Hint</button>`;
 function hintBox(q) { return `<div class="hintcard"><div class="hinttext">💡 ${esc(hintText(q.hint))}</div>${lanternFrame(q.hint)}<div class="center"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button></div></div>`; }
 // Math questions get a lantern picture; any other question with 3+ answers gets one wrong answer taken away.
@@ -2216,23 +2395,28 @@ function answer(ok, chosenEl) {
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
+  } else if (q.type === 'order') {
+    document.querySelectorAll('#build button').forEach(b => b.disabled = true);
+    const sl = document.querySelector('.buildslots'); if (sl) sl.classList.add(ok ? 'right' : 'wrong');
+  } else if (q.type === 'clock') {
+    document.querySelectorAll('[data-clk]').forEach(b => b.disabled = true);
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
   const acts = $('#acts'); if (acts) acts.remove();
-  const nextBtn = `${!ok && (q.hint || q.gi != null) ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
+  const nextBtn = `${!ok && (q.hint || (q.gi != null && q.type === 'mc')) ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
   } else {
     SFX.bad();
-    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
-    const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
+    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : q.type === 'order' ? esc(q.answer.split('|').join(q.sep)) : esc(q.answer);
+    const showAns = q.type === 'order' || q.type === 'clock' ? `The answer is <b>${ansLabel}</b>.` : q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
     fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div>${nextBtn}`;
     if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
 }
 // Tapping a choice only selects it; she can change her mind until she taps Check.
 function selectChoice(k) {
-  if (!L || L.answered) return;
+  if (!L || L.answered || (L.removed && L.removed[L.i] === k)) return;
   L.sel = k; SFX.tap();
   document.querySelectorAll('.choice').forEach((b, j) => { b.classList.toggle('sel', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
   const c = $('[data-act=check]'); if (c) c.disabled = false;
@@ -2252,7 +2436,7 @@ function readAnswers(btn) {
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
   if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
-  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
+  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.built = null; L.clock = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
   Store.saveLesson(L);
   if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
@@ -2297,6 +2481,7 @@ document.addEventListener('click', e => {
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
   if (t.dataset.teach && cur.screen === 'levels') return openTeach(cur.p.subj, +t.dataset.teach);
+  if (t.dataset.act === 'breatheopen' && cur.screen === 'levels') return go('breathe');
   if (t.dataset.act === 'teachpick' && cur.screen === 'levels') {
     const subj = cur.p.subj, s = SUBJ[subj], n = Math.min(S.prog[subj].unlocked, s.levels.length);
     return modal(`<h3>📚 Learn with Pip</h3><div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto">${s.levels.slice(0, n).map((l, i) => `<button class="btn small ghost" data-m="${i + 1}">${i + 1}. ${esc(l.title)}</button>`).join('')}</div><div class="row center" style="margin-top:10px"><button class="btn ghost" data-m="x">Close</button></div>`, k => { if (k && k !== 'x' && cur.screen === 'levels') openTeach(subj, +k); });
@@ -2309,6 +2494,13 @@ document.addEventListener('click', e => {
     if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
     if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
     if (t.dataset.act === 'readans') return readAnswers(t);
+    if (t.dataset.tile !== undefined) return placeTile(+t.dataset.tile);
+    if (t.dataset.unplace !== undefined) return unplaceTile(+t.dataset.unplace);
+    if (t.dataset.act === 'unbuild') return unplaceTile(null);
+    if (t.dataset.clk) return turnClock(t.dataset.clk);
+    if (t.dataset.act === 'readtiles' && q.type === 'order') { const bs = [...document.querySelectorAll('[data-tile]')]; return speakLines(q.tiles.map((x, k) => ({ text: x.length === 1 ? x.toUpperCase() : x, el: bs[k] })), t); }
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'order' && L.built.length === q.tiles.length) return answer(L.built.map(k => q.tiles[k]).join('|') === q.answer);
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'clock') return answer(L.clock === q.answer);
     if (t.dataset.act === 'hint') return showHint();
     if (t.dataset.act === 'hintcount') return hintCount(L.practiceQ && $('#practice') ? L.practiceQ : q);
     if (t.dataset.act === 'trylike') return showPractice();
@@ -2370,7 +2562,7 @@ document.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(e.key) && q.type === 'mc' && !L.answered && +e.key <= q.choices.length) { selectChoice(+e.key - 1); e.preventDefault(); }
   else if (q.type === 'num' && /^[0-9]$/.test(e.key)) { const b = $(`[data-d="${e.key}"]`); if (b) b.click(); }
   else if (q.type === 'num' && e.key === 'Backspace') { const b = $('[data-d=del]'); if (b) b.click(); }
-  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'mc' ? $('[data-act=check]:not([disabled])') : $('[data-d=ok]')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'num' ? $('[data-d=ok]') : $('[data-act=check]:not([disabled])')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
   else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
 });
 function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }
@@ -2420,12 +2612,22 @@ function autoTeach(subj, lvl) {
     title: lv.title, steps: [
       { art: 'pip_hello', text: n => `Hi ${n}! Let's learn about ${lv.title}. ${tips[0]}` },
       ...tips.slice(1).map(t => ({ art: 'pip_count', text: () => t })),
+      ...(subj === 'reading' && lvl === 6 ? storySteps(STORY_LOST_LIGHT) : []),
+      ...(subj === 'health' && lvl === 5 ? [{ art: 'pip_hello', breathe: true, text: () => 'Let\'s try it together. Watch the lantern grow as you breathe in, and shrink as you breathe out.' }] : []),
       { art: 'pip_count', example: true, text: () => 'Let me show you one. Watch for the green answer!' },
       { tryGen: true, text: () => 'Your turn! Pick an answer, then tap Check.' },
       { tryGen: true, text: () => 'One more! You can tap Read the answers if you want to hear them.' },
       { art: 'pip_cheer', text: n => `Great learning, ${n}! You are ready. Let's light your lantern!` },
     ]
   };
+}
+// A story read page by page (each page can be read aloud), then questions about it.
+function storySteps(st) {
+  return [
+    { art: 'pip_hello', text: () => `Story time! Let's read "${st.title}" together. Tap the speaker to hear each page.` },
+    ...st.pages.map((p, k) => ({ storyPage: k + 1, text: () => p })),
+    ...st.questions.map(([q, a, w, why]) => ({ tryGen: true, makeQ: () => MC(q, a, w, { explain: why }), text: () => 'Think about the story. Pick an answer, then tap Check.' })),
+  ];
 }
 const teachLesson = id => id.startsWith('auto:') ? (T.auto || (T.auto = autoTeach(id.split(':')[1], +id.split(':')[2]))) : TEACH[id];
 // A practice question from this level's generators, as multiple choice (never counts toward anything).
@@ -2457,13 +2659,17 @@ function teachTry(max) {
 SCREENS.teach = () => {
   const lesson = teachLesson(T.id), st = lesson.steps[T.step], last = T.step === lesson.steps.length - 1;
   if (st.tryMax && !T.tryQ) { T.tryQ = teachTry(st.tryMax); T.sel = null; T.solved = false; }
-  if ((st.tryGen || st.example) && !T.genQ) { T.genQ = teachGenQ(T.subj, T.lvl); T.sel = null; T.solved = !T.genQ || !!st.example; }
+  if ((st.tryGen || st.example) && !T.genQ) { T.genQ = st.makeQ ? st.makeQ() : teachGenQ(T.subj, T.lvl); T.sel = null; T.solved = !T.genQ || !!st.example; }
   let body = '';
   if ((st.tryGen || st.example) && T.genQ) {
     const q = T.genQ, isNum = q.style === 'num';
     body = `<div class="qtext reading" style="font-size:22px;margin-top:8px">${q.prompt}</div>${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
       <div class="choices ${q.choices.length === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''} ${st.example || T.solved ? (c.value === q.answer ? 'right' : 'dim') : ''}" data-tgch="${k}" aria-pressed="false" ${st.example || T.solved ? 'disabled' : ''}>${c.label}</button>`).join('')}</div>
       ${st.example ? `<div class="feedback good"><span class="fe">💡</span><div>${esc(q.explain)}</div></div>` : `<div class="lessonactions">${q.readChoices !== false || S.settings.readAnswers !== 'smart' ? '<button class="btn amber" data-act="tgread">🔊 Read the answers</button>' : ''}<button class="btn checkbtn" data-act="tgcheck" disabled>✔ Check</button></div><div id="tfb" aria-live="polite"></div>`}`;
+  } else if (st.breathe) {
+    body = breatheBox();
+  } else if (st.storyPage) {
+    body = `<div class="storypage">${ART_FILES.includes('story_' + st.storyPage) ? `<img src="art/story_${st.storyPage}.webp" alt="" decoding="async">` : `<div class="storyfallback">${pipSVG('bob')}</div>`}<div class="storynum">Page ${st.storyPage}</div></div>`;
   } else if (st.demo) {
     const d = st.demo;
     body = `<div class="visual">${lanternFrame({ kind: 'add', a: d.a, b: d.b })}</div>
@@ -2485,6 +2691,23 @@ SCREENS.teach = () => {
   <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn ghost" data-act="tprev" ${T.step === 0 ? 'disabled' : ''}>◀ Back</button>
   ${last ? `<button class="btn amber" data-act="tdone">🏮 Start the lesson</button>` : `<button class="btn" data-act="tnext" ${canNext ? '' : 'disabled'}>Next ▶</button>`}</div></div></div>`;
 };
+// Calm breathing: the lantern grows for 4 seconds (in) and shrinks for 4 (out), 3 times. Used in the
+// Health level 5 intro and on its own from the Health levels screen.
+function breatheBox() { return `<div class="breathe"><div class="blantern" id="blan">🏮</div><div class="bword" id="bword" aria-live="polite">Ready?</div><button class="btn amber" data-act="breathe">🌬️ Start breathing</button></div>`; }
+function runBreathing(after) {
+  const el = $('#blan'), word = $('#bword'); if (!el) return;
+  const calm = S.settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k = 0;
+  const step = () => {
+    if (!$('#blan')) return;
+    if (k >= 6) { word.textContent = 'Well done! 🌟'; el.className = 'blantern'; speak('Well done. You are calm and ready.'); if (after) after(); return; }
+    const inhale = k % 2 === 0; word.textContent = inhale ? 'Breathe in… 🌸' : 'Breathe out… 🕯️';
+    el.className = 'blantern ' + (inhale ? (calm ? 'in calm' : 'in') : (calm ? 'out calm' : 'out'));
+    speak(inhale ? 'Breathe in. Smell the flower.' : 'Breathe out. Blow out the candle.');
+    k++; Timers.later(step, 4200);
+  };
+  step();
+}
 const teachSpeech = st => st.text(S.name) + (st.example && T.genQ ? ` ${T.genQ.say} The answer is ${choiceSpeech(T.genQ.choices.find(c => c.value === T.genQ.answer))}. ${T.genQ.explain}` : (st.tryGen && T.genQ ? ` ${T.genQ.say}` : ''));
 AFTER.teach = () => { const st = teachLesson(T.id).steps[T.step]; Timers.later(() => speak(teachSpeech(st), $('[data-act=tsay]')), 300); focusMain('#ttext'); };
 // Lights up and numbers each lantern while saying the count. Counting on: the gold group is said as one number.
@@ -2501,6 +2724,7 @@ HANDLERS.teach = t => {
   if (!T) return;
   const lesson = teachLesson(T.id), st = lesson.steps[T.step], act = t.dataset.act;
   if (act === 'tsay') return speak(teachSpeech(st), t);
+  if (act === 'breathe') { t.disabled = true; return runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); }
   if (act === 'tgread' && T.genQ) return readButtons([...document.querySelectorAll('[data-tgch]')], T.genQ.choices.map(choiceSpeech), t);
   if (t.dataset.tgch !== undefined && st.tryGen && !T.solved) { T.sel = +t.dataset.tgch; SFX.tap(); document.querySelectorAll('[data-tgch]').forEach((b, j) => { b.classList.toggle('sel', j === T.sel); b.setAttribute('aria-pressed', j === T.sel); }); $('[data-act=tgcheck]').disabled = false; return; }
   if (act === 'tgcheck' && T.sel != null && !T.solved) {
@@ -2531,6 +2755,10 @@ HANDLERS.teach = t => {
     else { SFX.bad(); T.sel = null; document.querySelectorAll('[data-tch]').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', false); }); $('[data-act=tcheck]').disabled = true; fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>Not quite. Let's count together, then try again!</div></div>`; countAlong(q.a, q.b, q.a + q.b > 10, null); }
   }
 };
+
+// Stand-alone calm breathing screen (button on the Health levels screen).
+SCREENS.breathe = () => `${topbar('🌬️ Breathe with Pip', '', '<button class="btn small ghost" data-act="bback">⬅️ Back</button>')}<div class="qcard teach"><div class="teachhead">${artImg('pip_hello', 'teachart')}<div class="bubble reading">When feelings get big, slow breaths help your body calm down. Breathe in as the lantern grows, and out as it shrinks.</div></div>${breatheBox()}</div>`;
+HANDLERS.breathe = t => { if (t.dataset.act === 'bback') return go('levels', { subj: 'health' }); if (t.dataset.act === 'breathe') { t.disabled = true; runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); } };
 
 // ---------- MUSIC (generated with WebAudio, no files needed) ----------
 // Tokens are eighth notes: "C5" = note, "-" = hold, "." = rest. "|" is ignored (bar marker).
@@ -3050,34 +3278,130 @@ function sortGame() {
   if (S.settings.relaxedGames) relaxedHud(G.finish);
   else G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
+// ---------- Paint Studio: brush, fill, stamps, coloring pages, undo/redo, gallery, download ----------
+// Coloring pages are line art from /art (coloring_*.webp) or drawn in code. The lines sit on their own layer
+// (multiplied over the paint), so painting never covers them and Fill stops at them.
+const COLOR_PAGES = [
+  { id: 'blank', name: 'Blank', e: '⬜' },
+  { id: 'coloring_pip', name: 'Pip', e: '🦉', file: 'coloring_pip' },
+  { id: 'coloring_garden', name: 'Lantern garden', e: '🏮', file: 'coloring_garden' },
+  { id: 'coloring_cottage', name: 'Cozy cottage', e: '🏡', file: 'coloring_cottage' },
+  { id: 'draw_lantern', name: 'Lantern & stars', e: '⭐', draw: (x, w, h) => {
+    const cx = w / 2, cy = h * 0.55, r = Math.min(w, h) * 0.28;
+    x.beginPath(); x.ellipse(cx, cy, r * 0.8, r, 0, 0, 7); x.stroke();
+    for (const k of [-0.45, 0, 0.45]) { x.beginPath(); x.ellipse(cx, cy, r * 0.8 * Math.abs(k) + 1, r, 0, 0, 7); if (k) x.stroke(); }
+    x.strokeRect(cx - r * 0.35, cy - r - 18, r * 0.7, 18); x.strokeRect(cx - r * 0.35, cy + r, r * 0.7, 16);
+    x.beginPath(); x.moveTo(cx, cy - r - 18); x.lineTo(cx, 8); x.stroke();
+    const star = (sx, sy, sr) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * 0.45 : sr; x.lineTo(sx + rr * Math.cos(a), sy + rr * Math.sin(a)); } x.closePath(); x.stroke(); };
+    star(w * 0.15, h * 0.2, 34); star(w * 0.85, h * 0.25, 28); star(w * 0.82, h * 0.8, 36); star(w * 0.17, h * 0.78, 26);
+    x.beginPath(); x.arc(w * 0.5 - r * 1.6, h * 0.12 + 30, 30, 0.6, 5.7); x.arc(w * 0.5 - r * 1.6 + 14, h * 0.12 + 26, 24, 5.4, 0.9, true); x.stroke();
+  } },
+  { id: 'draw_fish', name: 'Happy fish', e: '🐟', draw: (x, w, h) => {
+    const cx = w * 0.45, cy = h * 0.5, rx = w * 0.26, ry = h * 0.26;
+    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx + rx - 6, cy); x.lineTo(cx + rx + w * 0.16, cy - ry * 0.8); x.lineTo(cx + rx + w * 0.16, cy + ry * 0.8); x.closePath(); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.5, cy - ry * 0.25, 16, 0, 7); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.62, cy + ry * 0.2, 22, 0.2, 1.6); x.stroke();
+    for (const k of [-0.1, 0.25, 0.6]) { x.beginPath(); x.moveTo(cx + rx * k, cy - ry * 0.95); x.quadraticCurveTo(cx + rx * k + 30, cy, cx + rx * k, cy + ry * 0.95); x.stroke(); }
+    for (const [bx, by, br] of [[0.12, 0.2, 18], [0.16, 0.38, 12], [0.1, 0.55, 22], [0.88, 0.12, 14]]) { x.beginPath(); x.arc(w * bx, h * by, br, 0, 7); x.stroke(); }
+    x.beginPath(); x.moveTo(0, h * 0.93); for (let k = 0; k <= 8; k++) x.quadraticCurveTo(w * (k + 0.5) / 8, h * 0.85, w * (k + 1) / 8, h * 0.93); x.stroke();
+  } },
+];
+const PAINT_HISTORY = 10;
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
-  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#ffffff'];
+  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#9fd8f5', '#b8e07a', '#ffffff'];
+  const colNames = ['black', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'sky blue', 'lime', 'white'];
   const stamps = ['⭐', '🌸', '❤️', '🦋', '🌙', '🍄', '☁️', '🐟'];
-  wrap.innerHTML = `<div class="row" style="justify-content:space-between"><span class="pill">⏱️ <span id="pt">3:00</span></span><div class="row"><button class="btn small ghost" data-tool="brush">🖌️ Brush</button><button class="btn small ghost" data-tool="stamp">🌸 Stamps</button><button class="btn small ghost" data-tool="erase">🧽 Eraser</button><select id="bsize"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select><button class="btn small rose" data-tool="clear">Clear</button><button class="btn small" data-tool="save">💾 Save</button></div></div>
-  <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}"></button>`).join('')}</div>
-  <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
-  <canvas class="paint" id="cv"></canvas>
-  ${S.gallery.length ? `<div class="sectionh">🖼️ My Gallery</div><div class="row">${S.gallery.map(g => `<img src="${g}" style="width:150px;border-radius:12px;box-shadow:var(--shadow);background:#fff">`).join('')}</div>` : ''}`;
-  const cv = $('#cv'); const ratio = window.devicePixelRatio || 1; const w = cv.clientWidth, h = Math.min(window.innerHeight * 0.58, w * 0.7);
-  cv.style.height = h + 'px'; cv.width = w * ratio; cv.height = h * ratio; const x = cv.getContext('2d'); x.scale(ratio, ratio); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
-  let col = cols[1], tool = 'brush', stamp = stamps[0], last = null;
+  const pages = COLOR_PAGES.filter(p => !p.file || ART_FILES.includes(p.file));
+  const toolBtn = (t, label) => `<button class="btn small ghost" data-tool="${t}" aria-pressed="${t === 'fill'}">${label}</button>`;
+  wrap.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><span class="pill">⏱️ <span id="pt">3:00</span></span>
+    <div class="row paintbar">${toolBtn('brush', '🖌️ Brush')}${toolBtn('fill', '🪣 Fill')}${toolBtn('stamp', '🌸 Stamps')}${toolBtn('erase', '🧽 Eraser')}
+    <select id="bsize" aria-label="Brush size"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select></div></div>
+    <div class="row paintbar" style="margin-top:6px"><button class="btn small ghost" data-act="pundo" aria-label="Undo">↩️ Undo</button><button class="btn small ghost" data-act="predo" aria-label="Redo">↪️ Redo</button>
+    <button class="btn small ghost" data-act="ppages">📄 Pages</button><button class="btn small rose" data-act="pclear">🗑️ Clear</button><button class="btn small" data-act="psave">💾 Save</button><button class="btn small ghost" data-act="pdown">⬇️ Download</button></div>
+    <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}" aria-label="${colNames[i]}"></button>`).join('')}</div>
+    <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
+    <div class="paintstack"><canvas class="paint" id="cv"></canvas><canvas class="paint lines" id="lv" aria-hidden="true"></canvas></div>
+    <div id="gal"></div>`;
+  const cv = $('#cv'), lv = $('#lv'), ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = Math.round(Math.min(window.innerHeight * 0.58, w * 0.72));
+  for (const c of [cv, lv]) { c.style.height = h + 'px'; c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); }
+  const x = cv.getContext('2d', { willReadFrequently: true }), lx = lv.getContext('2d', { willReadFrequently: true });
+  x.scale(ratio, ratio); lx.scale(ratio, ratio); x.lineCap = x.lineJoin = 'round';
+  let col = cols[1], tool = 'fill', stamp = stamps[0], last = null, page = 'blank', mask = null, undo = [], redo = [];
+  const W = cv.width, H = cv.height;
+  const whiteOut = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); };
+  const snap = () => { undo.push(x.getImageData(0, 0, W, H)); if (undo.length > PAINT_HISTORY) undo.shift(); redo = []; };
+  const setPage = id => {
+    page = id; const p = pages.find(z => z.id === id) || pages[0];
+    lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); lx.restore(); mask = null;
+    const done = () => { const d = lx.getImageData(0, 0, W, H).data; mask = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) mask[k] = d[k * 4 + 3] > 60 && d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] < 300 ? 1 : 0; };
+    if (p.draw) { lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.strokeStyle = '#111'; lx.lineWidth = 6; lx.lineCap = lx.lineJoin = 'round'; p.draw(lx, w, h); done(); }
+    else if (p.file) { const im = new Image(); im.onload = () => { if (G.dead) return; const sc = Math.min(w / im.width, h / im.height); lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.drawImage(im, (w - im.width * sc) / 2, (h - im.height * sc) / 2, im.width * sc, im.height * sc); done(); }; im.src = `art/${p.file}.webp`; }
+  };
+  // Fill: spreads over pixels like the one tapped, stopping at coloring-page lines.
+  const fillAt = (px, py) => {
+    const sx = Math.floor(px * ratio), sy = Math.floor(py * ratio); if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+    if (mask && mask[sy * W + sx]) return;
+    const img = x.getImageData(0, 0, W, H), d = img.data, i0 = (sy * W + sx) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2];
+    const fr = parseInt(col.slice(1, 3), 16), fg = parseInt(col.slice(3, 5), 16), fb = parseInt(col.slice(5, 7), 16);
+    if (Math.abs(fr - r0) + Math.abs(fg - g0) + Math.abs(fb - b0) < 12) return;
+    const like = k => { if (mask && mask[k]) return false; const j = k * 4; return Math.abs(d[j] - r0) + Math.abs(d[j + 1] - g0) + Math.abs(d[j + 2] - b0) < 90; };
+    const seen = new Uint8Array(W * H), stack = [sy * W + sx];
+    while (stack.length) {
+      let k = stack.pop(); const yy = Math.floor(k / W); let xl = k - yy * W;
+      while (xl > 0 && !seen[k - 1] && like(k - 1)) { k--; xl--; }
+      let up = false, dn = false;
+      for (; xl < W && !seen[k] && like(k); k++, xl++) {
+        seen[k] = 1; const j = k * 4; d[j] = fr; d[j + 1] = fg; d[j + 2] = fb; d[j + 3] = 255;
+        if (yy > 0) { const u = k - W; if (!seen[u] && like(u)) { if (!up) { stack.push(u); up = true; } } else up = false; }
+        if (yy < H - 1) { const v = k + W; if (!seen[v] && like(v)) { if (!dn) { stack.push(v); dn = true; } } else dn = false; }
+      }
+    }
+    x.putImageData(img, 0, 0);
+  };
+  const composite = (outW) => { const sc = document.createElement('canvas'); sc.width = outW; sc.height = Math.round(outW * H / W); const c = sc.getContext('2d'); c.drawImage(cv, 0, 0, sc.width, sc.height); c.globalCompositeOperation = 'multiply'; c.drawImage(lv, 0, 0, sc.width, sc.height); return sc; };
+  const drawGallery = () => { $('#gal').innerHTML = S.gallery.length ? `<div class="sectionh">🖼️ My Gallery <small>(${S.gallery.length} of ${GALLERY_MAX})</small></div><div class="row">${S.gallery.map((g, k) => `<button class="galitem" data-gal="${k}" aria-label="Painting ${k + 1}"><img src="${g}" alt=""></button>`).join('')}</div>` : ''; };
+  const downloadURL = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const stamp_ = () => `lanternwood-painting-${today()}.png`;
+  whiteOut(); setPage('blank'); drawGallery();
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; } last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2, 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill(); });
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); snap();
+    if (tool === 'fill') { fillAt(p[0], p[1]); SFX.pop(); last = null; return; }
+    if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; }
+    last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2 * (tool === 'erase' ? 2 : 1), 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill();
+  });
   cv.addEventListener('pointermove', e => { if (!last) return; const p = pos(e); x.strokeStyle = tool === 'erase' ? '#fff' : col; x.lineWidth = +$('#bsize').value * (tool === 'erase' ? 2 : 1); x.beginPath(); x.moveTo(...last); x.lineTo(...p); x.stroke(); last = p; });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => last = null));
+  const saveArt = () => { const url = composite(320).toDataURL('image/jpeg', 0.7); S.gallery.unshift(url); S.gallery = S.gallery.slice(0, GALLERY_MAX); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); drawGallery(); };
+  G.paint = { fillAt, setPage, saveArt, state: () => ({ undo: undo.length, redo: redo.length, page, tool }), pixel: (px, py) => Array.from(x.getImageData(Math.floor(px * ratio), Math.floor(py * ratio), 1, 1).data) };
   wrap.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.col) { col = b.dataset.col; tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; }
-    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); }
+    if (b.dataset.col) { col = b.dataset.col; if (tool === 'stamp' || tool === 'erase') tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; markTool(); speak(b.getAttribute('aria-label')); return; }
+    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); return; }
+    if (b.dataset.gal !== undefined) {
+      const k = +b.dataset.gal, url = S.gallery[k]; if (!url) return;
+      return modal(`<img src="${url}" alt="Your painting" style="width:100%;border-radius:14px;background:#fff"><div class="row center" style="margin-top:10px"><button class="btn" data-m="down">⬇️ Download</button><button class="btn rose" data-m="del">🗑️ Remove</button><button class="btn ghost" data-m="x">Close</button></div>`, m => {
+        if (m === 'down') downloadURL(url, `lanternwood-painting-${k + 1}.jpg`);
+        if (m === 'del') { S.gallery.splice(k, 1); save(); drawGallery(); }
+      });
+    }
+    const act = b.dataset.act;
+    if (act === 'pundo' && undo.length) { redo.push(x.getImageData(0, 0, W, H)); x.putImageData(undo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'predo' && redo.length) { undo.push(x.getImageData(0, 0, W, H)); x.putImageData(redo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'pclear') return modal('<div class="bigemoji">🗑️</div><h3>Clear your whole painting?</h3><div class="row center"><button class="btn ghost" data-m="no">Keep it</button><button class="btn rose" data-m="yes">Clear</button></div>', m => { if (m === 'yes') { snap(); whiteOut(); } });
+    if (act === 'psave') return saveArt();
+    if (act === 'pdown') return composite(Math.min(W, 1600)).toBlob(bl => { const u = URL.createObjectURL(bl); downloadURL(u, stamp_()); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png');
+    if (act === 'ppages') return modal(`<h3>📄 Pick a page</h3><div class="pagepick">${pages.map(p => `<button class="btn ghost" data-m="${p.id}">${p.e} ${esc(p.name)}</button>`).join('')}</div><p class="small muted">Picking a page starts a new painting. Undo brings the old one back.</p>`, m => { if (m && pages.some(p => p.id === m)) { snap(); whiteOut(); setPage(m); if (m !== 'blank') { tool = 'fill'; markTool(); } } });
     const tl = b.dataset.tool; if (!tl) return;
-    if (tl === 'clear') { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); return; }
-    if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
-    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
+    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : ''; markTool();
   });
+  const markTool = () => wrap.querySelectorAll('[data-tool]').forEach(z => z.setAttribute('aria-pressed', z.dataset.tool === tool));
   G.finish = () => { stopGame(); go('games'); };
   if (S.settings.relaxedGames) { const pt = $('#pt'); if (pt) pt.textContent = '∞'; }
-  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') saveArt(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {

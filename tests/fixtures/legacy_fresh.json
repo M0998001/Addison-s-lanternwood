@@ -1,0 +1,5 @@
+{
+ "source": "v1 build (main@e4d631f)",
+ "kind": "localStorage",
+ "raw": "{\"v\":1,\"name\":\"Addison\",\"coins\":0,\"tickets\":0,\"totalCoins\":0,\"prog\":{\"reading\":{\"unlocked\":1,\"best\":{}},\"math\":{\"unlocked\":1,\"best\":{}},\"science\":{\"unlocked\":1,\"best\":{}},\"art\":{\"unlocked\":1,\"best\":{}},\"health\":{\"unlocked\":1,\"best\":{}},\"history\":{\"unlocked\":1,\"best\":{}}},\"history\":[],\"owned\":{\"games\":[],\"acc\":[],\"colors\":[\"mint\"],\"sky\":[]},\"inv\":{\"food\":{},\"village\":{}},\"pet\":{\"name\":\"Mochi\",\"color\":\"mint\",\"wear\":{},\"hearts\":3,\"lastTick\":1796589298141,\"fedCount\":0},\"stickers\":{},\"trophies\":[],\"village\":{\"plots\":[null,null,null,null,null,null,null,null,null,null,null,null]},\"gallery\":[],\"bestGame\":{},\"settings\":{\"pin\":null,\"limit\":0,\"rate\":0.9,\"music\":true,\"musicVol\":0.5,\"track\":\"lullaby\",\"lessonMusic\":\"quiet\",\"gameMusic\":true,\"sfx\":true,\"sfxVol\":0.8,\"autoRead\":false,\"voice\":\"\"},\"time\":{\"day\":\"2026-12-6\",\"sec\":0},\"updated\":1796589298642}"
+}

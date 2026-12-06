@@ -1,7 +1,9 @@
 // ---------- MINI GAMES ----------
 let G = null;
-function stopGame() { if (G) { G.dead = true; cancelAnimationFrame(G.raf); clearInterval(G.timer); G = null; } }
+function stopGame() { if (G) { G.dead = true; cancelAnimationFrame(G.raf); Timers.clear(G.timer); G = null; } }
+// Game clocks tick only while the app is visible, so switching apps pauses the game.
 function endGame(id, score, label = 'points') {
+  if (!G || G.ended) return; G.ended = true;
   const prev = S.bestGame[id] || 0; const isBest = score > prev;
   let bonus = 0; if (isBest && score > 0) { S.bestGame[id] = score; bonus = 5; addCoins(bonus); }
   save(); stopGame();
@@ -23,7 +25,7 @@ function floatGame({ id, seconds = 45, rounds, big = false }) {
   let round = null, roundEnds = 0, floaters = [], lastSpawn = 0;
   const newRound = () => { round = rounds(); roundEnds = performance.now() + 15000; $('#gtarget').innerHTML = round.title; speak(round.say || round.title); floaters.forEach(f => f.el.remove()); floaters = []; };
   newRound();
-  G.timer = setInterval(() => { st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
   const W = () => ga.clientWidth, H = () => ga.clientHeight;
   function spawn() {
     const good = R.chance(0.45); const item = good ? R.pick(round.good) : R.pick(round.bad);
@@ -82,12 +84,12 @@ function sortGame() {
   const avail = sets.filter((s, i) => i === 1 || (i === 2 && lv >= 4) || (i === 0 && lv >= 3) || (i === 3 && lv >= 5));
   let set, item, bins, streak = 0;
   ga.insertAdjacentHTML('beforeend', '<div class="sortitem" id="si"></div><div class="sortbins" id="sb"></div>');
-  function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'arctic (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
+  function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'polar (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
   function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; }
   newSet(); newItem();
-  $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
+  $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || !G || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
   $('#gt').textContent = t;
-  G.timer = setInterval(() => { t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
@@ -114,7 +116,7 @@ function paintGame() {
     if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
     tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
   });
-  G.timer = setInterval(() => { secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {

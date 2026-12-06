@@ -47,7 +47,7 @@ HANDLERS.games = t => {
   const g = GAMES.find(x => x.id === id);
   if (!S.owned.games.includes(id)) { shopTab = 'games'; toast(`Buy ${g.name} in the Prize Shop first!`); return go('shop'); }
   if (S.tickets < 1) { SFX.bad(); modal(`<div class="bigemoji">🎟️</div><h3>You need a ticket!</h3><p style="font-size:20px">Finish a lesson to earn a game ticket.</p><button class="btn" data-m="ok" >OK</button>`); return; }
-  S.tickets--; save(); go('play', { id });
+  if (!spendTicket(S)) return; save(); go('play', { id });
 };
 
 // ---------- PET ----------
@@ -99,67 +99,115 @@ HANDLERS.village = t => {
 };
 
 // ---------- GROWN-UPS: PIN ----------
-let pinBuf = '', pinFirst = null;
+// The PIN is a simple parental gate on this device, not strong security.
+// Modes: 'enter' (normal), 'create' (no PIN yet), 'change' (only after entering the current PIN).
+// A new PIN is saved only after it is typed twice; cancelling keeps the old PIN.
+let pinBuf = '', pinFirst = null, pinFails = 0, pinLockUntil = 0, parentAuth = false;
+function resetPinEntry() { pinBuf = ''; pinFirst = null; }
+const pinMode = () => cur.p.mode === 'change' && parentAuth ? 'change' : (S.settings.pin ? 'enter' : 'create');
 SCREENS.pin = () => {
-  const setting = !S.settings.pin;
-  const label = setting ? (pinFirst ? 'Type the new PIN again' : 'Grown-ups: create a 4-digit PIN') : 'Grown-ups: enter your PIN';
-  return topbar('⚙️ Grown-ups', 'home') + `<div class="ppanel" style="max-width:420px;margin:20px auto;text-align:center"><h3>${label}</h3><div class="pin">${[0, 1, 2, 3].map(k => `<i class="${k < pinBuf.length ? 'f' : ''}"></i>`).join('')}</div>
-  <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-pd="${d}">${d}</button>`).join('')}<button data-pd="del">⌫</button><button data-pd="0">0</button><button data-go="home">✖</button></div></div>`;
+  const mode = pinMode(), locked = Date.now() < pinLockUntil;
+  const label = locked ? `Too many tries. Wait ${Math.ceil((pinLockUntil - Date.now()) / 1000)} seconds.` : mode === 'enter' ? 'Grown-ups: enter your PIN' : pinFirst ? 'Type the new PIN again' : mode === 'change' ? 'Type a NEW 4-digit PIN' : 'Grown-ups: create a 4-digit PIN';
+  const cancel = mode === 'change' ? 'parent' : 'home';
+  return topbar('⚙️ Grown-ups', cancel) + `<div class="ppanel" style="max-width:420px;margin:20px auto;text-align:center"><h3 id="pinlabel" aria-live="polite">${label}</h3><div class="pin" role="img" aria-label="${pinBuf.length} of 4 digits">${[0, 1, 2, 3].map(k => `<i class="${k < pinBuf.length ? 'f' : ''}"></i>`).join('')}</div>
+  <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-pd="${d}" ${locked ? 'disabled' : ''}>${d}</button>`).join('')}<button data-pd="del" aria-label="Delete">⌫</button><button data-pd="0" ${locked ? 'disabled' : ''}>0</button><button data-go="${cancel}" aria-label="Cancel">✖</button></div>
+  ${mode === 'change' ? '<p style="font-size:14px;color:var(--ink2)">Your current PIN stays until the new one is confirmed.</p>' : ''}</div>`;
 };
-AFTER.pin = () => { };
+AFTER.pin = () => { if (Date.now() < pinLockUntil) Timers.later(render, 1000); };
 HANDLERS.pin = t => {
-  const d = t.dataset.pd; if (d === undefined) return;
+  const d = t.dataset.pd; if (d === undefined || Date.now() < pinLockUntil) return;
   if (d === 'del') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += d;
   if (pinBuf.length === 4) {
-    const v = pinBuf; pinBuf = '';
-    if (!S.settings.pin) {
-      if (!pinFirst) { pinFirst = v; return render(); }
-      if (pinFirst === v) { S.settings.pin = v; pinFirst = null; save(); toast('PIN saved'); return go('parent'); }
-      pinFirst = null; toast('PINs did not match. Try again.'); return render();
+    const v = pinBuf; pinBuf = ''; const mode = pinMode();
+    if (mode === 'enter') {
+      if (v === S.settings.pin) { pinFails = 0; parentAuth = true; return go('parent'); }
+      pinFails++; SFX.bad(); if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; } toast('Wrong PIN'); return render();
     }
-    if (v === S.settings.pin) return go('parent');
-    SFX.bad(); toast('Wrong PIN'); return render();
+    if (!pinFirst) { pinFirst = v; return render(); }
+    if (pinFirst === v) { S.settings.pin = v; pinFirst = null; save(); parentAuth = true; toast(mode === 'change' ? 'New PIN saved ✓' : 'PIN saved ✓'); return go('parent'); }
+    pinFirst = null; toast('PINs did not match. Try again.'); return render();
   }
   render();
 };
 
 // ---------- GROWN-UPS: DASHBOARD ----------
+const pct = (c, q) => q ? Math.round(100 * c / q) + '%' : '–';
+let importPending = null;
+function downloadText(name, text, type = 'application/json') {
+  const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([text], { type }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function quarantinedKeys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(KEYS.corruptPrefix)) out.push(k); } } catch (e) { } return out; }
+function recoveryCopy() { try { const raw = localStorage.getItem(KEYS.preImport); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+function keepRecoveryCopy(reason) { try { localStorage.setItem(KEYS.preImport, JSON.stringify({ reason, at: Date.now(), state: S })); return true; } catch (e) { return false; } }
 SCREENS.parent = () => {
-  const h = S.history; const td = today();
-  const todayL = h.filter(x => { const d = new Date(x.t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() === td; });
-  const acc = h.length ? Math.round(100 * h.reduce((s, x) => s + x.score, 0) / (h.length * QCOUNT)) : 0;
-  const rows = SUBJECTS.map(s => { const pr = S.prog[s.key]; const hs = h.filter(x => x.subj === s.key); const a = hs.length ? Math.round(100 * hs.reduce((q, x) => q + x.score, 0) / (hs.length * QCOUNT)) : '–'; const bests = Array.from({ length: 10 }, (_, i) => pr.best[i + 1] === undefined ? '·' : pr.best[i + 1]).join(' '); return `<tr><td>${s.emoji} ${s.name}</td><td><select data-unlock="${s.key}">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${pr.unlocked === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td><td>${hs.length}</td><td>${a}${a === '–' ? '' : '%'}</td><td style="font-family:monospace;font-size:13px">${bests}</td></tr>`; }).join('');
-  const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
+  const h = S.history, st = S.stats, td = today();
+  const todayL = h.filter(x => today(new Date(x.t)) === td);
   const mins = Math.floor((S.time.day === td ? S.time.sec : 0) / 60);
+  const rows = SUBJECTS.map(s => { const pr = S.prog[s.key], b = st.bySubj[s.key]; const bests = Array.from({ length: 10 }, (_, i) => pr.best[i + 1] === undefined ? '·' : pr.best[i + 1]).join(' '); return `<tr><td>${s.emoji} ${s.name}</td><td><select data-unlock="${s.key}" aria-label="${s.name} unlocked up to">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${pr.unlocked === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td><td>${b.lessons}</td><td>${pct(b.correct, b.questions)}</td><td style="font-family:monospace;font-size:13px">${bests}</td></tr>`; }).join('');
+  const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
+  const coverage = st.capped ? `<p style="font-size:14px;color:var(--ink2)">ⓘ All-time totals before version ${APP_VERSION} were rebuilt from the 300 most recent saved lessons; any earlier lessons were not recorded, so true totals are at least this high.</p>` : st.reconstructed ? `<p style="font-size:14px;color:var(--ink2)">ⓘ Totals from before version ${APP_VERSION} were rebuilt from saved lesson history.</p>` : '';
+  const rc = recoveryCopy(); const qk = quarantinedKeys();
   return topbar('⚙️ Grown-ups<small>Progress & settings</small>', 'home') + `
-  <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b></span><span>✅ All-time lessons: <b>${h.length}</b></span><span>🎯 Overall accuracy: <b>${acc}%</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div></div>
+  <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b>${S.settings.limit ? ` of ${S.settings.limit}` : ''}</span><span>✅ All-time lessons: <b>${st.lessons}</b></span><span>🎯 All-time accuracy: <b>${pct(st.correct, st.questions)}</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div>${coverage}</div>
   <div class="ppanel"><h3>Subjects</h3><table class="ptable"><tr><th>Subject</th><th>Unlocked up to</th><th>Lessons</th><th>Accuracy</th><th>Best score, levels 1–10</th></tr>${rows}</table><p style="font-size:14px;color:var(--ink2)">Change "Unlocked up to" to skip ahead or move her back. A level unlocks automatically after 8/10 on the level before it.</p></div>
   <div class="ppanel"><h3>Settings</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));font-size:17px">
     <label>Child's name<br><input type="text" id="cname" value="${esc(S.name)}" maxlength="16"></label>
-    <label>Daily time limit<br><select id="limit">${[0, 15, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
+    <label>Daily time limit<br><select id="limit">${LIMIT_CHOICES.concat(LIMIT_CHOICES.includes(S.settings.limit) ? [] : [S.settings.limit]).map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
     <label>Read-aloud speed<br><select id="rate">${[[0.75, 'Slow'], [0.9, 'Normal'], [1.05, 'Quick']].map(([v, n]) => `<option value="${v}" ${S.settings.rate == v ? 'selected' : ''}>${n}</option>`).join('')}</select> <button class="btn small ghost" data-p="testvoice">🔊 Test</button></label>
-    <div>Music, sounds & voice<br><button class="btn small ghost" data-go="settings">🎵 Open Settings</button></div>
+    <div>Music, sounds & voice<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
   <div class="ppanel"><h3>Rewards</h3><div class="row"><span style="font-size:18px">Coins: <b>${S.coins}</b> · Tickets: <b>${S.tickets}</b></span><button class="btn small ghost" data-p="c+50">+50 🪙</button><button class="btn small ghost" data-p="c-50">−50 🪙</button><button class="btn small ghost" data-p="t+1">+1 🎟️</button><button class="btn small ghost" data-p="t-1">−1 🎟️</button><button class="btn small ghost" data-p="time0">Reset today's timer</button></div></div>
   <div class="ppanel"><h3>Recent lessons</h3><div class="hist">${hist}</div></div>
+  <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Progress is saved on this device only. Keep a backup file somewhere safe (Files, email, cloud drive). Backups never include the PIN.</p>
+  <div class="row"><button class="btn small" data-p="download">⬇️ Download backup file</button><button class="btn small ghost" data-p="backup">📋 Copy backup code</button></div>
+  <div class="row" style="margin-top:12px"><label class="btn small ghost" style="display:inline-flex;align-items:center;cursor:pointer">📂 Choose backup file<input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain" style="display:none"></label><button class="btn small ghost" data-p="restore">♻️ Restore from pasted code</button>${rc ? `<button class="btn small rose" data-p="undoimport">↩️ Undo last ${rc.reason === 'reset' ? 'reset' : 'import'} (${new Date(rc.at).toLocaleDateString()})</button>` : ''}</div>
+  <textarea id="bk" rows="3" style="width:100%;margin-top:10px;font-size:13px;border-radius:12px;border:2px solid #ead9bd;padding:8px;-webkit-user-select:text;user-select:text" placeholder="Backup code appears here, or paste one to restore"></textarea>
+  ${qk.length ? `<p style="font-size:14px;color:#7a2318">⚠️ ${qk.length} unreadable save cop${qk.length === 1 ? 'y was' : 'ies were'} kept on this device. <button class="btn small ghost" data-p="dlcorrupt">Download for support</button></p>` : ''}</div>
   <div class="ppanel"><h3>Security & reset</h3><div class="row"><button class="btn small ghost" data-p="pin">Change PIN</button><button class="btn small rose" data-p="reset">Reset ALL progress</button></div>
-  <p style="font-size:14px;color:var(--ink2)">${cloud ? 'Progress saves on this device and to your Claude account.' : 'Progress saves on this device only. Use a backup code below to keep a copy or move it to another device.'}</p></div>
-  <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Copy the backup code and keep it somewhere safe (Notes, email). On a new device, paste it here and tap Restore.</p>
-  <div class="row"><button class="btn small" data-p="backup">📋 Copy backup code</button><button class="btn small ghost" data-p="restore">♻️ Restore from code</button></div>
-  <textarea id="bk" rows="3" style="width:100%;margin-top:10px;font-size:13px;border-radius:12px;border:2px solid #ead9bd;padding:8px;-webkit-user-select:text;user-select:text" placeholder="Backup code appears here, or paste one to restore"></textarea></div>`;
+  <p style="font-size:14px;color:var(--ink2)">The PIN is a simple grown-up gate on this device, not strong security. Version ${APP_VERSION} (${BUILD_ID})${swWaiting ? ' · update ready' : ''}.</p></div>`;
 };
+function previewImport(text) {
+  const r = parseBackup(text);
+  if (!r.ok) { SFX.bad(); modal(`<div class="bigemoji">⚠️</div><h3>That backup can't be used</h3><p style="font-size:16px">${r.errors.map(esc).join('<br>')}</p><p style="font-size:14px">Nothing was changed.</p><button class="btn" data-m="ok">OK</button>`); return; }
+  const a = backupSummary(r.state), b = backupSummary(S);
+  const levels = x => x.levels.map(([k, n]) => `${SUBJ[k].emoji}${n}`).join(' ');
+  importPending = r.state;
+  modal(`<h3>Replace progress on this device?</h3><table class="ptable" style="font-size:15px"><tr><th></th><th>Backup</th><th>This device now</th></tr>
+    <tr><td>Name</td><td>${esc(a.name)}</td><td>${esc(b.name)}</td></tr><tr><td>Coins · Tickets</td><td>${a.coins} · ${a.tickets}</td><td>${b.coins} · ${b.tickets}</td></tr>
+    <tr><td>Lessons</td><td>${a.lessons}</td><td>${b.lessons}</td></tr><tr><td>Levels</td><td>${levels(a)}</td><td>${levels(b)}</td></tr>
+    <tr><td>Stickers · Games · Art</td><td>${a.stickers} · ${a.games} · ${a.gallery}</td><td>${b.stickers} · ${b.games} · ${b.gallery}</td></tr></table>
+    <p style="font-size:14px">${r.meta.exported ? `Backup made ${esc(new Date(r.meta.exported).toLocaleString())}. ` : 'Older-style backup code. '}This device's PIN is kept. You can undo this afterwards.</p>
+    <div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Replace progress</button></div>`, k => {
+    if (k !== 'yes' || !importPending) { importPending = null; return; }
+    if (!keepRecoveryCopy('import')) { toast('Not enough space to keep an undo copy. Import cancelled.', 3500); importPending = null; return; }
+    S = applyImport(S, importPending); importPending = null;
+    if (save()) toast('Progress restored ✓'); go('parent');
+  });
+}
 HANDLERS.parent = t => {
   const p = t.dataset.p; if (!p) return;
-  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n; S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; document.querySelectorAll('[data-unlock]').forEach(sel => { S.prog[sel.dataset.unlock].unlocked = +sel.value; }); save(); toast('Saved ✓'); return render(); }
+  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16); S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; save(); toast('Saved ✓'); return render(); }
+  if (p === 'kidsettings') { parentAuth = false; return go('settings'); }
   if (p === 'testvoice') { S.settings.rate = +document.getElementById('rate').value; return speak(`Hi ${S.name}! Which word rhymes with cat?`); }
-  if (p === 'c+50') { S.coins += 50; } if (p === 'c-50') { S.coins = Math.max(0, S.coins - 50); }
+  if (p === 'c+50') addCoins(50); if (p === 'c-50') S.coins = Math.max(0, S.coins - 50);
   if (p === 't+1') S.tickets++; if (p === 't-1') S.tickets = Math.max(0, S.tickets - 1);
   if (p === 'time0') S.time = { day: today(), sec: 0 };
-  if (p === 'backup') { const code = 'LW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); const ta = document.getElementById('bk'); ta.value = code; ta.select(); try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied ✓'), () => toast('Select the code and copy it')); } catch (e) { toast('Select the code and copy it'); } return; }
-  if (p === 'restore') { const raw = document.getElementById('bk').value.trim(); let data; try { data = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^LW1:/, ''))))); if (!data || !data.prog) throw 0; } catch (e) { toast('That code didn\'t work. Check it was copied fully.'); return; }
-    modal('<h3>Replace progress on this device?</h3><p>Everything here will be replaced with the backup.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Restore</button></div>', k => { if (k === 'yes') { S = migrate(data); save(); toast('Progress restored ✓'); go('parent'); } }); return; }
-  if (p === 'pin') { S.settings.pin = null; pinBuf = ''; pinFirst = null; save(); return go('pin'); }
-  if (p === 'reset') { modal('<h3>Reset everything?</h3><p>This erases all levels, coins, prizes and history. It cannot be undone.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn rose" data-m="yes">Erase everything</button></div>', k => { if (k === 'yes') { const pin = S.settings.pin; S = freshState(); S.settings.pin = pin; save(); toast('Progress reset'); go('home'); } }); return; }
+  if (p === 'pin') return go('pin', { mode: 'change' });
+  if (p === 'download') { const d = new Date(); downloadText(`lanternwood-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`, JSON.stringify(exportBackup(S, APP_VERSION), null, 1)); toast('Backup file saved ✓'); return; }
+  if (p === 'backup') { const code = backupCode(S, APP_VERSION); const ta = document.getElementById('bk'); ta.value = code; ta.select(); try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied ✓'), () => toast('Select the code and copy it')); } catch (e) { toast('Select the code and copy it'); } return; }
+  if (p === 'restore') return previewImport(document.getElementById('bk').value);
+  if (p === 'dlcorrupt') { const out = {}; quarantinedKeys().forEach(k => { try { out[k] = localStorage.getItem(k); } catch (e) { } }); downloadText('lanternwood-unreadable-saves.json', JSON.stringify(out)); return; }
+  if (p === 'undoimport') { const rc = recoveryCopy(); if (!rc) return; modal(`<h3>Undo the last ${rc.reason === 'reset' ? 'reset' : 'import'}?</h3><p>Progress goes back to how it was on ${esc(new Date(rc.at).toLocaleString())}.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Undo</button></div>`, k => { if (k !== 'yes') return; let back; try { back = normalize(migrate(rc.state)).state; } catch (e) { toast('The undo copy could not be read.'); return; } back.settings.pin = S.settings.pin; S = back; if (save()) { try { localStorage.removeItem(KEYS.preImport); } catch (e) { } toast('Undone ✓'); } go('parent'); }); return; }
+  if (p === 'reset') { modal('<h3>Reset everything?</h3><p>This erases all levels, coins, prizes and history on this device. One undo copy is kept until the next import or reset.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn rose" data-m="yes">Erase everything</button></div>', k => { if (k !== 'yes') return; keepRecoveryCopy('reset'); const pin = S.settings.pin; S = freshState(); S.settings.pin = pin; Store.clearLesson(); save(); toast('Progress reset'); go('parent'); }); return; }
   save(); render();
 };
-document.addEventListener('change', e => { if (cur.screen === 'parent' && e.target.matches('[data-unlock]')) { S.prog[e.target.dataset.unlock].unlocked = +e.target.value; save(); toast('Level access updated'); } });
+document.addEventListener('change', e => {
+  if (cur.screen !== 'parent' || !parentAuth) return;
+  if (e.target.matches('[data-unlock]')) { S.prog[e.target.dataset.unlock].unlocked = Math.max(1, Math.min(10, +e.target.value)); save(); toast('Level access updated'); }
+  if (e.target.id === 'bkfile' && e.target.files && e.target.files[0]) {
+    const f = e.target.files[0]; e.target.value = '';
+    if (f.size > BACKUP_MAX_BYTES) { toast('That file is too large to be a Lanternwood backup.'); return; }
+    f.text().then(previewImport, () => toast('That file could not be read.'));
+  }
+});

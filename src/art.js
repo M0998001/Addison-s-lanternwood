@@ -29,14 +29,14 @@ const MIX = [['red', 'yellow', 'orange'], ['blue', 'yellow', 'green'], ['red', '
 function mixQ(set) { const [a, b, c] = R.pick(set); return MC('Mix these paints. What color do you get?', c, R.others(COLNAMES, [c, a, b], 3), { visual: `<div class="mix">${swatch(a, 80)}<b>+</b>${swatch(b, 80)}<b>=</b><span class="qbox">?</span></div>`, style: 'swatch', label: v => swatch(v, 56) + `<span class="cw">${v}</span>`, say: `If you mix ${a} and ${b}, what color do you get?` }); }
 function primaryQ() { const kind = R.chance(0.5); if (kind) { const c = R.pick(['red', 'yellow', 'blue']); return MC('Which one is a PRIMARY color?', c, R.sample(['green', 'orange', 'purple', 'pink', 'brown'], 3), { style: 'swatch', label: v => swatch(v, 56) + `<span class="cw">${v}</span>`, explain: 'The primary colors are red, yellow, and blue. You can\'t mix them from other colors!' }); } const c = R.pick(['green', 'orange', 'purple']); return MC('Which one is a SECONDARY color (made by mixing)?', c, R.sample(['red', 'yellow', 'blue'], 3), { style: 'swatch', label: v => swatch(v, 56) + `<span class="cw">${v}</span>`, explain: 'Secondary colors are orange, green, and purple.' }); }
 function patternQ(kind) {
-  const items = R.sample(R.chance(0.5) ? ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'].map(s => ({ s, c: PALETTE[R.pick(['red', 'blue', 'green', 'orange', 'purple', 'pink'])] })) : ['red', 'blue', 'yellow', 'green', 'purple', 'orange'].map(c => ({ s: 'circle', c: PALETTE[c] })), 4);
+  const items = R.sample(R.chance(0.5) ? ['circle', 'square', 'triangle', 'star', 'heart', 'diamond'].map(s => { const n = R.pick(['red', 'blue', 'green', 'orange', 'purple', 'pink']); return { s, c: PALETTE[n], n }; }) : ['red', 'blue', 'yellow', 'green', 'purple', 'orange'].map(n => ({ s: 'circle', c: PALETTE[n], n })), 4);
   const pats = { AB: [0, 1], AABB: [0, 0, 1, 1], ABC: [0, 1, 2], ABB: [0, 1, 1], AAB: [0, 0, 1] };
   const p = pats[kind]; const len = p.length * 2 + R.int(0, p.length - 1);
   const seq = []; for (let i = 0; i < len; i++) seq.push(p[i % p.length]);
   const next = p[len % p.length];
   const draw = it => shapePath(it.s, it.c, 48);
   const opts = [0, 1, 2, 3].slice(0, Math.max(3, Math.max(...p) + 2));
-  const q = MC('What comes next in the pattern?', next, opts.filter(x => x !== next), { visual: `<div class="pattern">${seq.map(i => draw(items[i])).join('')}<span class="qbox">?</span></div>`, style: 'swatch', label: v => draw(items[+v]), n: Math.min(4, opts.length) });
+  const q = MC('What comes next in the pattern?', next, opts.filter(x => x !== next), { visual: `<div class="pattern">${seq.map(i => draw(items[i])).join('')}<span class="qbox">?</span></div>`, style: 'swatch', label: v => draw(items[+v]), sayChoice: v => `${items[+v].n} ${items[+v].s}`, n: Math.min(4, opts.length) });
   return q;
 }
 const WARMCOOL = { 'warm': ['red', 'orange', 'yellow'], 'cool': ['blue', 'green', 'purple'] };
@@ -74,3 +74,6 @@ const ART = [
   { title: 'Rainbow Master', desc: 'Rainbow order and tricky patterns', gens: () => [W(rainbowQ, 3), W(() => patternQ(R.pick(['AAB', 'ABB', 'ABC', 'AABB'])), 4), W(() => mixQ(MIX), 2), W(complQ, 1)] },
   { title: 'Gallery Artist', desc: 'Elements of art and a bit of everything', gens: () => [W(() => factQ(ELEMENTS), 5), W(() => factQ(ARTFACTS), 2), W(solidQ, 1), W(textureQ, 1), W(complQ, 1)] },
 ];
+
+// Hearing the choices would give the answer away for "tap the ___" questions
+findColorQ = noRead(findColorQ); findShapeQ = noRead(findShapeQ);

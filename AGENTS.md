@@ -1,0 +1,69 @@
+# Notes for AI agents and developers
+
+Lanternwood is a single-page, offline-first learning game for one child. Keep it simple: plain JavaScript in `src/`, concatenated by `build.py` into one `index.html`. No framework, server, accounts, analytics, ads or third-party requests without the owner's approval.
+
+## Ground rules
+
+1. **Never reset or lose real progress.** Saves live on the child's device. Every change to persistence, rewards or schema needs a migration, fixtures and tests.
+2. **Edit `src/`, then run `python3 build.py`.** `index.html` and `sw.js` are generated. CI fails if they don't match (`python3 build.py --check`).
+3. **Work on a feature branch with small commits** and open a pull request. The owner reviews before merging; merging to `main` deploys.
+4. **Run the tests and report honestly.** Don't claim device testing (real iPad/iPhone) unless it was actually done.
+5. Preserve existing behavior unless a requirement explicitly changes it. Keep subject IDs (`reading`, `math`, `science`, `art`, `health`, `history`), catalog item IDs and save key names stable.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Build | `python3 build.py` |
+| Check build is current | `python3 build.py --check` |
+| Unit tests | `node --test tests/unit/*.test.js` (set `LESSONS_PER_LEVEL=50` for a quick run) |
+| Browser tests | `python3 -m pytest tests/e2e -q` (needs `pytest` and `playwright`; set `CHROME_PATH` to use an installed Chrome) |
+| Re-capture legacy fixtures | `python3 tests/fixtures/make_legacy_fixtures.py <old index.html>` |
+
+## Source map (build order)
+
+| File | Role | DOM? |
+|---|---|---|
+| `util.js` | RNG (seedable via `R.seed`), `MC`/`NUM` question builders, `validQuestion`, `buildLesson` | no |
+| `math.js` … `history.js` | Subject question generators, 10 levels each | no |
+| `catalog.js` | Subjects list, shop catalogs, stickers, trophies, ID lists | no |
+| `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
+| `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
+| `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/pet/stickers/village/grown-ups, kid settings, mini-games | yes |
+| `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
+
+Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic that needs testing in those files.
+
+## Saves and migrations
+
+- Primary key `lanternwood_save_v1` (the name is kept for rollback compatibility). The schema version is in `state.v` (currently **2**, `SCHEMA_VERSION` in `core.js`).
+- Other keys: `lanternwood_save_lastgood` (previous write), `lanternwood_save_premigration_v1` (untouched v1 copy), `lanternwood_lesson_v1` (unfinished lesson), `lanternwood_save_preimport` (undo for import/reset), `lanternwood_corrupt_<time>` (unreadable saves; never delete automatically).
+- To change the schema: bump `SCHEMA_VERSION`, add `MIGRATIONS[n]` (n → n+1), extend `normalize`, and add tests that migrate **every** fixture in `tests/fixtures/` with zero issues. Old builds must still open the new save (rollback). If that's impossible, say so in the PR and CHANGELOG.
+- `normalize(..., {strict:true})` is used for imports: any issue rejects the import. Loading the device's own save is lenient.
+- All saving goes through `save()` → `Store.save()` (validate → keep last good → write → read back). Don't write `localStorage` directly.
+
+## Rewards
+
+- `applyLessonResult` in `core.js` is the only place lesson rewards are granted. It is idempotent per lesson ID (`state.rewarded`). Keep any new bonuses inside it and grant each qualifying event once.
+- Spend with `spendCoins` / `spendTicket`; balances must never go negative.
+- Economy changes need owner approval (see GAME_DESIGN.md).
+
+## Async and navigation
+
+- Use `Timers.later` / `Timers.every` for anything tied to a screen. `go()` resets them, cancels speech, closes modals and stops games.
+- Game clocks must pause while `isHidden()`.
+- Grown-up screens (`pin`, `parent`) are never interrupted by the time limit.
+
+## Questions
+
+- Answers are select → Check → Next; nothing auto-advances. Mark question types whose choices must not be read aloud with `noRead(...)` (see the end of `reading.js` and `art.js`); `choiceSpeech` (or a choice's `say`, set via `MC(..., {sayChoice})`) is what the read-aloud button says. A unit test checks that readable answers never sound identical.
+- Every question must pass `validQuestion` (2–4 distinct choices, exactly one correct, no broken text). `buildLesson` always returns exactly 10 or throws `LESSON_INCOMPLETE`. The seeded test builds 1,000 lessons per level.
+- Factual accuracy is not checked by tests. Have a knowledgeable adult review content changes.
+
+## Service worker
+
+`src/sw.template.js` → `sw.js`. The cache name is `lanternwood-<BUILD_ID>`; activation deletes only older `lanternwood-*` caches. Updates wait until the page sends `SKIP_WAITING`, which happens only when the user taps the update button outside a lesson. Add any new shipped file to `STATIC` in `build.py`.
+
+## Privacy
+
+`template.html` sets a Content-Security-Policy that allows only same-origin resources. Don't add external scripts, fonts, images or network calls. Fonts are system fonts; to self-host a font, add the licensed file plus its license to the repo and to `STATIC`.

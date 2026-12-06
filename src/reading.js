@@ -186,3 +186,8 @@ const READING = [
   { title: 'Deep Readers', desc: 'Main idea, clues, punctuation, homophones', gens: () => [W(passageQ, 3), W(inferQ, 3), W(punctQ, 1), W(homoQ, 2), W(() => sightQ(4), 1)] },
   { title: 'Master Reader', desc: 'Context clues, tricky words, big ideas', gens: () => [W(contextQ, 3), W(multiQ, 2), W(passageQ, 2), W(inferQ, 1), W(() => abcQ(true), 1), W(homoQ, 1)] },
 ];
+
+// Choices are not read aloud where hearing them gives the answer away (sight words, matching letters,
+// word-to-picture decoding) or where they sound alike (spelling choices, plurals, past tense, homophones).
+sightQ = noRead(sightQ); caseQ = noRead(caseQ); picWordQ = noRead(picWordQ); spellPicQ = noRead(spellPicQ);
+silentEQ = noRead(silentEQ); pluralQ = noRead(pluralQ); pastQ = noRead(pastQ); homoQ = noRead(homoQ);

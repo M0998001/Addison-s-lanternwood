@@ -1,0 +1,95 @@
+# Lanternwood game design
+
+A cozy, personal learning game for Addison (1st grade, ages 6–8). Lessons come first; play is the reward. The design should feel warm, never pressuring.
+
+## Art direction
+
+- An original world: a lantern-lit forest at dusk with watercolor skies (deep indigo → lavender → rose → peach), cream "paper" cards, moss green, lantern amber and soft rose.
+- **Pip** is a small green owl who carries a lantern and acts as the guide. **Mochi** is a round, leaf-sprouted forest friend (the pet; the child can rename it).
+- All artwork is inline SVG or emoji. It must stay original: no characters, settings or signature elements from existing films or brands.
+- Fonts are the device's rounded system font (SF Pro Rounded on Apple devices). Buttons are large and touch-friendly.
+
+## Core loop
+
+1. Pick a **subject** (6), then a **level** (lantern 1–10).
+2. Play a **lesson**: 10 questions, one attempt each. Tap an answer to select it (changeable), then **✔ Check**; after feedback, **Next ➜**. Wrong answers show the correct answer, plus an explanation where one exists. 🔊 reads the question; **🔊 Read the answers** reads each choice in turn, except where hearing them would give the answer away (sight-word recognition, letter matching, decoding, spelling, homophones, "tap the color/shape").
+3. **Results**: coins, 1 game ticket, and the next lantern unlocks at 8/10.
+4. Spend coins in the **Prize Shop**; spend tickets to play **mini-games**.
+
+Lessons are generated fresh each time. Reading and math are fully generated; science, art, health and history draw from shuffled banks and generators. Each level falls back to questions from easier levels of the same subject only if it can't make 10 of its own.
+
+## Progression
+
+| Rule | Value |
+|---|---|
+| Questions per lesson | 10 |
+| Pass mark (unlocks next level) | 8/10 (first checked answer counts) |
+| Levels per subject | 10; levels never relock |
+| Best score per level | Kept (never lowered) |
+| Parent override | Grown-ups can set "Unlocked up to" per subject |
+
+## Economy (version 1.1, unchanged from 1.0)
+
+| Event | Reward |
+|---|---|
+| Finished lesson, passed (≥8) | 10 + 2 × level coins (12–30) |
+| Finished lesson, not passed | 3 coins |
+| Perfect 10/10 | +15 coins |
+| Any finished lesson | +1 game ticket |
+| New best mini-game score | +5 coins |
+
+Each lesson is rewarded **once** (by lesson ID), even if it finishes twice.
+
+| Prize | Price (coins) |
+|---|---|
+| Mini-games (6) | 200–300 each; each play costs 1 ticket |
+| Pet snacks | 10–25 (consumable; restore hearts) |
+| Pet accessories (14) | 90–300 |
+| Fur colors (5) | 150–400 |
+| Mystery sticker (40 to collect) | 50 (75% chance of a new one while any are missing) |
+| Village pieces (18) | 40–700 (placeable, can be picked up and moved) |
+| Sky decorations (6) | 80–550 |
+
+Trophies are earned automatically from lifetime totals (first lesson, perfect 10, 10/50 lessons, all subjects tried, level 5 and mastery per subject, 1,000 coins earned, pet pal, village builder).
+
+The handoff's proposed economy (bonuses for first mastery, improvement and review) is **not adopted yet**. It needs simulation and owner approval first. The rules: no gambling, paid items, loss aversion or daily-streak pressure.
+
+## Mini-games (one per subject)
+
+| Game | Subject | Play |
+|---|---|---|
+| Lantern Words | Reading | Tap floating lanterns: rhymes, starting letters, sight words (difficulty follows reading level) |
+| Firefly Sums | Math | Tap expressions equal to the target (multiplication from math level 8) |
+| Critter Sort | Science | Sort into habitats, living/nonliving, states of matter, animal groups (unlocks with level) |
+| Paint Studio | Art | Free painting with colors, stamps and eraser; save up to 6 pictures (3-minute session) |
+| Picnic Catch | Health | Catch everyday foods or one food group |
+| Time Lanterns | History | Long ago vs today, community helpers, American symbols |
+
+Timed games run 45–60 seconds. Clocks pause while the app is in the background.
+
+## Pet and village
+
+- Mochi has 0–5 hearts. Snacks add hearts; 1 heart fades every 8 hours away. (The handoff, P3-02, proposes replacing this with positive friendship bonuses. Not done yet.)
+- The village has 12 ground plots plus sky decorations.
+
+## Curriculum map (grades 1–3)
+
+| Lv | Reading | Math | Science | Art | Health | History |
+|---|---|---|---|---|---|---|
+| 1 | Letter sounds | Counting & comparing to 20 | Living/nonliving, senses | Colors & shapes | Everyday foods, handwashing | Long ago & today |
+| 2 | Short-vowel words, rhymes | Add/subtract within 10 | Plants, animal homes, babies | More shapes | Food groups | Days & months |
+| 3 | Blends & digraphs | Within 20, missing addends | Weather, seasons, sky | Color mixing | Body parts | Helpers, rules, needs/wants |
+| 4 | Magic e, vowel teams | Place value to 120, skip counting | Light, sound, materials | Patterns | Safety | Maps & directions |
+| 5 | Sentences, compounds, plurals | Add within 100, half-hour clocks | States of matter | Warm/cool, lines | Feelings | American symbols |
+| 6 | Short stories | Regrouping, coins, even/odd | Animal groups, habitats | Tints, shades, symmetry | Exercise & sleep | Continents & oceans |
+| 7 | Syllables, r-controlled, contractions | To 1000, 5-minute clocks | Life cycles, food chains | Tools & kinds of art | Teeth & germs | Inventors |
+| 8 | Prefixes/suffixes, parts of speech | Arrays, ×2/5/10, fractions | Earth & water | Complementary, 3D forms, texture | Fire, sun & water safety | Famous Americans |
+| 9 | Main idea, inference, homophones | Times tables, division, rounding | Forces & magnets | Rainbow order, patterns | Kindness | Native peoples & early America |
+| 10 | Context clues, multiple meanings | Area, perimeter, two-step problems | Fossils, traits, climate | Elements of art | Healthy choices, body systems | World history & timelines |
+
+This map is an approximation. Have a knowledgeable adult review it before claiming alignment with any standard (handoff item P2-03).
+
+## Settings
+
+- **Child Settings (no PIN):** music on/off, song, volume, music in lessons, game music, sound effects, auto read-aloud, voice, speed.
+- **Grown-ups (PIN):** name, daily time limit (learning and games together), read-aloud speed, levels, coins and tickets, history, backups, PIN, reset.

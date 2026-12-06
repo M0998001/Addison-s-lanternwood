@@ -10,7 +10,7 @@ function tenBlocks(tens, ones) {
 function clockSVG(h, m) {
   const ma = m * 6, ha = (h % 12) * 30 + m * 0.5;
   let ticks = '';
-  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; ticks += `<text x="${60 + 42 * Math.sin(a)}" y="${64 - 42 * Math.cos(a)}" font-size="12" text-anchor="middle" fill="#3b2f4a" font-family="Andika,sans-serif" font-weight="700">${i}</text>`; }
+  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; ticks += `<text x="${60 + 42 * Math.sin(a)}" y="${64 - 42 * Math.cos(a)}" font-size="12" text-anchor="middle" fill="#3b2f4a" font-family="ui-rounded,sans-serif" font-weight="700">${i}</text>`; }
   for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180; const r1 = i % 5 ? 52 : 49; ticks += `<line x1="${60 + r1 * Math.sin(a)}" y1="${60 - r1 * Math.cos(a)}" x2="${60 + 54 * Math.sin(a)}" y2="${60 - 54 * Math.cos(a)}" stroke="#3b2f4a" stroke-width="${i % 5 ? 0.6 : 1.5}"/>`; }
   return `<svg class="clock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#fffaf0" stroke="#7a5c8e" stroke-width="4"/>${ticks}
   <line x1="60" y1="60" x2="${60 + 26 * Math.sin(ha * Math.PI / 180)}" y2="${60 - 26 * Math.cos(ha * Math.PI / 180)}" stroke="#2d2440" stroke-width="5" stroke-linecap="round"/>
@@ -42,7 +42,7 @@ function rectGrid(w, h, showGrid = true) {
   let s = `<svg class="area" viewBox="0 0 ${w * u + 40} ${h * u + 30}"><g transform="translate(20,6)">`;
   if (showGrid) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) s += `<rect x="${i * u}" y="${j * u}" width="${u}" height="${u}" fill="#d9eef0" stroke="#7aa9b0"/>`;
   else s += `<rect x="0" y="0" width="${w * u}" height="${h * u}" fill="#d9eef0" stroke="#5a4870" stroke-width="2"/>`;
-  s += `<text x="${w * u / 2}" y="${h * u + 18}" text-anchor="middle" font-size="13" font-family="Andika,sans-serif" fill="#3b2f4a">${w}</text><text x="-12" y="${h * u / 2 + 4}" text-anchor="middle" font-size="13" font-family="Andika,sans-serif" fill="#3b2f4a">${h}</text>`;
+  s += `<text x="${w * u / 2}" y="${h * u + 18}" text-anchor="middle" font-size="13" font-family="ui-rounded,sans-serif" fill="#3b2f4a">${w}</text><text x="-12" y="${h * u / 2 + 4}" text-anchor="middle" font-size="13" font-family="ui-rounded,sans-serif" fill="#3b2f4a">${h}</text>`;
   return s + '</g></svg>';
 }
 const NAMES = ['Mia', 'Leo', 'Ava', 'Sam', 'Ivy', 'Max', 'Zoe', 'Ben', 'Lily', 'Owen', 'Nora', 'Eli', 'Ruby', 'Finn', 'June', 'Theo'];

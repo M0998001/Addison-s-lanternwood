@@ -1,106 +1,29 @@
-// ================= Lanternwood app =================
-const SUBJECTS = [
-  { key: 'reading', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
-  { key: 'math', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
-  { key: 'science', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
-  { key: 'art', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
-  { key: 'health', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
-  { key: 'history', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
-];
-const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
-const PASS = 8, QCOUNT = 10;
-const coinsFor = (lvl, score) => score >= PASS ? 10 + 2 * lvl : 3;
-const PERFECT_BONUS = 15;
-
-// ---------- Shop catalog ----------
-const GAMES = [
-  { id: 'words', subj: 'reading', name: 'Lantern Words', e: '🏮', price: 200, desc: 'Tap the floating lanterns with the right words.' },
-  { id: 'sums', subj: 'math', name: 'Firefly Sums', e: '✨', price: 200, desc: 'Catch the fireflies that make the magic number.' },
-  { id: 'sort', subj: 'science', name: 'Critter Sort', e: '🦔', price: 250, desc: 'Send each critter to its home, fast!' },
-  { id: 'paint', subj: 'art', name: 'Paint Studio', e: '🖌️', price: 300, desc: 'Paint, stamp and save your own pictures.' },
-  { id: 'picnic', subj: 'health', name: 'Picnic Catch', e: '🧺', price: 250, desc: 'Grab the everyday foods for a healthy picnic.' },
-  { id: 'then', subj: 'history', name: 'Time Lanterns', e: '🕰️', price: 250, desc: 'Is it from long ago or today? Catch the right ones!' },
-];
-const PET_COLORS = [{ id: 'mint', name: 'Mint', c: '#bfe7cf', d: '#8cc9a6', price: 0 }, { id: 'peach', name: 'Peach', c: '#ffd3b8', d: '#f0a988', price: 150 }, { id: 'lav', name: 'Lavender', c: '#d9cdf5', d: '#ae9ce0', price: 150 }, { id: 'sky', name: 'Sky', c: '#c8e3f7', d: '#91c0e3', price: 150 }, { id: 'rose', name: 'Rose', c: '#f9c9d8', d: '#e898b2', price: 200 }, { id: 'gold', name: 'Starlight Gold', c: '#ffe9a3', d: '#f0c552', price: 400 }];
-const PET_ACC = [
-  { id: 'bow', slot: 'head', e: '🎀', name: 'Ribbon Bow', price: 90 }, { id: 'cap', slot: 'head', e: '🧢', name: 'Ball Cap', price: 100 }, { id: 'flower', slot: 'head', e: '🌸', name: 'Blossom', price: 120 },
-  { id: 'tophat', slot: 'head', e: '🎩', name: 'Top Hat', price: 160 }, { id: 'grad', slot: 'head', e: '🎓', name: 'Smart Cap', price: 220 }, { id: 'crown', slot: 'head', e: '👑', name: 'Crown', price: 300 },
-  { id: 'glasses', slot: 'face', e: '👓', name: 'Glasses', price: 100 }, { id: 'shades', slot: 'face', e: '🕶️', name: 'Sunglasses', price: 140 },
-  { id: 'scarf', slot: 'neck', e: '🧣', name: 'Cozy Scarf', price: 110 }, { id: 'medal', slot: 'neck', e: '🏅', name: 'Gold Medal', price: 200 },
-  { id: 'bfly', slot: 'friend', e: '🦋', name: 'Butterfly Buddy', price: 150 }, { id: 'bug', slot: 'friend', e: '🐞', name: 'Ladybug Buddy', price: 120 }, { id: 'chick', slot: 'friend', e: '🐤', name: 'Chick Buddy', price: 180 }, { id: 'moth', slot: 'friend', e: '🌟', name: 'Wish Star', price: 260 },
-];
-const PET_FOOD = [{ id: 'berry', e: '🍓', name: 'Berry', price: 10 }, { id: 'carrot', e: '🥕', name: 'Carrot', price: 10 }, { id: 'rice', e: '🍙', name: 'Rice Ball', price: 15 }, { id: 'cookie', e: '🍪', name: 'Cookie', price: 15 }, { id: 'cupcake', e: '🧁', name: 'Cupcake', price: 25 }];
-const VILLAGE = [
-  { id: 'flowers', e: '🌷', name: 'Tulips', price: 40 }, { id: 'sunf', e: '🌻', name: 'Sunflowers', price: 50 }, { id: 'mush', e: '🍄', name: 'Mushroom', price: 50 }, { id: 'oak', e: '🌳', name: 'Oak Tree', price: 70 }, { id: 'pine', e: '🌲', name: 'Pine Tree', price: 70 },
-  { id: 'duck', e: '🦆', name: 'Duck', price: 90 }, { id: 'bunny', e: '🐇', name: 'Bunny', price: 90 }, { id: 'tent', e: '⛺', name: 'Tent', price: 100 }, { id: 'lamp', e: '🏮', name: 'Lantern Post', price: 110 }, { id: 'sheep', e: '🐑', name: 'Sheep', price: 120 },
-  { id: 'hut', e: '🛖', name: 'Cozy Hut', price: 140 }, { id: 'cottage', e: '🏠', name: 'Cottage', price: 180 }, { id: 'deer', e: '🦌', name: 'Deer', price: 180 }, { id: 'ghouse', e: '🏡', name: 'Garden House', price: 250 },
-  { id: 'fountain', e: '⛲', name: 'Fountain', price: 320 }, { id: 'circus', e: '🎪', name: 'Big Top', price: 380 }, { id: 'carousel', e: '🎠', name: 'Carousel', price: 480 }, { id: 'castle', e: '🏰', name: 'Castle', price: 700 },
-];
-const SKY = [{ id: 'stars', e: '✨', name: 'Twinkle Stars', price: 80, pos: 'left:12%;top:8%' }, { id: 'kite', e: '🪁', name: 'Kite', price: 100, pos: 'left:70%;top:20%' }, { id: 'balloon', e: '🎈', name: 'Balloon', price: 120, pos: 'left:40%;top:14%' }, { id: 'rainbow', e: '🌈', name: 'Rainbow', price: 260, pos: 'left:52%;top:30%;font-size:clamp(50px,9vw,96px)' }, { id: 'comet', e: '☄️', name: 'Comet', price: 200, pos: 'left:24%;top:30%' }, { id: 'dragon', e: '🐉', name: 'Sky Dragon', price: 550, pos: 'left:80%;top:4%' }];
-const STICKERS = [
-  ['🦊', 'Fox'], ['🦉', 'Owl'], ['🐢', 'Turtle'], ['🦄', 'Unicorn'], ['🐙', 'Octopus'], ['🦋', 'Butterfly'], ['🐝', 'Bee'], ['🐳', 'Whale'], ['🦔', 'Hedgehog'], ['🐸', 'Frog'],
-  ['🌙', 'Moon'], ['⭐', 'Star'], ['🌈', 'Rainbow'], ['☁️', 'Cloud'], ['🌻', 'Sunflower'], ['🍄', 'Mushroom'], ['🌸', 'Blossom'], ['🍀', 'Clover'], ['🌊', 'Wave'], ['🔥', 'Spark'],
-  ['🍓', 'Berry'], ['🍩', 'Donut'], ['🧁', 'Cupcake'], ['🍉', 'Melon'], ['🍭', 'Lolly'], ['🍪', 'Cookie'], ['🎈', 'Balloon'], ['🪁', 'Kite'], ['🎀', 'Bow'], ['👑', 'Crown'],
-  ['🚂', 'Train'], ['🚀', 'Rocket'], ['⛵', 'Sailboat'], ['🎠', 'Carousel'], ['🏮', 'Lantern'], ['🔮', 'Crystal'], ['🪄', 'Wand'], ['🗝️', 'Old Key'], ['💎', 'Gem'], ['🐉', 'Dragon'],
-];
-const STICKER_PACK = 50;
-const TROPHIES = [
-  { id: 'first', e: '🥉', name: 'First Lesson', test: s => s.history.length >= 1 },
-  { id: 'perfect', e: '💯', name: 'Perfect 10', test: s => s.history.some(h => h.score === 10) },
-  { id: 'ten', e: '🥈', name: '10 Lessons', test: s => s.history.length >= 10 },
-  { id: 'fifty', e: '🥇', name: '50 Lessons', test: s => s.history.length >= 50 },
-  { id: 'allsubj', e: '🌈', name: 'Tried Them All', test: s => SUBJECTS.every(x => s.history.some(h => h.subj === x.key)) },
-  ...SUBJECTS.map(x => ({ id: x.key + '5', e: x.emoji, name: `${x.name} Lv 5`, test: s => s.prog[x.key].unlocked >= 6 })),
-  ...SUBJECTS.map(x => ({ id: x.key + '10', e: '🏆', name: `${x.name} Master`, test: s => (s.prog[x.key].best[10] || 0) >= PASS })),
-  { id: 'rich', e: '💰', name: '1,000 Coins Earned', test: s => s.totalCoins >= 1000 },
-  { id: 'petpal', e: '💞', name: 'Pet Pal (fed 15×)', test: s => s.pet.fedCount >= 15 },
-  { id: 'builder', e: '🏘️', name: 'Village Builder', test: s => s.village.plots.filter(Boolean).length >= 8 },
-];
-
-// ---------- State & saving ----------
-const SAVE_KEY = 'lanternwood_save_v1';
-function freshState() {
-  const prog = {}; SUBJECTS.forEach(s => prog[s.key] = { unlocked: 1, best: {} });
-  return {
-    v: 1, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
-    owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
-    pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
-    stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
-    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' }, time: { day: today(), sec: 0 }, updated: Date.now()
-  };
-}
-function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function migrate(s) { const f = freshState(); for (const k in f) if (s[k] === undefined) s[k] = f[k]; SUBJECTS.forEach(x => { if (!s.prog[x.key]) s.prog[x.key] = { unlocked: 1, best: {} }; }); for (const k in f.owned) if (!s.owned[k]) s.owned[k] = f.owned[k]; for (const k in f.inv) if (!s.inv[k]) s.inv[k] = f.inv[k]; for (const k in f.settings) if (s.settings[k] === undefined) s.settings[k] = f.settings[k]; return s; }
-let S = (() => { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) { } return freshState(); })();
-let cloud = null, cloudBusy = false, cloudDirty = false, saveTimer = null;
+// ================= Lanternwood app (DOM, screens, lessons) =================
+// ---------- State & saving (uses core.js) ----------
+let storageObj = null; try { storageObj = window.localStorage; } catch (e) { }
+const Store = createStore(storageObj || { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); }, removeItem() { }, key() { return null; }, length: 0 });
+const BOOT = Store.load();
+let S = BOOT.state;
+let saveFailed = false;
+// One place that writes progress. Called after every meaningful action, and on hide/close.
 function save() {
   S.updated = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
-  cloudDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 2500);
+  const r = Store.save(S);
+  if (!r.ok) {
+    if (!saveFailed) { saveFailed = true; setTimeout(() => toast('⚠️ Progress is not saving right now. Ask a grown-up to check ⚙️.', 4500), 50); }
+    showSaveBanner();
+  } else if (saveFailed) { saveFailed = false; showSaveBanner(); }
+  return r.ok;
 }
-async function pushCloud() {
-  if (!cloud || cloudBusy || !cloudDirty) return;
-  cloudBusy = true; cloudDirty = false;
-  try { await cloud.set({ json: JSON.stringify(S), t: S.updated }); } catch (e) { if (e && e.code === 'unavailable') cloudDirty = true; }
-  cloudBusy = false; if (cloudDirty) { clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 3000); }
+function showSaveBanner() {
+  let b = document.getElementById('savewarn');
+  if (!saveFailed) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'savewarn'; b.className = 'savewarn'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  b.textContent = Store.lastError === 'quota' ? '⚠️ This device is out of space for saving. Grown-ups: ⚙️ → Backup.' : '⚠️ Progress is not being saved on this device. Grown-ups: ⚙️ → Backup.';
 }
-(async function initCloud() {
-  try {
-    if (!window.claude || !window.claude.use) return;
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) return;
-    const uid = await user.id(); if (!uid) return;
-    const ref = db.doc('data/users/' + uid + '/save');
-    const snap = await ref.get();
-    cloud = ref;
-    if (snap.exists) {
-      const d = snap.data();
-      if (d && d.t > (S.updated || 0)) { S = migrate(JSON.parse(d.json)); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } if (!inLesson()) go(cur.screen, cur.p); }
-      else if (d && d.t < S.updated) { cloudDirty = true; pushCloud(); }
-    } else { cloudDirty = true; pushCloud(); }
-  } catch (e) { cloud = null; }
-})();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushCloud(); });
+const flushSave = () => { save(); if (L && cur.screen === 'lesson') Store.saveLesson(L); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+window.addEventListener('pagehide', flushSave);
 
 // ---------- Sound & speech ----------
 let AC = null;
@@ -114,8 +37,6 @@ const SFX = {
   win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', i * .12)); },
   pop() { tone(900 + Math.random() * 400, .08, 'sine', 0, .15); },
 };
-let speaking = null;
-let ttsCap = null; (async () => { try { if (window.claude && window.claude.use) ttsCap = await window.claude.use('tts'); } catch (e) { } })();
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
 function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
 function speak(text, btn) {
@@ -124,13 +45,13 @@ function speak(text, btn) {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
-      Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
+      const tok = Timers.token; Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn && tok === Timers.token) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
       speechSynthesis.speak(u); return;
     } catch (e) { }
   }
-  if (ttsCap) { if (btn) btn.classList.add('on'); ttsCap.speak(text, { voice: 'airy', rate: S.settings.rate || 0.9, language: 'en' }).catch(() => { }).finally(() => btn && btn.classList.remove('on')); }
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { } try { Music.duck(false); } catch (e) { } }
 
 // ---------- Art: mascot, lanterns, pet ----------
 function pipSVG(cls = '') {
@@ -156,7 +77,7 @@ function lanternSVG(n, color, locked, stars) {
   <path d="M10 22 Q31 8 52 22 Q60 40 52 58 Q31 72 10 58 Q2 40 10 22Z" fill="${c}" stroke="#4a3d5c" stroke-width="2"/>
   <path d="M20 16 Q14 40 20 64 M42 16 Q48 40 42 64 M31 13 L31 67" stroke="#4a3d5c" stroke-width="1" opacity=".35" fill="none"/>
   <rect x="23" y="64" width="16" height="6" rx="2" fill="#4a3d5c"/><line x1="31" y1="70" x2="31" y2="76" stroke="#f2a33a" stroke-width="3"/>
-  <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
+  <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="ui-rounded,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
 }
 function petSVG(p, cls = '') {
   const col = PET_COLORS.find(c => c.id === p.color) || PET_COLORS[0];
@@ -183,18 +104,31 @@ function petSVG(p, cls = '') {
 }
 
 // ---------- Helpers ----------
+// Every timeout/interval tied to a screen goes through Timers. Navigation bumps the token and clears them,
+// so a delayed "next question", spoken line or game tick can never fire on the wrong screen.
+const Timers = {
+  token: 0, outs: new Set(), ints: new Set(),
+  later(fn, ms) { const tok = this.token; const id = setTimeout(() => { this.outs.delete(id); if (tok === this.token) fn(); }, ms); this.outs.add(id); return id; },
+  every(fn, ms) { const tok = this.token; const id = setInterval(() => { if (tok === this.token) fn(); else clearInterval(id); }, ms); this.ints.add(id); return id; },
+  clear(id) { clearTimeout(id); clearInterval(id); this.outs.delete(id); this.ints.delete(id); },
+  reset() { this.token++; this.outs.forEach(clearTimeout); this.ints.forEach(clearInterval); this.outs.clear(); this.ints.clear(); },
+};
+const isHidden = () => document.visibilityState === 'hidden';
 const $ = sel => document.querySelector(sel);
 const app = () => document.getElementById('app');
 function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
-function addCoins(n) { S.coins += n; if (n > 0) S.totalCoins += n; }
-function modal(html, onClick) {
-  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
-  m.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (e.target === m) { m.remove(); return; } if (!b) return; const r = onClick ? onClick(b.dataset.m, b, m) : null; if (r !== false) m.remove(); });
+function addCoins(n) { S.coins = Math.max(0, S.coins + n); if (n > 0) S.totalCoins += n; }
+// Modals belong to the screen that opened them and close on navigation. A modal acts at most once.
+function modal(html, onClick, opts = {}) {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+  let done = false;
+  m.addEventListener('click', e => { if (done) return; const b = e.target.closest('[data-m]'); if (e.target === m) { if (opts.sticky) return; done = true; m.remove(); return; } if (!b) return; done = true; const r = onClick ? onClick(b.dataset.m, b, m) : null; if (r === false) done = false; else m.remove(); });
   document.body.appendChild(m); return m;
 }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.remove()); }
 function confirmBuy(name, e, price, then) {
   if (S.coins < price) { modal(`<div class="bigemoji">${e}</div><h3>${esc(name)}</h3><p style="font-size:20px">You need <b>${price - S.coins}</b> more 🪙.<br>Finish lessons to earn coins!</p><button class="btn" data-m="ok">OK</button>`); SFX.bad(); return; }
-  modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { S.coins -= price; SFX.coin(); then(); save(); checkTrophies(); render(); } });
+  modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { if (!spendCoins(S, price)) { SFX.bad(); return; } SFX.coin(); then(); save(); checkTrophies(); render(); } });
 }
 function confetti() {
   const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -205,27 +139,36 @@ function confetti() {
 function checkTrophies() {
   const got = [];
   TROPHIES.forEach(t => { if (!S.trophies.includes(t.id) && t.test(S)) { S.trophies.push(t.id); got.push(t); } });
-  if (got.length) { setTimeout(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); save(); }
+  if (got.length) { save(); Timers.later(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); }
 }
 function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || Date.now())) / 36e5; const drop = Math.floor(hrs / 8); if (drop > 0) { p.hearts = Math.max(0, p.hearts - drop); p.lastTick = Date.now(); save(); } }
 
 // ---------- Time limit ----------
+// Learning-time counter. Grown-up screens (PIN entry and the dashboard) never count and are never interrupted,
+// so a parent can always get in to change the limit. A lesson already in progress may finish; the rest screen
+// lifts itself after midnight or when a grown-up raises/clears the limit.
+const GROWNUP_SCREENS = ['pin', 'parent'];
 setInterval(() => {
-  if (document.visibilityState !== 'visible' || cur.screen === 'parent') return;
-  if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
+  if (isHidden() || GROWNUP_SCREENS.includes(cur.screen)) return;
+  if (S.time.day !== today()) { S.time = { day: today(), sec: 0 }; save(); }
+  if (cur.screen === 'rest') { if (!timeUp()) go('home'); return; }
   S.time.sec++;
-  if (S.time.sec % 30 === 0) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
-  if (S.time.sec % 120 === 0) save();
-  if (timeUp() && !inLesson() && cur.screen !== 'rest') { stopGame(); go('rest'); }
+  if (S.time.sec % 30 === 0) save();
+  if (timeUp() && !['lesson', 'results'].includes(cur.screen)) go('rest');
 }, 1000);
 function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
 
 // ---------- Router ----------
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
-  if (speechSynthesis && speechSynthesis.cancel) try { speechSynthesis.cancel(); } catch (e) { }
-  if (timeUp() && !['parent', 'pin', 'rest', 'results'].includes(screen)) screen = 'rest';
-  stopGame(); cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync();
+  Timers.reset(); stopSpeech(); closeModals(); stopGame();
+  if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
+  if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
+  if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
+  if (screen === 'parent' && !parentAuth) { screen = 'pin'; p = {}; }
+  const allowed = ['parent', 'pin', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
+  if (timeUp() && !allowed) { screen = 'rest'; p = {}; }
+  cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync(); showSaveBanner(); showUpdateBanner();
 }
 function render() { const f = SCREENS[cur.screen]; app().innerHTML = f(cur.p); if (AFTER[cur.screen]) AFTER[cur.screen](cur.p); }
 const inLesson = () => cur.screen === 'lesson';
@@ -260,8 +203,8 @@ SCREENS.home = () => {
 AFTER.home = () => {
   // hold-to-open grown-up gear
   const g = $('#gear'); let t = null;
-  const start = e => { e.preventDefault(); g.style.background = 'rgba(255,255,255,.6)'; t = setTimeout(() => { g.style.background = ''; go('pin'); }, 1800); };
-  const end = () => { clearTimeout(t); g.style.background = ''; };
+  const start = e => { e.preventDefault(); g.style.background = 'rgba(255,255,255,.6)'; t = Timers.later(() => { g.style.background = ''; go('pin'); }, 1800); };
+  const end = () => { Timers.clear(t); g.style.background = ''; };
   g.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => g.addEventListener(ev, end));
   g.addEventListener('click', () => toast('Grown-ups: press and hold ⚙️'));
 };
@@ -274,68 +217,82 @@ SCREENS.levels = ({ subj }) => {
 };
 
 // ---------- LESSON ----------
+// L holds the whole lesson (exact questions, position and answers). It is saved after every answer, so
+// closing the app mid-lesson resumes at the same question with the same score.
 let L = null;
 const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
 const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
 function startLesson(subj, lvl) {
-  const qs = buildLesson(SUBJ[subj].levels[lvl - 1].gens(), QCOUNT);
-  L = { subj, lvl, qs, i: 0, marks: [], answered: false, typed: '' };
+  if (timeUp()) return go('rest');
+  const levels = SUBJ[subj].levels;
+  let qs;
+  try { qs = buildLesson(levels[lvl - 1].gens(), QCOUNT, levels.slice(0, lvl - 1).reverse().map(x => x.gens())); }
+  catch (e) { console.error(e); SFX.bad(); toast('🦉 Pip couldn\'t get this lantern ready. Please try another one!', 3500); return; }
+  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], answered: false, typed: '', started: Date.now() };
+  Store.saveLesson(L);
   go('lesson');
+}
+function resumeLesson() {
+  const saved = Store.loadLesson();
+  if (!saved) return false;
+  if (!validLessonSnapshot(saved, S)) { Store.clearLesson(); return false; }
+  L = Object.assign(saved, { answered: false, typed: '' });
+  if (L.marks[L.i] === true || L.marks[L.i] === false) L.i++; // the last question was already answered
+  if (L.i >= QCOUNT) { finishLesson(); return true; }
+  go('lesson', { resume: true });
+  Timers.later(() => toast(`👋 Welcome back! Picking up at question ${L.i + 1} of ${QCOUNT}.`, 2600), 300);
+  return true;
 }
 SCREENS.lesson = () => {
   const q = L.qs[L.i], s = SUBJ[L.subj];
-  const dots = L.qs.map((_, k) => `<i class="${k < L.i ? (L.marks[k] ? 'ok' : 'no') : k === L.i ? 'cur' : ''}"></i>`).join('');
+  const dots = L.qs.map((_, k) => `<i class="${k < L.i ? (L.marks[k] ? 'ok' : 'no') : k === L.i ? 'cur' : ''}" aria-hidden="true"></i>`).join('');
   let body;
   if (q.type === 'mc') {
     const n = q.choices.length;
     const isNum = q.style === 'num';
     body = `<div class="choices ${n === 3 ? 'n3' : ''}">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}">${c.label}</button>`).join('')}</div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del">⌫</button><button data-d="0">0</button><button data-d="ok" style="background:var(--moss);color:#fff">✔</button></div>`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>`;
   }
-  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit">✖️</button><div class="dots">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
+  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
-AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) setTimeout(() => speak(q.say, $('.speak')), 250); };
+AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
 function answer(ok, chosenEl) {
-  if (L.answered) return; L.answered = true;
+  if (!L || L.answered) return; L.answered = true;
   const q = L.qs[L.i]; L.marks[L.i] = ok;
+  Store.saveLesson(L);
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
+  const at = L.i, id = L.id;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>`;
-    setTimeout(nextQ, 1100);
+    Timers.later(() => nextQ(id, at), 1100);
   } else {
     SFX.bad();
     const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
     const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
     fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div><div class="center" style="margin-top:12px"><button class="btn" data-act="next">Next ➜</button></div>`;
-    if (q.explain) setTimeout(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
+    if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
 }
-function nextQ() {
-  if (cur.screen !== 'lesson') return;
+// Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
+function nextQ(id, at) {
+  if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
   L.i++; L.answered = false; L.typed = '';
-  if (L.i >= L.qs.length) finishLesson(); else render();
+  Store.saveLesson(L);
+  if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
 function finishLesson() {
-  const score = L.marks.filter(Boolean).length;
-  const pr = S.prog[L.subj];
-  const passed = score >= PASS, perfect = score === QCOUNT;
-  let coins = coinsFor(L.lvl, score) + (perfect ? PERFECT_BONUS : 0);
-  addCoins(coins); S.tickets += 1;
-  const prevBest = pr.best[L.lvl];
-  if (prevBest === undefined || score > prevBest) pr.best[L.lvl] = score;
-  let unlocked = false;
-  if (passed && L.lvl === pr.unlocked && pr.unlocked < 10) { pr.unlocked++; unlocked = true; }
-  S.history.unshift({ t: Date.now(), subj: L.subj, lvl: L.lvl, score, coins });
-  if (S.history.length > 300) S.history.length = 300;
-  save(); checkTrophies();
-  go('results', { score, coins, passed, perfect, unlocked, subj: L.subj, lvl: L.lvl });
+  const r = applyLessonResult(S, { id: L.id, subj: L.subj, lvl: L.lvl, marks: L.marks });
+  const done = { subj: L.subj, lvl: L.lvl };
+  if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
+  save(); Store.clearLesson(); checkTrophies();
+  go('results', Object.assign(done, r));
 }
 SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   const s = SUBJ[subj];
@@ -345,7 +302,7 @@ SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   return `<div class="result"><div class="card" style="text-align:center;padding:24px">
   ${pipSVG('mascot bob').replace('<svg', '<svg width="120" height="120"')}
   <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
-  <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
+  <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS_COINS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
   <div class="row center">
     <button class="btn amber" data-go="games">🎮 Play a game</button>
     ${unlocked ? `<button class="btn" data-start="${subj}:${lvl + 1}">Next level ➜</button>` : `<button class="btn" data-start="${subj}:${lvl}">${passed ? 'Play again' : 'Try again'} 🔁</button>`}
@@ -366,11 +323,11 @@ document.addEventListener('click', e => {
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l); }
-  if (cur.screen === 'lesson') {
+  if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
-    if (t.dataset.act === 'next') return nextQ();
-    if (t.dataset.act === 'quit') { modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave') go('levels', { subj: L.subj }); }); return; }
+    if (t.dataset.act === 'next') return nextQ(L.id, L.i);
+    if (t.dataset.act === 'quit') { const id = L.id, subj = L.subj; modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave' && L && L.id === id) { Store.clearLesson(); go('levels', { subj }); } }); return; }
     if (t.dataset.ch !== undefined && !L.answered) { const c = q.choices[+t.dataset.ch]; return answer(c.value === q.answer, t); }
     if (t.dataset.d && !L.answered) {
       const d = t.dataset.d; SFX.tap();
@@ -383,3 +340,39 @@ document.addEventListener('click', e => {
   if (HANDLERS[cur.screen]) HANDLERS[cur.screen](t, e);
 });
 const HANDLERS = {};
+
+// ---------- App updates (service worker) ----------
+// A new version waits until a grown-up or child taps "Update" outside a lesson; progress is saved first.
+let swWaiting = null, reloadPending = false;
+function showUpdateBanner() {
+  let b = document.getElementById('updbar');
+  const show = swWaiting && !['lesson', 'play', 'pin'].includes(cur.screen);
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'updbar'; b.className = 'updbar'; b.addEventListener('click', applyUpdate); document.body.appendChild(b); }
+  b.textContent = '✨ A new version of Lanternwood is ready. Tap to update.';
+}
+function applyUpdate() { if (!swWaiting || inLesson()) return; save(); reloadPending = true; swWaiting.postMessage({ type: 'SKIP_WAITING' }); }
+function registerSW() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = w => { if (w && navigator.serviceWorker.controller) { swWaiting = w; showUpdateBanner(); } };
+      if (reg.waiting) check(reg.waiting);
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') check(w); }); });
+      document.addEventListener('visibilitychange', () => { if (!isHidden()) reg.update().catch(() => { }); });
+    }).catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadPending && !inLesson()) location.reload(); });
+  } catch (e) { }
+}
+
+// ---------- Boot ----------
+function boot() {
+  if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
+  if (BOOT.status !== 'fresh' && BOOT.status !== 'nostorage') save(); // writes migrated/normalized state (v1 copy kept separately)
+  if (BOOT.status === 'nostorage') { saveFailed = true; }
+  if (!resumeLesson()) go('home');
+  if (BOOT.message) modal(`<div class="bigemoji">🦉</div><h3>A note for grown-ups</h3><p style="font-size:18px">${esc(BOOT.message)}</p><button class="btn" data-m="ok">OK</button>`);
+  showSaveBanner();
+  registerSW();
+}

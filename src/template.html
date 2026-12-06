@@ -11,9 +11,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
+<!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="lanternwood-version" content="__APP_VERSION__ (__BUILD_ID__)"><style>
 /*CSS*/
 </style>
 </head>
@@ -26,9 +26,7 @@
 (function(){const s=document.getElementById('bgstars');let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 for(let i=0;i<14;i++){const x=Math.random()*100,y=60+Math.random()*38;h+=`<circle cx="${x}%" cy="${y}%" r="2.5" fill="#ffe08a"><animate attributeName="opacity" values="0;1;0" dur="${(3+Math.random()*4).toFixed(1)}s" begin="${(Math.random()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 s.innerHTML=h;})();
-go('home');
-// Offline support when hosted on its own site (GitHub Pages); skipped inside Claude
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|com)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+boot();
 </script>
 </body>
 </html>

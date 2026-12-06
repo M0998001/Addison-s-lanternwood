@@ -11,10 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
+<!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="lanternwood-version" content="1.1.0 (1066d1a47a)"><style>
+:root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
   --teal:#4f9fa0; --good:#4caf6e; --bad:#e0685a; --r:22px;
@@ -22,13 +22,13 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none}
-body{font-family:'Fredoka',ui-rounded,'SF Pro Rounded',system-ui,sans-serif;color:var(--ink);
+body{font-family:var(--font);color:var(--ink);
   background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 38%,var(--sky3) 72%,var(--sky4) 100%) fixed;
   -webkit-user-select:none;user-select:none;overflow-x:hidden;touch-action:manipulation}
 #bgstars{position:fixed;inset:0;pointer-events:none;z-index:0}
 #app{position:relative;z-index:1;min-height:100vh;max-width:1100px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 28px}
 button{font-family:inherit;color:inherit;border:0;cursor:pointer}
-.reading{font-family:'Andika','Fredoka',system-ui,sans-serif}
+.reading{font-family:var(--font)}
 
 /* top bar */
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -92,10 +92,10 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 .twogroups b{font-size:24px;display:block}
 .twogroups .op{font-size:44px;color:var(--ink2)}
 .twogroups .egroup{font-size:34px}
-.story{font-family:'Andika',sans-serif;font-size:clamp(20px,3vw,26px);line-height:1.55;background:#fff;border-radius:18px;padding:14px 18px;border:3px dashed #e8d3ae;max-width:700px}
+.story{font-family:var(--font);font-size:clamp(20px,3vw,26px);line-height:1.55;background:#fff;border-radius:18px;padding:14px 18px;border:3px dashed #e8d3ae;max-width:700px}
 .hl{background:var(--amber2);padding:0 8px;border-radius:8px}
 .blank{display:inline-block;border-bottom:3px solid var(--ink);min-width:60px;color:transparent}
-.spell{font-family:'Andika',sans-serif;font-size:1.5em;letter-spacing:.15em}
+.spell{font-family:var(--font);font-size:1.5em;letter-spacing:.15em}
 .qbox{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:14px;border:3px dashed var(--ink2);font-size:30px;font-weight:700;color:var(--ink2)}
 .mix,.pattern{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .mix b{font-size:36px}
@@ -111,10 +111,10 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 .arr{display:grid;gap:4px;font-size:clamp(26px,5vw,38px)}
 .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
 .choices.n3{grid-template-columns:repeat(3,1fr)}
-.choice{background:#fff;border-radius:20px;min-height:74px;padding:10px 12px;font-size:clamp(22px,3.4vw,30px);font-weight:600;box-shadow:0 5px 0 #e3cfa9;border:3px solid #f0dfbf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Andika','Fredoka',sans-serif;line-height:1.2;transition:transform .08s}
+.choice{background:#fff;border-radius:20px;min-height:74px;padding:10px 12px;font-size:clamp(22px,3.4vw,30px);font-weight:600;box-shadow:0 5px 0 #e3cfa9;border:3px solid #f0dfbf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--font);line-height:1.2;transition:transform .08s}
 .choice .ce{font-size:clamp(44px,7vw,60px);line-height:1}
 .choice .cw{font-size:clamp(16px,2.4vw,20px);font-weight:600}
-.choice.num{font-size:clamp(28px,4.4vw,40px);font-family:'Fredoka',sans-serif}
+.choice.num{font-size:clamp(28px,4.4vw,40px);font-family:var(--font)}
 .choice.right{background:#dff5e3;border-color:var(--good);box-shadow:0 5px 0 #8fcf9e}
 .choice.wrong{background:#fde3df;border-color:var(--bad);box-shadow:0 5px 0 #f0a89f;animation:shake .35s}
 .choice.dim{opacity:.45}
@@ -190,7 +190,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 .ghud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:5;gap:10px}
 .ghud .target{background:var(--paper);border-radius:16px;padding:8px 14px;font-weight:600;font-size:clamp(17px,2.6vw,22px);text-align:center;flex:1}
 .floater{position:absolute;display:flex;flex-direction:column;align-items:center;font-weight:700;color:var(--ink);will-change:transform}
-.floater .lan{width:clamp(90px,15vw,120px);min-height:64px;background:radial-gradient(circle at 50% 40%,#fff6d0,var(--amber2) 50%,var(--amber));border-radius:22px 22px 30px 30px;display:grid;place-items:center;box-shadow:0 0 24px 6px rgba(255,210,110,.55);font-size:clamp(18px,3vw,26px);padding:6px;text-align:center;font-family:'Andika',sans-serif;border:2px solid #fff4c9}
+.floater .lan{width:clamp(90px,15vw,120px);min-height:64px;background:radial-gradient(circle at 50% 40%,#fff6d0,var(--amber2) 50%,var(--amber));border-radius:22px 22px 30px 30px;display:grid;place-items:center;box-shadow:0 0 24px 6px rgba(255,210,110,.55);font-size:clamp(18px,3vw,26px);padding:6px;text-align:center;font-family:var(--font);border:2px solid #fff4c9}
 .floater .lan.big{font-size:clamp(40px,7vw,56px);background:radial-gradient(circle,#fffbe9,#ffe6a8);}
 .floater:before{content:"";width:2px;height:14px;background:#d8c7a0}
 .pop{animation:popa .35s forwards}
@@ -249,19 +249,27 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:min(320px,100%);
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--ink2);box-shadow:0 2px 6px rgba(0,0,0,.3)}
 @media (max-width:700px){.subjects{grid-template-columns:repeat(2,1fr)}}
 
+.savewarn{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#fde3df;color:#7a2318;border:2px solid #e0685a;border-radius:16px;padding:10px 16px;font-weight:600;font-size:16px;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+.updbar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:85;background:var(--amber2);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:16px;box-shadow:var(--shadow);max-width:92vw}
+
 </style>
 </head>
 <body>
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
+const APP_VERSION = '1.1.0', BUILD_ID = '1066d1a47a';
 // ---------- Utilities ----------
+// Random source is swappable so tests can run seeded, reproducible lessons.
+function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const R = {
-  int(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); },
-  pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; },
-  shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  rand: Math.random,
+  seed(n) { R.rand = n === undefined ? Math.random : mulberry32(n); },
+  int(a, b) { return a + Math.floor(R.rand() * (b - a + 1)); },
+  pick(arr) { return arr[Math.floor(R.rand() * arr.length)]; },
+  shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
   sample(arr, n) { return R.shuffle(arr).slice(0, n); },
-  chance(p) { return Math.random() < p; },
+  chance(p) { return R.rand() < p; },
   // pick n items from arr excluding any equal to items in `not`
   others(arr, not, n) { const ex = new Set([].concat(not).map(String)); return R.sample(arr.filter(x => !ex.has(String(x))), n); }
 };
@@ -334,19 +342,46 @@ function groupOfQ(groups, itemFmt, opts = {}) {
   return MC(itemFmt(item, m ? m[2] : item), g, wrongs, Object.assign({ visual: vis }, opts));
 }
 
-// Build a lesson: take generators [{w: weight, f: fn}] and produce n unique questions
-function buildLesson(gens, n = 10) {
-  const qs = []; const keys = new Set(); let guard = 0;
-  const total = gens.reduce((s, g) => s + (g.w || 1), 0);
-  while (qs.length < n && guard++ < 400) {
-    let r = Math.random() * total, gen = gens[0];
-    for (const g of gens) { r -= (g.w || 1); if (r <= 0) { gen = g; break; } }
-    let q; try { q = gen.f(); } catch (e) { console.error(e); continue; }
-    if (!q) continue;
-    const key = q.prompt + '|' + q.visual + '|' + q.answer;
-    if (keys.has(key)) continue;
-    keys.add(key); qs.push(q);
-  }
+// A question is valid when it can be answered exactly one way. Returns null when valid, else a reason.
+function validQuestion(q) {
+  if (!q || typeof q !== 'object') return 'not an object';
+  if (typeof q.prompt !== 'string' || (!stripTags(q.prompt) && !q.visual)) return 'empty prompt';
+  if (typeof q.answer !== 'string' || q.answer === '') return 'no answer';
+  const text = q.prompt + ' ' + (q.say || '') + ' ' + q.answer;
+  if (/\bundefined\b|\bNaN\b|\bnull\b|\[object/.test(text)) return 'broken text';
+  if (q.type === 'num') return /^\d{1,4}$/.test(q.answer) ? null : 'numeric answer not a whole number';
+  if (q.type !== 'mc') return 'unknown type';
+  if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 4) return 'needs 2-4 choices';
+  const vals = q.choices.map(c => c && c.value), labels = q.choices.map(c => c && c.label);
+  if (vals.some(v => typeof v !== 'string' || v === '') || labels.some(l => typeof l !== 'string' || l === '')) return 'empty choice';
+  if (new Set(vals).size !== vals.length) return 'duplicate choice values';
+  if (new Set(labels).size !== labels.length) return 'duplicate choice labels';
+  if (vals.filter(v => v === q.answer).length !== 1) return 'answer not exactly once in choices';
+  if (labels.some(l => /\bundefined\b|\bNaN\b|\[object/.test(l))) return 'broken choice';
+  return null;
+}
+const lessonKey = q => q.prompt + '|' + q.visual + '|' + q.answer;
+
+// Build a lesson of exactly n distinct, valid questions.
+// gens: weighted generators for the level. fallbacks: generator lists from easier levels of the same
+// subject, used only if the level's own pool runs dry. Throws if n questions still cannot be made.
+function buildLesson(gens, n = 10, fallbacks = []) {
+  const qs = []; const keys = new Set(); const rejected = [];
+  const fill = (pool, tries) => {
+    const total = pool.reduce((s, g) => s + (g.w || 1), 0);
+    for (let guard = 0; qs.length < n && guard < tries; guard++) {
+      let r = R.rand() * total, gen = pool[0];
+      for (const g of pool) { r -= (g.w || 1); if (r <= 0) { gen = g; break; } }
+      let q; try { q = gen.f(); } catch (e) { rejected.push('generator error: ' + e.message); continue; }
+      if (!q) continue;
+      const bad = validQuestion(q); if (bad) { rejected.push(bad); continue; }
+      const key = lessonKey(q); if (keys.has(key)) continue;
+      keys.add(key); qs.push(q);
+    }
+  };
+  fill(gens, 600);
+  for (const fb of fallbacks) { if (qs.length >= n) break; fill(fb, 300); }
+  if (qs.length < n) { const err = new Error(`Only ${qs.length} of ${n} questions could be made`); err.code = 'LESSON_INCOMPLETE'; err.rejected = rejected.slice(0, 10); throw err; }
   return qs;
 }
 const W = (f, w = 1) => ({ f, w });
@@ -363,7 +398,7 @@ function tenBlocks(tens, ones) {
 function clockSVG(h, m) {
   const ma = m * 6, ha = (h % 12) * 30 + m * 0.5;
   let ticks = '';
-  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; ticks += `<text x="${60 + 42 * Math.sin(a)}" y="${64 - 42 * Math.cos(a)}" font-size="12" text-anchor="middle" fill="#3b2f4a" font-family="Andika,sans-serif" font-weight="700">${i}</text>`; }
+  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; ticks += `<text x="${60 + 42 * Math.sin(a)}" y="${64 - 42 * Math.cos(a)}" font-size="12" text-anchor="middle" fill="#3b2f4a" font-family="ui-rounded,sans-serif" font-weight="700">${i}</text>`; }
   for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180; const r1 = i % 5 ? 52 : 49; ticks += `<line x1="${60 + r1 * Math.sin(a)}" y1="${60 - r1 * Math.cos(a)}" x2="${60 + 54 * Math.sin(a)}" y2="${60 - 54 * Math.cos(a)}" stroke="#3b2f4a" stroke-width="${i % 5 ? 0.6 : 1.5}"/>`; }
   return `<svg class="clock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#fffaf0" stroke="#7a5c8e" stroke-width="4"/>${ticks}
   <line x1="60" y1="60" x2="${60 + 26 * Math.sin(ha * Math.PI / 180)}" y2="${60 - 26 * Math.cos(ha * Math.PI / 180)}" stroke="#2d2440" stroke-width="5" stroke-linecap="round"/>
@@ -395,7 +430,7 @@ function rectGrid(w, h, showGrid = true) {
   let s = `<svg class="area" viewBox="0 0 ${w * u + 40} ${h * u + 30}"><g transform="translate(20,6)">`;
   if (showGrid) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) s += `<rect x="${i * u}" y="${j * u}" width="${u}" height="${u}" fill="#d9eef0" stroke="#7aa9b0"/>`;
   else s += `<rect x="0" y="0" width="${w * u}" height="${h * u}" fill="#d9eef0" stroke="#5a4870" stroke-width="2"/>`;
-  s += `<text x="${w * u / 2}" y="${h * u + 18}" text-anchor="middle" font-size="13" font-family="Andika,sans-serif" fill="#3b2f4a">${w}</text><text x="-12" y="${h * u / 2 + 4}" text-anchor="middle" font-size="13" font-family="Andika,sans-serif" fill="#3b2f4a">${h}</text>`;
+  s += `<text x="${w * u / 2}" y="${h * u + 18}" text-anchor="middle" font-size="13" font-family="ui-rounded,sans-serif" fill="#3b2f4a">${w}</text><text x="-12" y="${h * u / 2 + 4}" text-anchor="middle" font-size="13" font-family="ui-rounded,sans-serif" fill="#3b2f4a">${h}</text>`;
   return s + '</g></svg>';
 }
 const NAMES = ['Mia', 'Leo', 'Ava', 'Sam', 'Ivy', 'Max', 'Zoe', 'Ben', 'Lily', 'Owen', 'Nora', 'Eli', 'Ruby', 'Finn', 'June', 'Theo'];
@@ -698,12 +733,12 @@ const BABIES = [['A baby cat is called a…', 'kitten', ['puppy', 'calf', 'chick
 const WEATHER = [['What should you wear on a snowy day?', '🧥 warm coat', ['🩳 shorts', '👙 swimsuit', '🩴 flip-flops']], ['What do you need on a rainy day?', '☂️ umbrella', ['🕶️ sunglasses', '🏖️ beach towel', '🪁 kite']], ['Which season is the coldest?', 'winter', ['summer', 'spring', 'fall']], ['Which season is the hottest?', 'summer', ['winter', 'fall', 'spring']], ['In which season do leaves change color and fall?', 'fall', ['spring', 'summer', 'winter']], ['In which season do many flowers start to bloom?', 'spring', ['fall', 'winter', 'summer']], ['What tool tells us how hot or cold it is?', '🌡️ thermometer', ['📏 ruler', '🕰️ clock', '⚖️ scale']], ['What is it called when water falls from clouds?', 'rain', ['wind', 'fog', 'sunshine']], ['What do we call a big storm with spinning wind?', 'tornado', ['rainbow', 'puddle', 'breeze']], ['What makes a rainbow?', 'sunlight and raindrops', ['snow and wind', 'moon and stars', 'clouds and dirt']]];
 const SKYFACTS = [['What shines in the sky during the day?', '☀️ sun', ['🌙 moon', '⭐ stars', '🌈 rainbow']], ['The sun is really a…', 'star', ['planet', 'moon', 'cloud']], ['Why does the moon seem to shine?', 'sunlight bounces off it', ['it is on fire', 'it has light bulbs', 'it is made of ice']], ['When can we usually see stars?', 'at night', ['at noon', 'only in summer', 'never']], ['What do we live on?', 'planet Earth', ['the moon', 'the sun', 'a star']], ['Why do we have day and night?', 'Earth spins', ['the sun turns off', 'clouds cover the sun', 'the moon blocks it']], ['Where does the sun rise?', 'in the east', ['in the west', 'under the sea', 'in the north']]];
 const LIGHT_SOUND = [['What makes a shadow?', 'something blocks light', ['rain falls', 'wind blows', 'a sound is loud']], ['Sound is made when things…', 'vibrate (shake)', ['melt', 'grow', 'sleep']], ['Which one makes light?', '🔦 flashlight', ['🪨 rock', '🪞 mirror', '🍎 apple']], ['What happens when you shine light on a mirror?', 'it bounces back', ['it disappears', 'it turns to water', 'it gets louder']], ['Which one can light pass through?', 'clear glass', ['a wood door', 'a brick wall', 'a book']], ['A drum makes sound when you…', 'hit it so it shakes', ['paint it', 'put it in water', 'whisper to it']], ['Which is a LOUD sound?', '🚒 fire truck siren', ['🐭 mouse squeak', '🍃 leaf falling', '🤫 whisper']], ['In a dark room with no light, can you see colors?', 'no', ['yes', 'only red', 'only on Tuesdays']]];
-const MATERIALS = { 'hard': ['🪨 rock', '🥄 spoon', '🧱 brick', '🔑 key'], 'soft': ['🧸 teddy bear', '🪶 feather', '🧶 yarn', '🛏️ pillow'], 'bendy': ['🪢 rope', '🎗️ ribbon', '🧦 sock', '🪱 rubber band'] };
+const MATERIALS = { 'hard': ['🪨 rock', '🥄 spoon', '🧱 brick', '🔑 key'], 'soft': ['🧸 teddy bear', '🪶 feather', '🧶 yarn', '🛏️ pillow'], 'bendy': ['🪢 rope', '🎗️ ribbon', '🧦 sock', '🧵 thread'] };
 const STATES = { 'solid': ['🧊 ice cube', '🪨 rock', '🧸 toy', '🍎 apple', '🪵 log', '🥄 spoon'], 'liquid': ['🥛 milk', '💧 water', '🧃 juice', '🍯 honey', '🌧️ rain', '🥤 soda'], 'gas': ['💨 air', '♨️ steam', '🎈 balloon air', '🫧 bubble air'] };
 const MATTER = [['What happens to ice when it gets warm?', 'it melts into water', ['it gets bigger', 'it turns to rock', 'nothing']], ['What happens to water in the freezer?', 'it freezes into ice', ['it boils', 'it disappears', 'it turns to milk']], ['When water boils, it turns into…', 'steam (gas)', ['ice', 'sand', 'juice']], ['A liquid takes the shape of its…', 'container', ['color', 'smell', 'sound']], ['Which one keeps its own shape?', 'solid', ['liquid', 'gas', 'steam']], ['What happens to a puddle on a sunny day?', 'it dries up (evaporates)', ['it freezes', 'it grows', 'it turns to ice']], ['Melted chocolate cooling down becomes…', 'solid again', ['a gas', 'water', 'air']]];
-const ANIMAL_GROUPS = { 'mammal': ['🐶 dog', '🐮 cow', '🐋 whale', '🦇 bat', '🐘 elephant', '🐒 monkey', '🐻 bear'], 'bird': ['🦉 owl', '🐧 penguin', '🦆 duck', '🦜 parrot', '🦅 eagle', '🦩 flamingo'], 'fish': ['🦈 shark', '🐠 clownfish', '🐟 trout', '🐡 pufferfish'], 'reptile': ['🐍 snake', '🐢 turtle', '🦎 lizard', '🐊 crocodile'], 'insect': ['🐝 bee', '🐜 ant', '🦋 butterfly', '🐞 ladybug', '🦗 cricket'], 'amphibian': ['🐸 frog', '🦎 salamander', '🐸 toad'] };
+const ANIMAL_GROUPS = { 'mammal': ['🐶 dog', '🐮 cow', '🐋 whale', '🦇 bat', '🐘 elephant', '🐒 monkey', '🐻 bear'], 'bird': ['🦉 owl', '🐧 penguin', '🦆 duck', '🦜 parrot', '🦅 eagle', '🦩 flamingo'], 'fish': ['🦈 shark', '🐠 clownfish', '🐟 trout', '🐡 pufferfish'], 'reptile': ['🐍 snake', '🐢 turtle', '🦎 lizard', '🐊 crocodile'], 'insect': ['🐝 bee', '🐜 ant', '🦋 butterfly', '🐞 ladybug', '🦗 cricket'], 'amphibian': ['🐸 frog'] };
 const GROUP_FACTS = [['Which animal group has feathers?', 'birds', ['fish', 'mammals', 'insects']], ['How many legs does an insect have?', '6', ['4', '8', '2']], ['How many legs does a spider have?', '8', ['6', '4', '10']], ['Mammals have ___ and feed their babies milk.', 'hair or fur', ['feathers', 'scales', 'shells']], ['Is a whale a fish or a mammal?', 'mammal', ['fish', 'bird', 'reptile']], ['Is a spider an insect?', 'no, it has 8 legs', ['yes', 'yes, it has 6 legs', 'it is a bird']], ['Amphibians like frogs live…', 'in water and on land', ['only in trees', 'only in the sky', 'only in sand']], ['Which animals have dry, scaly skin?', 'reptiles', ['birds', 'mammals', 'insects']]];
-const HABITATS = { 'ocean': ['🐙 octopus', '🐋 whale', '🦀 crab', '🦈 shark', '🐠 tropical fish'], 'desert': ['🐪 camel', '🦂 scorpion', '🌵 cactus', '🦎 lizard'], 'forest': ['🦌 deer', '🐿️ squirrel', '🦉 owl', '🐻 bear'], 'arctic (icy)': ['🐻‍❄️ polar bear', '🐧 penguin', '🦭 seal'], 'jungle': ['🐒 monkey', '🦜 parrot', '🐅 tiger', '🦥 sloth'] };
+const HABITATS = { 'ocean': ['🐙 octopus', '🐋 whale', '🦀 crab', '🦈 shark', '🐠 tropical fish'], 'desert': ['🐪 camel', '🦂 scorpion', '🌵 cactus', '🦎 lizard'], 'forest': ['🦌 deer', '🐿️ squirrel', '🦉 owl', '🐻 bear'], 'polar (icy)': ['🐻‍❄️ polar bear', '🐧 penguin', '🦭 seal'], 'jungle': ['🐒 monkey', '🦜 parrot', '🐅 tiger', '🦥 sloth'] };
 const LIFECYCLE = [['What comes after the egg in a butterfly\'s life?', 'caterpillar', ['butterfly', 'tadpole', 'seed'], '🥚'], ['A caterpillar makes a ___ before it becomes a butterfly.', 'chrysalis', ['nest', 'web', 'shell'], '🐛'], ['A tadpole grows up to be a…', 'frog', ['fish', 'snake', 'duck'], '🐸'], ['What does a seed grow into first?', 'a sprout', ['a fruit', 'a tree trunk', 'a flower'], '🌱'], ['What hatches from a chicken egg?', 'a chick', ['a puppy', 'a frog', 'a seed'], '🐣'], ['Put in order: egg → caterpillar → chrysalis → ?', 'butterfly', ['egg', 'tadpole', 'moth ball'], '🦋'], ['Which animal changes from water-living to land-living?', 'frog', ['dog', 'eagle', 'cat'], '🐸']];
 const FOODCHAIN = [['Where do plants get their energy?', 'the sun', ['the soil only', 'animals', 'the moon']], ['A rabbit eats ___.', 'plants', ['fish', 'rocks', 'birds']], ['An animal that eats only plants is a…', 'herbivore', ['carnivore', 'robot', 'rock']], ['An animal that eats other animals is a…', 'carnivore', ['herbivore', 'plant', 'flower']], ['Which is an herbivore?', '🐄 cow', ['🦁 lion', '🦈 shark', '🦅 eagle']], ['Which is a carnivore?', '🦁 lion', ['🐄 cow', '🐰 rabbit', '🦒 giraffe']], ['In the chain grass → grasshopper → frog, what eats the grasshopper?', 'frog', ['grass', 'sun', 'nobody']]];
 const EARTH = [['What is the biggest body of water?', 'ocean', ['pond', 'puddle', 'lake']], ['A river is…', 'moving fresh water', ['a frozen mountain', 'salty sea water', 'a hole in the ground']], ['A glacier is a huge sheet of…', 'ice', ['sand', 'grass', 'lava']], ['Soil is made of tiny bits of rock and…', 'old plants and animals', ['plastic', 'candy', 'metal']], ['Wind and water slowly wearing away rock is called…', 'erosion', ['melting', 'growing', 'freezing']], ['Most of Earth is covered by…', 'water', ['sand', 'ice', 'grass']], ['A very tall landform with a peak is a…', 'mountain', ['valley', 'pond', 'plain']], ['Hot melted rock from a volcano is called…', 'lava', ['ice', 'soil', 'sand']], ['Which one is a rock?', '🪨 granite', ['🪵 wood', '🧊 ice', '🌿 moss']]];
@@ -889,7 +924,7 @@ const HISTORY = [
   { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 3), W(famousQ, 1), W(inventQ, 1)] },
 ];
 
-// ================= Lanternwood app =================
+// ---------- CATALOG: subjects, prizes, trophies (no DOM; shared by app and tests) ----------
 const SUBJECTS = [
   { key: 'reading', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
   { key: 'math', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
@@ -900,8 +935,6 @@ const SUBJECTS = [
 ];
 const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
 const PASS = 8, QCOUNT = 10;
-const coinsFor = (lvl, score) => score >= PASS ? 10 + 2 * lvl : 3;
-const PERFECT_BONUS = 15;
 
 // ---------- Shop catalog ----------
 const GAMES = [
@@ -936,11 +969,11 @@ const STICKERS = [
 ];
 const STICKER_PACK = 50;
 const TROPHIES = [
-  { id: 'first', e: '🥉', name: 'First Lesson', test: s => s.history.length >= 1 },
-  { id: 'perfect', e: '💯', name: 'Perfect 10', test: s => s.history.some(h => h.score === 10) },
-  { id: 'ten', e: '🥈', name: '10 Lessons', test: s => s.history.length >= 10 },
-  { id: 'fifty', e: '🥇', name: '50 Lessons', test: s => s.history.length >= 50 },
-  { id: 'allsubj', e: '🌈', name: 'Tried Them All', test: s => SUBJECTS.every(x => s.history.some(h => h.subj === x.key)) },
+  { id: 'first', e: '🥉', name: 'First Lesson', test: s => s.stats.lessons >= 1 },
+  { id: 'perfect', e: '💯', name: 'Perfect 10', test: s => s.stats.perfect >= 1 },
+  { id: 'ten', e: '🥈', name: '10 Lessons', test: s => s.stats.lessons >= 10 },
+  { id: 'fifty', e: '🥇', name: '50 Lessons', test: s => s.stats.lessons >= 50 },
+  { id: 'allsubj', e: '🌈', name: 'Tried Them All', test: s => SUBJECTS.every(x => (s.stats.bySubj[x.key] || {}).lessons >= 1) },
   ...SUBJECTS.map(x => ({ id: x.key + '5', e: x.emoji, name: `${x.name} Lv 5`, test: s => s.prog[x.key].unlocked >= 6 })),
   ...SUBJECTS.map(x => ({ id: x.key + '10', e: '🏆', name: `${x.name} Master`, test: s => (s.prog[x.key].best[10] || 0) >= PASS })),
   { id: 'rich', e: '💰', name: '1,000 Coins Earned', test: s => s.totalCoins >= 1000 },
@@ -948,50 +981,367 @@ const TROPHIES = [
   { id: 'builder', e: '🏘️', name: 'Village Builder', test: s => s.village.plots.filter(Boolean).length >= 8 },
 ];
 
-// ---------- State & saving ----------
-const SAVE_KEY = 'lanternwood_save_v1';
+const SUBJECT_KEYS = SUBJECTS.map(s => s.key);
+const TRACK_IDS = ['lullaby', 'waltz', 'musicbox'];
+const LIMIT_CHOICES = [0, 15, 20, 30, 45, 60, 90];
+const PET_SLOTS = ['head', 'face', 'neck', 'friend'];
+
+
+// ---------- CORE: state schema, migration, validation, persistence, rewards ----------
+// No DOM access here: everything in this file is exercised directly by tests/unit.
+
+const SCHEMA_VERSION = 2;
+const KEYS = {
+  save: 'lanternwood_save_v1',            // primary save (key name kept from v1 so rollback keeps working)
+  lastGood: 'lanternwood_save_lastgood',  // previous successfully written save
+  lesson: 'lanternwood_lesson_v1',        // unfinished lesson (exact questions, position and answers)
+  preMigration: 'lanternwood_save_premigration_v1', // untouched copy of a v1 save, written once before first v2 write
+  preImport: 'lanternwood_save_preimport', // state just before the latest backup import (for "Undo import")
+  corruptPrefix: 'lanternwood_corrupt_',   // quarantined unreadable saves, never deleted automatically
+};
+const HISTORY_MAX = 300;
+const REWARDED_MAX = 50;
+const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
+const GALLERY_MAX = 6;
+const GALLERY_ITEM_MAX = 400000;
+
+function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+function emptyStats() {
+  const bySubj = {}; SUBJECT_KEYS.forEach(k => bySubj[k] = { lessons: 0, questions: 0, correct: 0, passed: 0 });
+  return { lessons: 0, questions: 0, correct: 0, passed: 0, perfect: 0, bySubj, reconstructed: false, since: Date.now() };
+}
 function freshState() {
-  const prog = {}; SUBJECTS.forEach(s => prog[s.key] = { unlocked: 1, best: {} });
+  const prog = {}; SUBJECT_KEYS.forEach(k => prog[k] = { unlocked: 1, best: {} });
   return {
-    v: 1, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
+    v: SCHEMA_VERSION, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
+    stats: emptyStats(), rewarded: [],
     owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
-    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' }, time: { day: today(), sec: 0 }, updated: Date.now()
+    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' },
+    time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
-function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function migrate(s) { const f = freshState(); for (const k in f) if (s[k] === undefined) s[k] = f[k]; SUBJECTS.forEach(x => { if (!s.prog[x.key]) s.prog[x.key] = { unlocked: 1, best: {} }; }); for (const k in f.owned) if (!s.owned[k]) s.owned[k] = f.owned[k]; for (const k in f.inv) if (!s.inv[k]) s.inv[k] = f.inv[k]; for (const k in f.settings) if (s.settings[k] === undefined) s.settings[k] = f.settings[k]; return s; }
-let S = (() => { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) { } return freshState(); })();
-let cloud = null, cloudBusy = false, cloudDirty = false, saveTimer = null;
+
+// Rebuild permanent totals from the (possibly capped) v1 history. Never invents lessons that are not in history.
+function statsFromHistory(history) {
+  const st = emptyStats();
+  for (const h of history) {
+    const b = st.bySubj[h.subj]; if (!b) continue;
+    st.lessons++; st.questions += 10; st.correct += h.score; if (h.score >= 8) st.passed++; if (h.score === 10) st.perfect++;
+    b.lessons++; b.questions += 10; b.correct += h.score; if (h.score >= 8) b.passed++;
+  }
+  st.reconstructed = history.length > 0;
+  st.capped = history.length >= HISTORY_MAX; // older lessons may be missing from v1 history
+  st.since = history.length ? Math.min(...history.map(h => h.t)) : Date.now();
+  return st;
+}
+
+// ---- Migrations: each step takes a plain object of version N and returns version N+1 ----
+const MIGRATIONS = {
+  1: s => { // v1 -> v2: permanent statistics, reward ledger, all settings present
+    s = Object.assign({}, s);
+    s.stats = statsFromHistory(Array.isArray(s.history) ? s.history.filter(h => h && typeof h === 'object' && SUBJECT_KEYS.includes(h.subj) && Number.isInteger(h.score)) : []);
+    s.rewarded = [];
+    s.v = 2; return s;
+  },
+};
+function migrate(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Save is not an object');
+  let s = raw; let v = Number.isInteger(s.v) ? s.v : 1;
+  if (v > SCHEMA_VERSION) throw new Error(`Save is from a newer version (v${v})`);
+  while (v < SCHEMA_VERSION) { s = MIGRATIONS[v](s); v++; }
+  return s;
+}
+
+// ---- Validation / normalization ----
+// normalize(obj, {strict}) builds a brand-new, fully-typed state from untrusted input.
+// Returns {state, issues}. Structural problems (missing progress, wrong types at the top) throw.
+// strict=true is used for imports: any issue means the import is rejected.
+const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+const ownKeys = o => isObj(o) ? Object.keys(o).filter(k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype') : [];
+function normalize(input, { strict = false } = {}) {
+  const issues = [];
+  const note = (m) => issues.push(m);
+  if (!isObj(input)) throw new Error('Save is not an object');
+  if (!isObj(input.prog)) throw new Error('Save has no progress data');
+  const F = freshState();
+  const int = (v, min, max, def, label) => { if (Number.isInteger(v) && v >= min && v <= max) return v; if (v !== undefined) note(`${label} out of range`); return def; };
+  const num = (v, min, max, def, label) => { if (typeof v === 'number' && isFinite(v) && v >= min && v <= max) return v; if (v !== undefined) note(`${label} invalid`); return def; };
+  const bool = (v, def, label) => { if (typeof v === 'boolean') return v; if (v !== undefined) note(`${label} invalid`); return def; };
+  const str = (v, max, def, label) => { if (typeof v === 'string' && v.length <= max) return v; if (v !== undefined) note(`${label} invalid`); return def; };
+  const idList = (arr, valid, label, max = 500) => { if (arr === undefined) return []; if (!Array.isArray(arr) || arr.length > max) { note(`${label} invalid`); return []; } const out = []; for (const x of arr) { if (valid.includes(x) && !out.includes(x)) out.push(x); else note(`${label}: unknown "${String(x).slice(0, 20)}"`); } return out; };
+  const countMap = (m, valid, label, max = 9999) => { const out = {}; if (m === undefined) return out; if (!isObj(m)) { note(`${label} invalid`); return out; } for (const k of ownKeys(m)) { if (!valid.includes(k)) { note(`${label}: unknown "${k.slice(0, 20)}"`); continue; } const v = m[k]; if (Number.isInteger(v) && v >= 0 && v <= max) { if (v > 0) out[k] = v; } else note(`${label}.${k} invalid`); } return out; };
+
+  const s = freshState();
+  s.v = SCHEMA_VERSION;
+  s.name = str(input.name, 30, F.name, 'name').trim() || F.name;
+  s.coins = int(input.coins, 0, 1e7, 0, 'coins');
+  s.tickets = int(input.tickets, 0, 1e5, 0, 'tickets');
+  s.totalCoins = int(input.totalCoins, 0, 1e9, 0, 'totalCoins');
+  for (const k of SUBJECT_KEYS) {
+    const p = input.prog[k];
+    if (p === undefined) { s.prog[k] = { unlocked: 1, best: {} }; continue; } // subjects added later start fresh
+    if (!isObj(p)) { note(`prog.${k} invalid`); continue; }
+    s.prog[k] = { unlocked: int(p.unlocked, 1, 10, 1, `prog.${k}.unlocked`), best: {} };
+    if (p.best !== undefined && !isObj(p.best)) note(`prog.${k}.best invalid`);
+    for (const lv of ownKeys(p.best)) { const n = Number(lv); if (Number.isInteger(n) && n >= 1 && n <= 10 && String(n) === lv) { const sc = p.best[lv]; if (Number.isInteger(sc) && sc >= 0 && sc <= 10) s.prog[k].best[lv] = sc; else note(`prog.${k}.best.${lv} invalid`); } else note(`prog.${k}.best key invalid`); }
+  }
+  for (const k of ownKeys(input.prog)) if (!SUBJECT_KEYS.includes(k)) note(`prog: unknown subject "${k.slice(0, 20)}"`);
+  // history (bounded)
+  if (input.history !== undefined && !Array.isArray(input.history)) note('history invalid');
+  const hist = Array.isArray(input.history) ? input.history : [];
+  if (hist.length > HISTORY_MAX) note('history too long');
+  s.history = [];
+  for (const h of hist.slice(0, HISTORY_MAX)) {
+    if (isObj(h) && typeof h.t === 'number' && isFinite(h.t) && SUBJECT_KEYS.includes(h.subj) && Number.isInteger(h.lvl) && h.lvl >= 1 && h.lvl <= 10 && Number.isInteger(h.score) && h.score >= 0 && h.score <= 10 && Number.isInteger(h.coins) && h.coins >= 0 && h.coins <= 1000)
+      s.history.push({ t: h.t, subj: h.subj, lvl: h.lvl, score: h.score, coins: h.coins });
+    else note('history entry invalid');
+  }
+  // permanent stats
+  const st = input.stats;
+  if (st === undefined) { note('stats missing'); s.stats = statsFromHistory(s.history); }
+  else if (!isObj(st)) { note('stats invalid'); s.stats = statsFromHistory(s.history); }
+  else {
+    const n = (v, l) => int(v, 0, 1e8, 0, `stats.${l}`);
+    s.stats = { lessons: n(st.lessons, 'lessons'), questions: n(st.questions, 'questions'), correct: n(st.correct, 'correct'), passed: n(st.passed, 'passed'), perfect: n(st.perfect, 'perfect'), bySubj: {}, reconstructed: bool(st.reconstructed, false, 'stats.reconstructed'), capped: bool(st.capped, false, 'stats.capped'), since: num(st.since, 0, 1e14, Date.now(), 'stats.since') };
+    if (s.stats.correct > s.stats.questions) { note('stats.correct > questions'); s.stats.correct = s.stats.questions; }
+    for (const k of SUBJECT_KEYS) { const b = isObj(st.bySubj) ? st.bySubj[k] : undefined; const bb = isObj(b) ? b : {}; s.stats.bySubj[k] = { lessons: n(bb.lessons, k), questions: n(bb.questions, k), correct: n(bb.correct, k), passed: n(bb.passed, k) }; if (s.stats.bySubj[k].correct > s.stats.bySubj[k].questions) { note(`stats.${k} correct > questions`); s.stats.bySubj[k].correct = s.stats.bySubj[k].questions; } }
+  }
+  s.rewarded = Array.isArray(input.rewarded) ? input.rewarded.filter(x => typeof x === 'string' && x.length <= 40).slice(-REWARDED_MAX) : (input.rewarded === undefined ? [] : (note('rewarded invalid'), []));
+  // ownership
+  const o = isObj(input.owned) ? input.owned : (input.owned === undefined ? {} : (note('owned invalid'), {}));
+  s.owned.games = idList(o.games, GAMES.map(g => g.id), 'owned.games');
+  s.owned.acc = idList(o.acc, PET_ACC.map(a => a.id), 'owned.acc');
+  s.owned.colors = idList(o.colors, PET_COLORS.map(c => c.id), 'owned.colors'); if (!s.owned.colors.includes('mint')) s.owned.colors.unshift('mint');
+  s.owned.sky = idList(o.sky, SKY.map(k => k.id), 'owned.sky');
+  const inv = isObj(input.inv) ? input.inv : (input.inv === undefined ? {} : (note('inv invalid'), {}));
+  s.inv.food = countMap(inv.food, PET_FOOD.map(f => f.id), 'inv.food');
+  s.inv.village = countMap(inv.village, VILLAGE.map(v => v.id), 'inv.village');
+  // pet
+  const p = isObj(input.pet) ? input.pet : (input.pet === undefined ? {} : (note('pet invalid'), {}));
+  s.pet.name = (str(p.name, 20, F.pet.name, 'pet.name').trim() || F.pet.name);
+  s.pet.color = s.owned.colors.includes(p.color) ? p.color : (p.color !== undefined && note('pet.color invalid'), 'mint');
+  s.pet.hearts = int(p.hearts, 0, 5, 3, 'pet.hearts');
+  s.pet.lastTick = num(p.lastTick, 0, 1e14, Date.now(), 'pet.lastTick');
+  s.pet.fedCount = int(p.fedCount, 0, 1e7, 0, 'pet.fedCount');
+  s.pet.wear = {};
+  if (p.wear !== undefined && !isObj(p.wear)) note('pet.wear invalid');
+  for (const slot of PET_SLOTS) { const id = isObj(p.wear) ? p.wear[slot] : null; if (id === null || id === undefined) continue; const a = PET_ACC.find(x => x.id === id); if (a && a.slot === slot && s.owned.acc.includes(id)) s.pet.wear[slot] = id; else note(`pet.wear.${slot} invalid`); }
+  // collections
+  s.stickers = countMap(input.stickers, STICKERS.map(x => x[0]), 'stickers');
+  s.trophies = idList(input.trophies, TROPHIES.map(t => t.id), 'trophies');
+  const plots = isObj(input.village) ? input.village.plots : undefined;
+  if (plots !== undefined && (!Array.isArray(plots) || plots.length !== 12)) note('village.plots invalid');
+  s.village.plots = Array.from({ length: 12 }, (_, i) => { const id = Array.isArray(plots) ? plots[i] : null; if (id === null || id === undefined) return null; if (VILLAGE.some(v => v.id === id)) return id; note('village plot invalid'); return null; });
+  if (input.gallery !== undefined && !Array.isArray(input.gallery)) note('gallery invalid');
+  s.gallery = (Array.isArray(input.gallery) ? input.gallery : []).filter((g, i) => { const ok = i < GALLERY_MAX && typeof g === 'string' && g.length <= GALLERY_ITEM_MAX && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(g); if (!ok) note('gallery item invalid'); return ok; });
+  s.bestGame = countMap(input.bestGame, GAMES.map(g => g.id), 'bestGame', 1e6);
+  // settings
+  const t = isObj(input.settings) ? input.settings : (input.settings === undefined ? {} : (note('settings invalid'), {}));
+  const D = F.settings;
+  s.settings = {
+    pin: (t.pin === null || t.pin === undefined) ? null : (typeof t.pin === 'string' && /^\d{4}$/.test(t.pin) ? t.pin : (note('settings.pin invalid'), null)),
+    limit: int(t.limit, 0, 240, D.limit, 'settings.limit'),
+    rate: num(t.rate, 0.5, 1.5, D.rate, 'settings.rate'),
+    music: bool(t.music, D.music, 'settings.music'), musicVol: num(t.musicVol, 0, 1, D.musicVol, 'settings.musicVol'),
+    track: TRACK_IDS.includes(t.track) ? t.track : (t.track !== undefined && note('settings.track invalid'), D.track),
+    lessonMusic: ['normal', 'quiet', 'off'].includes(t.lessonMusic) ? t.lessonMusic : (t.lessonMusic !== undefined && note('settings.lessonMusic invalid'), D.lessonMusic),
+    gameMusic: bool(t.gameMusic, D.gameMusic, 'settings.gameMusic'), sfx: bool(t.sfx, D.sfx, 'settings.sfx'), sfxVol: num(t.sfxVol, 0, 1, D.sfxVol, 'settings.sfxVol'),
+    autoRead: bool(t.autoRead, D.autoRead, 'settings.autoRead'), voice: str(t.voice, 120, '', 'settings.voice'),
+  };
+  const tm = isObj(input.time) ? input.time : {};
+  s.time = { day: typeof tm.day === 'string' && tm.day.length <= 12 ? tm.day : today(), sec: int(tm.sec, 0, 200000, 0, 'time.sec') };
+  s.updated = num(input.updated, 0, 1e14, Date.now(), 'updated');
+  if (strict && issues.length) return { state: null, issues };
+  return { state: s, issues };
+}
+
+// Load = migrate then normalize (lenient: own data from this device).
+function loadFromRaw(raw) {
+  const obj = JSON.parse(raw);
+  const fromVersion = Number.isInteger(obj && obj.v) ? obj.v : 1;
+  const { state, issues } = normalize(migrate(obj));
+  return { state, issues, fromVersion };
+}
+
+// ---- Persistence over a Storage-like object (localStorage in the app, a fake in tests) ----
+function createStore(storage) {
+  const st = {
+    available: true, lastError: null,
+    get(k) { try { return storage.getItem(k); } catch (e) { st.available = false; return null; } },
+    set(k, v) { storage.setItem(k, v); },
+    del(k) { try { storage.removeItem(k); } catch (e) { } },
+    quarantine(raw, why) {
+      if (raw == null) return null;
+      const key = KEYS.corruptPrefix + Date.now();
+      try { const keys = []; for (let i = 0; i < storage.length; i++) keys.push(storage.key(i)); if (keys.some(k => k && k.startsWith(KEYS.corruptPrefix) && storage.getItem(k) === raw)) return 'already'; storage.setItem(key, raw); return key; } catch (e) { return null; }
+    },
+    // Returns {state, status, message, issues}
+    // status: fresh | ok | migrated | recovered | corrupt | nostorage
+    load() {
+      let raw;
+      try { raw = storage.getItem(KEYS.save); } catch (e) { st.available = false; return { state: freshState(), status: 'nostorage', message: 'This browser is not allowing the game to save.' }; }
+      if (raw === null) {
+        const lg = st.get(KEYS.lastGood);
+        if (lg) { try { const r = loadFromRaw(lg); return { state: r.state, status: 'recovered', message: 'The main save was missing, so the most recent backup copy was used.', issues: r.issues }; } catch (e) { } }
+        return { state: freshState(), status: 'fresh' };
+      }
+      try {
+        const r = loadFromRaw(raw);
+        if (r.fromVersion < SCHEMA_VERSION && st.get(KEYS.preMigration) === null) { try { storage.setItem(KEYS.preMigration, raw); } catch (e) { } }
+        return { state: r.state, status: r.fromVersion < SCHEMA_VERSION ? 'migrated' : 'ok', issues: r.issues };
+      } catch (err) {
+        const qk = st.quarantine(raw, String(err));
+        const lg = st.get(KEYS.lastGood);
+        if (lg && lg !== raw) { try { const r = loadFromRaw(lg); return { state: r.state, status: 'recovered', quarantined: qk, message: 'The latest save could not be read, so the previous good copy was restored. The unreadable copy was kept.', issues: r.issues }; } catch (e) { } }
+        return { state: freshState(), status: 'corrupt', quarantined: qk, message: 'Saved progress could not be read. A copy was kept safely; you can restore from a backup in Grown-ups.' };
+      }
+    },
+    // Validate, keep previous good copy, write, verify. Returns {ok, error}.
+    save(state) {
+      let json;
+      try { normalize(state); json = JSON.stringify(state); } catch (e) { st.lastError = 'invalid'; return { ok: false, error: 'invalid', detail: String(e) }; }
+      const attempt = () => {
+        const prev = storage.getItem(KEYS.save);
+        if (prev && prev !== json) { try { storage.setItem(KEYS.lastGood, prev); } catch (e) { /* keep going: the primary write matters most */ } }
+        storage.setItem(KEYS.save, json);
+        if (storage.getItem(KEYS.save) !== json) throw Object.assign(new Error('verify failed'), { name: 'VerifyError' });
+      };
+      try { attempt(); st.lastError = null; st.available = true; return { ok: true }; }
+      catch (e) {
+        // Out of space: drop optional copies and try once more
+        if (/quota/i.test(e.name + e.message)) { st.del(KEYS.lastGood); st.del(KEYS.preImport); try { attempt(); st.lastError = null; return { ok: true, freed: true }; } catch (e2) { e = e2; } }
+        st.lastError = /quota/i.test(e.name + e.message) ? 'quota' : e.name === 'VerifyError' ? 'verify' : 'denied';
+        return { ok: false, error: st.lastError };
+      }
+    },
+    saveLesson(L) { try { storage.setItem(KEYS.lesson, JSON.stringify(L)); return true; } catch (e) { return false; } },
+    loadLesson() { const raw = st.get(KEYS.lesson); if (!raw) return null; try { return JSON.parse(raw); } catch (e) { st.del(KEYS.lesson); return null; } },
+    clearLesson() { st.del(KEYS.lesson); },
+  };
+  return st;
+}
+
+// ---- Lessons and rewards ----
+const PASS_SCORE = 8, QUESTIONS_PER_LESSON = 10, PERFECT_BONUS_COINS = 15;
+const lessonCoins = (lvl, score) => score >= PASS_SCORE ? 10 + 2 * lvl : 3;
+function newLessonId() { return 'L' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+// Checks a saved unfinished lesson before resuming it.
+function validLessonSnapshot(L, state) {
+  if (!isObj(L) || typeof L.id !== 'string' || !SUBJECT_KEYS.includes(L.subj) || !Number.isInteger(L.lvl) || L.lvl < 1 || L.lvl > 10) return false;
+  if (!Array.isArray(L.qs) || L.qs.length !== QUESTIONS_PER_LESSON || L.qs.some(q => validQuestion(q) !== null)) return false;
+  if (!Number.isInteger(L.i) || L.i < 0 || L.i > QUESTIONS_PER_LESSON) return false;
+  if (!Array.isArray(L.marks) || L.marks.length > QUESTIONS_PER_LESSON || L.marks.some(m => m !== true && m !== false && m !== null)) return false;
+  if (state && (state.rewarded.includes(L.id) || L.lvl > state.prog[L.subj].unlocked)) return false;
+  return true;
+}
+
+// Applies a finished lesson exactly once (keyed by lesson id). Mutates state.
+function applyLessonResult(state, { id, subj, lvl, marks, t = Date.now() }) {
+  if (state.rewarded.includes(id)) return { duplicate: true };
+  const score = marks.filter(m => m === true).length;
+  const pr = state.prog[subj];
+  const passed = score >= PASS_SCORE, perfect = score === QUESTIONS_PER_LESSON;
+  const coins = lessonCoins(lvl, score) + (perfect ? PERFECT_BONUS_COINS : 0);
+  state.coins = Math.min(1e7, state.coins + coins); state.totalCoins += coins; state.tickets = Math.min(1e5, state.tickets + 1);
+  if (pr.best[lvl] === undefined || score > pr.best[lvl]) pr.best[lvl] = score;
+  let unlocked = false;
+  if (passed && lvl === pr.unlocked && pr.unlocked < 10) { pr.unlocked++; unlocked = true; }
+  state.history.unshift({ t, subj, lvl, score, coins });
+  if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
+  const S2 = state.stats, b = S2.bySubj[subj];
+  S2.lessons++; S2.questions += QUESTIONS_PER_LESSON; S2.correct += score; if (passed) S2.passed++; if (perfect) S2.perfect++;
+  b.lessons++; b.questions += QUESTIONS_PER_LESSON; b.correct += score; if (passed) b.passed++;
+  state.rewarded.push(id); if (state.rewarded.length > REWARDED_MAX) state.rewarded.splice(0, state.rewarded.length - REWARDED_MAX);
+  return { duplicate: false, score, coins, passed, perfect, unlocked, perfectBonus: perfect ? PERFECT_BONUS_COINS : 0 };
+}
+// Spending never goes below zero
+function spendCoins(state, price) { if (!Number.isInteger(price) || price < 0 || state.coins < price) return false; state.coins -= price; return true; }
+function spendTicket(state) { if (state.tickets < 1) return false; state.tickets--; return true; }
+
+// ---- Backups ----
+// New portable backup: no PIN, no daily timer, explicit format/version.
+function exportBackup(state, appVersion = '') {
+  const copy = JSON.parse(JSON.stringify(state));
+  copy.settings.pin = null; delete copy.time; copy.rewarded = [];
+  return { format: 'lanternwood-backup', version: SCHEMA_VERSION, app: appVersion, exported: new Date().toISOString(), state: copy };
+}
+const b64encode = s => typeof btoa === 'function' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64');
+const b64decode = s => typeof atob === 'function' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8');
+function backupCode(state, appVersion) { return 'LW2:' + b64encode(JSON.stringify(exportBackup(state, appVersion))); }
+
+// Parses a backup file's text or a pasted code. Never touches current state.
+// Returns {ok, state, meta, errors}
+function parseBackup(text) {
+  const fail = (...errors) => ({ ok: false, errors });
+  if (typeof text !== 'string') return fail('Nothing to import.');
+  text = text.trim();
+  if (!text) return fail('Nothing to import.');
+  if (text.length > BACKUP_MAX_BYTES * 1.4) return fail('That backup is too large.');
+  let obj, legacy = false;
+  try {
+    if (/^LW1:/.test(text)) { obj = JSON.parse(b64decode(text.slice(4))); legacy = true; }
+    else if (/^LW2:/.test(text)) obj = JSON.parse(b64decode(text.slice(4)));
+    else if (text[0] === '{') obj = JSON.parse(text);
+    else return fail('That is not a Lanternwood backup.');
+  } catch (e) { return fail('The backup is incomplete or damaged. Make sure the whole code or file was copied.'); }
+  if (JSON.stringify(obj).length > BACKUP_MAX_BYTES) return fail('That backup is too large.');
+  let raw, meta = {};
+  if (isObj(obj) && obj.format === 'lanternwood-backup') {
+    if (!Number.isInteger(obj.version) || obj.version > SCHEMA_VERSION) return fail('This backup is from a newer version of the game.');
+    raw = obj.state; meta = { exported: typeof obj.exported === 'string' ? obj.exported.slice(0, 40) : '', app: typeof obj.app === 'string' ? obj.app.slice(0, 20) : '' };
+  } else { raw = obj; legacy = true; } // v1 code or a raw v1 save
+  let migrated;
+  try { migrated = migrate(raw); } catch (e) { return fail(String(e.message || e)); }
+  let res;
+  try { res = normalize(migrated, { strict: true }); } catch (e) { return fail(String(e.message || e)); }
+  if (!res.state) return fail('The backup has data the game does not recognize:', ...res.issues.slice(0, 5));
+  res.state.settings.pin = null; // PIN never travels with a backup; the device's PIN is kept
+  meta.legacy = legacy;
+  return { ok: true, state: res.state, meta, errors: [] };
+}
+// Apply an import: keeps the device PIN and today's timer.
+function applyImport(current, incoming) {
+  const next = JSON.parse(JSON.stringify(incoming));
+  next.settings.pin = current.settings.pin;
+  next.time = JSON.parse(JSON.stringify(current.time));
+  next.rewarded = Array.from(new Set([...(current.rewarded || []), ...(next.rewarded || [])])).slice(-REWARDED_MAX);
+  next.updated = Date.now();
+  return next;
+}
+function backupSummary(s) {
+  return { name: s.name, coins: s.coins, tickets: s.tickets, lessons: s.stats.lessons, levels: SUBJECT_KEYS.map(k => [k, s.prog[k].unlocked]), stickers: Object.keys(s.stickers).length, games: s.owned.games.length, gallery: s.gallery.length };
+}
+
+// ================= Lanternwood app (DOM, screens, lessons) =================
+// ---------- State & saving (uses core.js) ----------
+let storageObj = null; try { storageObj = window.localStorage; } catch (e) { }
+const Store = createStore(storageObj || { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); }, removeItem() { }, key() { return null; }, length: 0 });
+const BOOT = Store.load();
+let S = BOOT.state;
+let saveFailed = false;
+// One place that writes progress. Called after every meaningful action, and on hide/close.
 function save() {
   S.updated = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
-  cloudDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 2500);
+  const r = Store.save(S);
+  if (!r.ok) {
+    if (!saveFailed) { saveFailed = true; setTimeout(() => toast('⚠️ Progress is not saving right now. Ask a grown-up to check ⚙️.', 4500), 50); }
+    showSaveBanner();
+  } else if (saveFailed) { saveFailed = false; showSaveBanner(); }
+  return r.ok;
 }
-async function pushCloud() {
-  if (!cloud || cloudBusy || !cloudDirty) return;
-  cloudBusy = true; cloudDirty = false;
-  try { await cloud.set({ json: JSON.stringify(S), t: S.updated }); } catch (e) { if (e && e.code === 'unavailable') cloudDirty = true; }
-  cloudBusy = false; if (cloudDirty) { clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 3000); }
+function showSaveBanner() {
+  let b = document.getElementById('savewarn');
+  if (!saveFailed) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'savewarn'; b.className = 'savewarn'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  b.textContent = Store.lastError === 'quota' ? '⚠️ This device is out of space for saving. Grown-ups: ⚙️ → Backup.' : '⚠️ Progress is not being saved on this device. Grown-ups: ⚙️ → Backup.';
 }
-(async function initCloud() {
-  try {
-    if (!window.claude || !window.claude.use) return;
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) return;
-    const uid = await user.id(); if (!uid) return;
-    const ref = db.doc('data/users/' + uid + '/save');
-    const snap = await ref.get();
-    cloud = ref;
-    if (snap.exists) {
-      const d = snap.data();
-      if (d && d.t > (S.updated || 0)) { S = migrate(JSON.parse(d.json)); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } if (!inLesson()) go(cur.screen, cur.p); }
-      else if (d && d.t < S.updated) { cloudDirty = true; pushCloud(); }
-    } else { cloudDirty = true; pushCloud(); }
-  } catch (e) { cloud = null; }
-})();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushCloud(); });
+const flushSave = () => { save(); if (L && cur.screen === 'lesson') Store.saveLesson(L); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+window.addEventListener('pagehide', flushSave);
 
 // ---------- Sound & speech ----------
 let AC = null;
@@ -1005,8 +1355,6 @@ const SFX = {
   win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, .2, 'triangle', i * .12)); },
   pop() { tone(900 + Math.random() * 400, .08, 'sine', 0, .15); },
 };
-let speaking = null;
-let ttsCap = null; (async () => { try { if (window.claude && window.claude.use) ttsCap = await window.claude.use('tts'); } catch (e) { } })();
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
 function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
 function speak(text, btn) {
@@ -1015,13 +1363,13 @@ function speak(text, btn) {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
-      Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
+      const tok = Timers.token; Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn && tok === Timers.token) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
       speechSynthesis.speak(u); return;
     } catch (e) { }
   }
-  if (ttsCap) { if (btn) btn.classList.add('on'); ttsCap.speak(text, { voice: 'airy', rate: S.settings.rate || 0.9, language: 'en' }).catch(() => { }).finally(() => btn && btn.classList.remove('on')); }
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { } try { Music.duck(false); } catch (e) { } }
 
 // ---------- Art: mascot, lanterns, pet ----------
 function pipSVG(cls = '') {
@@ -1047,7 +1395,7 @@ function lanternSVG(n, color, locked, stars) {
   <path d="M10 22 Q31 8 52 22 Q60 40 52 58 Q31 72 10 58 Q2 40 10 22Z" fill="${c}" stroke="#4a3d5c" stroke-width="2"/>
   <path d="M20 16 Q14 40 20 64 M42 16 Q48 40 42 64 M31 13 L31 67" stroke="#4a3d5c" stroke-width="1" opacity=".35" fill="none"/>
   <rect x="23" y="64" width="16" height="6" rx="2" fill="#4a3d5c"/><line x1="31" y1="70" x2="31" y2="76" stroke="#f2a33a" stroke-width="3"/>
-  <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
+  <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="ui-rounded,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
 }
 function petSVG(p, cls = '') {
   const col = PET_COLORS.find(c => c.id === p.color) || PET_COLORS[0];
@@ -1074,18 +1422,31 @@ function petSVG(p, cls = '') {
 }
 
 // ---------- Helpers ----------
+// Every timeout/interval tied to a screen goes through Timers. Navigation bumps the token and clears them,
+// so a delayed "next question", spoken line or game tick can never fire on the wrong screen.
+const Timers = {
+  token: 0, outs: new Set(), ints: new Set(),
+  later(fn, ms) { const tok = this.token; const id = setTimeout(() => { this.outs.delete(id); if (tok === this.token) fn(); }, ms); this.outs.add(id); return id; },
+  every(fn, ms) { const tok = this.token; const id = setInterval(() => { if (tok === this.token) fn(); else clearInterval(id); }, ms); this.ints.add(id); return id; },
+  clear(id) { clearTimeout(id); clearInterval(id); this.outs.delete(id); this.ints.delete(id); },
+  reset() { this.token++; this.outs.forEach(clearTimeout); this.ints.forEach(clearInterval); this.outs.clear(); this.ints.clear(); },
+};
+const isHidden = () => document.visibilityState === 'hidden';
 const $ = sel => document.querySelector(sel);
 const app = () => document.getElementById('app');
 function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
-function addCoins(n) { S.coins += n; if (n > 0) S.totalCoins += n; }
-function modal(html, onClick) {
-  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
-  m.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (e.target === m) { m.remove(); return; } if (!b) return; const r = onClick ? onClick(b.dataset.m, b, m) : null; if (r !== false) m.remove(); });
+function addCoins(n) { S.coins = Math.max(0, S.coins + n); if (n > 0) S.totalCoins += n; }
+// Modals belong to the screen that opened them and close on navigation. A modal acts at most once.
+function modal(html, onClick, opts = {}) {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+  let done = false;
+  m.addEventListener('click', e => { if (done) return; const b = e.target.closest('[data-m]'); if (e.target === m) { if (opts.sticky) return; done = true; m.remove(); return; } if (!b) return; done = true; const r = onClick ? onClick(b.dataset.m, b, m) : null; if (r === false) done = false; else m.remove(); });
   document.body.appendChild(m); return m;
 }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.remove()); }
 function confirmBuy(name, e, price, then) {
   if (S.coins < price) { modal(`<div class="bigemoji">${e}</div><h3>${esc(name)}</h3><p style="font-size:20px">You need <b>${price - S.coins}</b> more 🪙.<br>Finish lessons to earn coins!</p><button class="btn" data-m="ok">OK</button>`); SFX.bad(); return; }
-  modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { S.coins -= price; SFX.coin(); then(); save(); checkTrophies(); render(); } });
+  modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { if (!spendCoins(S, price)) { SFX.bad(); return; } SFX.coin(); then(); save(); checkTrophies(); render(); } });
 }
 function confetti() {
   const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
@@ -1096,27 +1457,36 @@ function confetti() {
 function checkTrophies() {
   const got = [];
   TROPHIES.forEach(t => { if (!S.trophies.includes(t.id) && t.test(S)) { S.trophies.push(t.id); got.push(t); } });
-  if (got.length) { setTimeout(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); save(); }
+  if (got.length) { save(); Timers.later(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); }
 }
 function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || Date.now())) / 36e5; const drop = Math.floor(hrs / 8); if (drop > 0) { p.hearts = Math.max(0, p.hearts - drop); p.lastTick = Date.now(); save(); } }
 
 // ---------- Time limit ----------
+// Learning-time counter. Grown-up screens (PIN entry and the dashboard) never count and are never interrupted,
+// so a parent can always get in to change the limit. A lesson already in progress may finish; the rest screen
+// lifts itself after midnight or when a grown-up raises/clears the limit.
+const GROWNUP_SCREENS = ['pin', 'parent'];
 setInterval(() => {
-  if (document.visibilityState !== 'visible' || cur.screen === 'parent') return;
-  if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
+  if (isHidden() || GROWNUP_SCREENS.includes(cur.screen)) return;
+  if (S.time.day !== today()) { S.time = { day: today(), sec: 0 }; save(); }
+  if (cur.screen === 'rest') { if (!timeUp()) go('home'); return; }
   S.time.sec++;
-  if (S.time.sec % 30 === 0) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
-  if (S.time.sec % 120 === 0) save();
-  if (timeUp() && !inLesson() && cur.screen !== 'rest') { stopGame(); go('rest'); }
+  if (S.time.sec % 30 === 0) save();
+  if (timeUp() && !['lesson', 'results'].includes(cur.screen)) go('rest');
 }, 1000);
 function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
 
 // ---------- Router ----------
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
-  if (speechSynthesis && speechSynthesis.cancel) try { speechSynthesis.cancel(); } catch (e) { }
-  if (timeUp() && !['parent', 'pin', 'rest', 'results'].includes(screen)) screen = 'rest';
-  stopGame(); cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync();
+  Timers.reset(); stopSpeech(); closeModals(); stopGame();
+  if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
+  if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
+  if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
+  if (screen === 'parent' && !parentAuth) { screen = 'pin'; p = {}; }
+  const allowed = ['parent', 'pin', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
+  if (timeUp() && !allowed) { screen = 'rest'; p = {}; }
+  cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync(); showSaveBanner(); showUpdateBanner();
 }
 function render() { const f = SCREENS[cur.screen]; app().innerHTML = f(cur.p); if (AFTER[cur.screen]) AFTER[cur.screen](cur.p); }
 const inLesson = () => cur.screen === 'lesson';
@@ -1151,8 +1521,8 @@ SCREENS.home = () => {
 AFTER.home = () => {
   // hold-to-open grown-up gear
   const g = $('#gear'); let t = null;
-  const start = e => { e.preventDefault(); g.style.background = 'rgba(255,255,255,.6)'; t = setTimeout(() => { g.style.background = ''; go('pin'); }, 1800); };
-  const end = () => { clearTimeout(t); g.style.background = ''; };
+  const start = e => { e.preventDefault(); g.style.background = 'rgba(255,255,255,.6)'; t = Timers.later(() => { g.style.background = ''; go('pin'); }, 1800); };
+  const end = () => { Timers.clear(t); g.style.background = ''; };
   g.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => g.addEventListener(ev, end));
   g.addEventListener('click', () => toast('Grown-ups: press and hold ⚙️'));
 };
@@ -1165,68 +1535,82 @@ SCREENS.levels = ({ subj }) => {
 };
 
 // ---------- LESSON ----------
+// L holds the whole lesson (exact questions, position and answers). It is saved after every answer, so
+// closing the app mid-lesson resumes at the same question with the same score.
 let L = null;
 const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
 const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
 function startLesson(subj, lvl) {
-  const qs = buildLesson(SUBJ[subj].levels[lvl - 1].gens(), QCOUNT);
-  L = { subj, lvl, qs, i: 0, marks: [], answered: false, typed: '' };
+  if (timeUp()) return go('rest');
+  const levels = SUBJ[subj].levels;
+  let qs;
+  try { qs = buildLesson(levels[lvl - 1].gens(), QCOUNT, levels.slice(0, lvl - 1).reverse().map(x => x.gens())); }
+  catch (e) { console.error(e); SFX.bad(); toast('🦉 Pip couldn\'t get this lantern ready. Please try another one!', 3500); return; }
+  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], answered: false, typed: '', started: Date.now() };
+  Store.saveLesson(L);
   go('lesson');
+}
+function resumeLesson() {
+  const saved = Store.loadLesson();
+  if (!saved) return false;
+  if (!validLessonSnapshot(saved, S)) { Store.clearLesson(); return false; }
+  L = Object.assign(saved, { answered: false, typed: '' });
+  if (L.marks[L.i] === true || L.marks[L.i] === false) L.i++; // the last question was already answered
+  if (L.i >= QCOUNT) { finishLesson(); return true; }
+  go('lesson', { resume: true });
+  Timers.later(() => toast(`👋 Welcome back! Picking up at question ${L.i + 1} of ${QCOUNT}.`, 2600), 300);
+  return true;
 }
 SCREENS.lesson = () => {
   const q = L.qs[L.i], s = SUBJ[L.subj];
-  const dots = L.qs.map((_, k) => `<i class="${k < L.i ? (L.marks[k] ? 'ok' : 'no') : k === L.i ? 'cur' : ''}"></i>`).join('');
+  const dots = L.qs.map((_, k) => `<i class="${k < L.i ? (L.marks[k] ? 'ok' : 'no') : k === L.i ? 'cur' : ''}" aria-hidden="true"></i>`).join('');
   let body;
   if (q.type === 'mc') {
     const n = q.choices.length;
     const isNum = q.style === 'num';
     body = `<div class="choices ${n === 3 ? 'n3' : ''}">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}">${c.label}</button>`).join('')}</div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del">⌫</button><button data-d="0">0</button><button data-d="ok" style="background:var(--moss);color:#fff">✔</button></div>`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>`;
   }
-  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit">✖️</button><div class="dots">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
+  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
-AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) setTimeout(() => speak(q.say, $('.speak')), 250); };
+AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
 function answer(ok, chosenEl) {
-  if (L.answered) return; L.answered = true;
+  if (!L || L.answered) return; L.answered = true;
   const q = L.qs[L.i]; L.marks[L.i] = ok;
+  Store.saveLesson(L);
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
+  const at = L.i, id = L.id;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>`;
-    setTimeout(nextQ, 1100);
+    Timers.later(() => nextQ(id, at), 1100);
   } else {
     SFX.bad();
     const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
     const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
     fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div><div class="center" style="margin-top:12px"><button class="btn" data-act="next">Next ➜</button></div>`;
-    if (q.explain) setTimeout(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
+    if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
 }
-function nextQ() {
-  if (cur.screen !== 'lesson') return;
+// Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
+function nextQ(id, at) {
+  if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
   L.i++; L.answered = false; L.typed = '';
-  if (L.i >= L.qs.length) finishLesson(); else render();
+  Store.saveLesson(L);
+  if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
 function finishLesson() {
-  const score = L.marks.filter(Boolean).length;
-  const pr = S.prog[L.subj];
-  const passed = score >= PASS, perfect = score === QCOUNT;
-  let coins = coinsFor(L.lvl, score) + (perfect ? PERFECT_BONUS : 0);
-  addCoins(coins); S.tickets += 1;
-  const prevBest = pr.best[L.lvl];
-  if (prevBest === undefined || score > prevBest) pr.best[L.lvl] = score;
-  let unlocked = false;
-  if (passed && L.lvl === pr.unlocked && pr.unlocked < 10) { pr.unlocked++; unlocked = true; }
-  S.history.unshift({ t: Date.now(), subj: L.subj, lvl: L.lvl, score, coins });
-  if (S.history.length > 300) S.history.length = 300;
-  save(); checkTrophies();
-  go('results', { score, coins, passed, perfect, unlocked, subj: L.subj, lvl: L.lvl });
+  const r = applyLessonResult(S, { id: L.id, subj: L.subj, lvl: L.lvl, marks: L.marks });
+  const done = { subj: L.subj, lvl: L.lvl };
+  if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
+  save(); Store.clearLesson(); checkTrophies();
+  go('results', Object.assign(done, r));
 }
 SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   const s = SUBJ[subj];
@@ -1236,7 +1620,7 @@ SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   return `<div class="result"><div class="card" style="text-align:center;padding:24px">
   ${pipSVG('mascot bob').replace('<svg', '<svg width="120" height="120"')}
   <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
-  <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
+  <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS_COINS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
   <div class="row center">
     <button class="btn amber" data-go="games">🎮 Play a game</button>
     ${unlocked ? `<button class="btn" data-start="${subj}:${lvl + 1}">Next level ➜</button>` : `<button class="btn" data-start="${subj}:${lvl}">${passed ? 'Play again' : 'Try again'} 🔁</button>`}
@@ -1257,11 +1641,11 @@ document.addEventListener('click', e => {
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l); }
-  if (cur.screen === 'lesson') {
+  if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
-    if (t.dataset.act === 'next') return nextQ();
-    if (t.dataset.act === 'quit') { modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave') go('levels', { subj: L.subj }); }); return; }
+    if (t.dataset.act === 'next') return nextQ(L.id, L.i);
+    if (t.dataset.act === 'quit') { const id = L.id, subj = L.subj; modal('<h3>Leave this lesson?</h3><p style="font-size:19px">You won\'t get coins for this one.</p><div class="row center"><button class="btn ghost" data-m="stay">Keep going</button><button class="btn rose" data-m="leave">Leave</button></div>', k => { if (k === 'leave' && L && L.id === id) { Store.clearLesson(); go('levels', { subj }); } }); return; }
     if (t.dataset.ch !== undefined && !L.answered) { const c = q.choices[+t.dataset.ch]; return answer(c.value === q.answer, t); }
     if (t.dataset.d && !L.answered) {
       const d = t.dataset.d; SFX.tap();
@@ -1274,6 +1658,42 @@ document.addEventListener('click', e => {
   if (HANDLERS[cur.screen]) HANDLERS[cur.screen](t, e);
 });
 const HANDLERS = {};
+
+// ---------- App updates (service worker) ----------
+// A new version waits until a grown-up or child taps "Update" outside a lesson; progress is saved first.
+let swWaiting = null, reloadPending = false;
+function showUpdateBanner() {
+  let b = document.getElementById('updbar');
+  const show = swWaiting && !['lesson', 'play', 'pin'].includes(cur.screen);
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'updbar'; b.className = 'updbar'; b.addEventListener('click', applyUpdate); document.body.appendChild(b); }
+  b.textContent = '✨ A new version of Lanternwood is ready. Tap to update.';
+}
+function applyUpdate() { if (!swWaiting || inLesson()) return; save(); reloadPending = true; swWaiting.postMessage({ type: 'SKIP_WAITING' }); }
+function registerSW() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = w => { if (w && navigator.serviceWorker.controller) { swWaiting = w; showUpdateBanner(); } };
+      if (reg.waiting) check(reg.waiting);
+      reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') check(w); }); });
+      document.addEventListener('visibilitychange', () => { if (!isHidden()) reg.update().catch(() => { }); });
+    }).catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadPending && !inLesson()) location.reload(); });
+  } catch (e) { }
+}
+
+// ---------- Boot ----------
+function boot() {
+  if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
+  if (BOOT.status !== 'fresh' && BOOT.status !== 'nostorage') save(); // writes migrated/normalized state (v1 copy kept separately)
+  if (BOOT.status === 'nostorage') { saveFailed = true; }
+  if (!resumeLesson()) go('home');
+  if (BOOT.message) modal(`<div class="bigemoji">🦉</div><h3>A note for grown-ups</h3><p style="font-size:18px">${esc(BOOT.message)}</p><button class="btn" data-m="ok">OK</button>`);
+  showSaveBanner();
+  registerSW();
+}
 
 // ---------- MUSIC (generated with WebAudio, no files needed) ----------
 // Tokens are eighth notes: "C5" = note, "-" = hold, "." = rest. "|" is ignored (bar marker).
@@ -1405,7 +1825,7 @@ HANDLERS.games = t => {
   const g = GAMES.find(x => x.id === id);
   if (!S.owned.games.includes(id)) { shopTab = 'games'; toast(`Buy ${g.name} in the Prize Shop first!`); return go('shop'); }
   if (S.tickets < 1) { SFX.bad(); modal(`<div class="bigemoji">🎟️</div><h3>You need a ticket!</h3><p style="font-size:20px">Finish a lesson to earn a game ticket.</p><button class="btn" data-m="ok" >OK</button>`); return; }
-  S.tickets--; save(); go('play', { id });
+  if (!spendTicket(S)) return; save(); go('play', { id });
 };
 
 // ---------- PET ----------
@@ -1457,70 +1877,118 @@ HANDLERS.village = t => {
 };
 
 // ---------- GROWN-UPS: PIN ----------
-let pinBuf = '', pinFirst = null;
+// The PIN is a simple parental gate on this device, not strong security.
+// Modes: 'enter' (normal), 'create' (no PIN yet), 'change' (only after entering the current PIN).
+// A new PIN is saved only after it is typed twice; cancelling keeps the old PIN.
+let pinBuf = '', pinFirst = null, pinFails = 0, pinLockUntil = 0, parentAuth = false;
+function resetPinEntry() { pinBuf = ''; pinFirst = null; }
+const pinMode = () => cur.p.mode === 'change' && parentAuth ? 'change' : (S.settings.pin ? 'enter' : 'create');
 SCREENS.pin = () => {
-  const setting = !S.settings.pin;
-  const label = setting ? (pinFirst ? 'Type the new PIN again' : 'Grown-ups: create a 4-digit PIN') : 'Grown-ups: enter your PIN';
-  return topbar('⚙️ Grown-ups', 'home') + `<div class="ppanel" style="max-width:420px;margin:20px auto;text-align:center"><h3>${label}</h3><div class="pin">${[0, 1, 2, 3].map(k => `<i class="${k < pinBuf.length ? 'f' : ''}"></i>`).join('')}</div>
-  <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-pd="${d}">${d}</button>`).join('')}<button data-pd="del">⌫</button><button data-pd="0">0</button><button data-go="home">✖</button></div></div>`;
+  const mode = pinMode(), locked = Date.now() < pinLockUntil;
+  const label = locked ? `Too many tries. Wait ${Math.ceil((pinLockUntil - Date.now()) / 1000)} seconds.` : mode === 'enter' ? 'Grown-ups: enter your PIN' : pinFirst ? 'Type the new PIN again' : mode === 'change' ? 'Type a NEW 4-digit PIN' : 'Grown-ups: create a 4-digit PIN';
+  const cancel = mode === 'change' ? 'parent' : 'home';
+  return topbar('⚙️ Grown-ups', cancel) + `<div class="ppanel" style="max-width:420px;margin:20px auto;text-align:center"><h3 id="pinlabel" aria-live="polite">${label}</h3><div class="pin" role="img" aria-label="${pinBuf.length} of 4 digits">${[0, 1, 2, 3].map(k => `<i class="${k < pinBuf.length ? 'f' : ''}"></i>`).join('')}</div>
+  <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-pd="${d}" ${locked ? 'disabled' : ''}>${d}</button>`).join('')}<button data-pd="del" aria-label="Delete">⌫</button><button data-pd="0" ${locked ? 'disabled' : ''}>0</button><button data-go="${cancel}" aria-label="Cancel">✖</button></div>
+  ${mode === 'change' ? '<p style="font-size:14px;color:var(--ink2)">Your current PIN stays until the new one is confirmed.</p>' : ''}</div>`;
 };
-AFTER.pin = () => { };
+AFTER.pin = () => { if (Date.now() < pinLockUntil) Timers.later(render, 1000); };
 HANDLERS.pin = t => {
-  const d = t.dataset.pd; if (d === undefined) return;
+  const d = t.dataset.pd; if (d === undefined || Date.now() < pinLockUntil) return;
   if (d === 'del') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += d;
   if (pinBuf.length === 4) {
-    const v = pinBuf; pinBuf = '';
-    if (!S.settings.pin) {
-      if (!pinFirst) { pinFirst = v; return render(); }
-      if (pinFirst === v) { S.settings.pin = v; pinFirst = null; save(); toast('PIN saved'); return go('parent'); }
-      pinFirst = null; toast('PINs did not match. Try again.'); return render();
+    const v = pinBuf; pinBuf = ''; const mode = pinMode();
+    if (mode === 'enter') {
+      if (v === S.settings.pin) { pinFails = 0; parentAuth = true; return go('parent'); }
+      pinFails++; SFX.bad(); if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; } toast('Wrong PIN'); return render();
     }
-    if (v === S.settings.pin) return go('parent');
-    SFX.bad(); toast('Wrong PIN'); return render();
+    if (!pinFirst) { pinFirst = v; return render(); }
+    if (pinFirst === v) { S.settings.pin = v; pinFirst = null; save(); parentAuth = true; toast(mode === 'change' ? 'New PIN saved ✓' : 'PIN saved ✓'); return go('parent'); }
+    pinFirst = null; toast('PINs did not match. Try again.'); return render();
   }
   render();
 };
 
 // ---------- GROWN-UPS: DASHBOARD ----------
+const pct = (c, q) => q ? Math.round(100 * c / q) + '%' : '–';
+let importPending = null;
+function downloadText(name, text, type = 'application/json') {
+  const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([text], { type }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function quarantinedKeys() { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(KEYS.corruptPrefix)) out.push(k); } } catch (e) { } return out; }
+function recoveryCopy() { try { const raw = localStorage.getItem(KEYS.preImport); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+function keepRecoveryCopy(reason) { try { localStorage.setItem(KEYS.preImport, JSON.stringify({ reason, at: Date.now(), state: S })); return true; } catch (e) { return false; } }
 SCREENS.parent = () => {
-  const h = S.history; const td = today();
-  const todayL = h.filter(x => { const d = new Date(x.t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() === td; });
-  const acc = h.length ? Math.round(100 * h.reduce((s, x) => s + x.score, 0) / (h.length * QCOUNT)) : 0;
-  const rows = SUBJECTS.map(s => { const pr = S.prog[s.key]; const hs = h.filter(x => x.subj === s.key); const a = hs.length ? Math.round(100 * hs.reduce((q, x) => q + x.score, 0) / (hs.length * QCOUNT)) : '–'; const bests = Array.from({ length: 10 }, (_, i) => pr.best[i + 1] === undefined ? '·' : pr.best[i + 1]).join(' '); return `<tr><td>${s.emoji} ${s.name}</td><td><select data-unlock="${s.key}">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${pr.unlocked === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td><td>${hs.length}</td><td>${a}${a === '–' ? '' : '%'}</td><td style="font-family:monospace;font-size:13px">${bests}</td></tr>`; }).join('');
-  const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
+  const h = S.history, st = S.stats, td = today();
+  const todayL = h.filter(x => today(new Date(x.t)) === td);
   const mins = Math.floor((S.time.day === td ? S.time.sec : 0) / 60);
+  const rows = SUBJECTS.map(s => { const pr = S.prog[s.key], b = st.bySubj[s.key]; const bests = Array.from({ length: 10 }, (_, i) => pr.best[i + 1] === undefined ? '·' : pr.best[i + 1]).join(' '); return `<tr><td>${s.emoji} ${s.name}</td><td><select data-unlock="${s.key}" aria-label="${s.name} unlocked up to">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${pr.unlocked === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td><td>${b.lessons}</td><td>${pct(b.correct, b.questions)}</td><td style="font-family:monospace;font-size:13px">${bests}</td></tr>`; }).join('');
+  const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
+  const coverage = st.capped ? `<p style="font-size:14px;color:var(--ink2)">ⓘ All-time totals before version ${APP_VERSION} were rebuilt from the 300 most recent saved lessons; any earlier lessons were not recorded, so true totals are at least this high.</p>` : st.reconstructed ? `<p style="font-size:14px;color:var(--ink2)">ⓘ Totals from before version ${APP_VERSION} were rebuilt from saved lesson history.</p>` : '';
+  const rc = recoveryCopy(); const qk = quarantinedKeys();
   return topbar('⚙️ Grown-ups<small>Progress & settings</small>', 'home') + `
-  <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b></span><span>✅ All-time lessons: <b>${h.length}</b></span><span>🎯 Overall accuracy: <b>${acc}%</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div></div>
+  <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b>${S.settings.limit ? ` of ${S.settings.limit}` : ''}</span><span>✅ All-time lessons: <b>${st.lessons}</b></span><span>🎯 All-time accuracy: <b>${pct(st.correct, st.questions)}</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div>${coverage}</div>
   <div class="ppanel"><h3>Subjects</h3><table class="ptable"><tr><th>Subject</th><th>Unlocked up to</th><th>Lessons</th><th>Accuracy</th><th>Best score, levels 1–10</th></tr>${rows}</table><p style="font-size:14px;color:var(--ink2)">Change "Unlocked up to" to skip ahead or move her back. A level unlocks automatically after 8/10 on the level before it.</p></div>
   <div class="ppanel"><h3>Settings</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));font-size:17px">
     <label>Child's name<br><input type="text" id="cname" value="${esc(S.name)}" maxlength="16"></label>
-    <label>Daily time limit<br><select id="limit">${[0, 15, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
+    <label>Daily time limit<br><select id="limit">${LIMIT_CHOICES.concat(LIMIT_CHOICES.includes(S.settings.limit) ? [] : [S.settings.limit]).map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
     <label>Read-aloud speed<br><select id="rate">${[[0.75, 'Slow'], [0.9, 'Normal'], [1.05, 'Quick']].map(([v, n]) => `<option value="${v}" ${S.settings.rate == v ? 'selected' : ''}>${n}</option>`).join('')}</select> <button class="btn small ghost" data-p="testvoice">🔊 Test</button></label>
-    <div>Music, sounds & voice<br><button class="btn small ghost" data-go="settings">🎵 Open Settings</button></div>
+    <div>Music, sounds & voice<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
   <div class="ppanel"><h3>Rewards</h3><div class="row"><span style="font-size:18px">Coins: <b>${S.coins}</b> · Tickets: <b>${S.tickets}</b></span><button class="btn small ghost" data-p="c+50">+50 🪙</button><button class="btn small ghost" data-p="c-50">−50 🪙</button><button class="btn small ghost" data-p="t+1">+1 🎟️</button><button class="btn small ghost" data-p="t-1">−1 🎟️</button><button class="btn small ghost" data-p="time0">Reset today's timer</button></div></div>
   <div class="ppanel"><h3>Recent lessons</h3><div class="hist">${hist}</div></div>
+  <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Progress is saved on this device only. Keep a backup file somewhere safe (Files, email, cloud drive). Backups never include the PIN.</p>
+  <div class="row"><button class="btn small" data-p="download">⬇️ Download backup file</button><button class="btn small ghost" data-p="backup">📋 Copy backup code</button></div>
+  <div class="row" style="margin-top:12px"><label class="btn small ghost" style="display:inline-flex;align-items:center;cursor:pointer">📂 Choose backup file<input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain" style="display:none"></label><button class="btn small ghost" data-p="restore">♻️ Restore from pasted code</button>${rc ? `<button class="btn small rose" data-p="undoimport">↩️ Undo last ${rc.reason === 'reset' ? 'reset' : 'import'} (${new Date(rc.at).toLocaleDateString()})</button>` : ''}</div>
+  <textarea id="bk" rows="3" style="width:100%;margin-top:10px;font-size:13px;border-radius:12px;border:2px solid #ead9bd;padding:8px;-webkit-user-select:text;user-select:text" placeholder="Backup code appears here, or paste one to restore"></textarea>
+  ${qk.length ? `<p style="font-size:14px;color:#7a2318">⚠️ ${qk.length} unreadable save cop${qk.length === 1 ? 'y was' : 'ies were'} kept on this device. <button class="btn small ghost" data-p="dlcorrupt">Download for support</button></p>` : ''}</div>
   <div class="ppanel"><h3>Security & reset</h3><div class="row"><button class="btn small ghost" data-p="pin">Change PIN</button><button class="btn small rose" data-p="reset">Reset ALL progress</button></div>
-  <p style="font-size:14px;color:var(--ink2)">${cloud ? 'Progress saves on this device and to your Claude account.' : 'Progress saves on this device only. Use a backup code below to keep a copy or move it to another device.'}</p></div>
-  <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Copy the backup code and keep it somewhere safe (Notes, email). On a new device, paste it here and tap Restore.</p>
-  <div class="row"><button class="btn small" data-p="backup">📋 Copy backup code</button><button class="btn small ghost" data-p="restore">♻️ Restore from code</button></div>
-  <textarea id="bk" rows="3" style="width:100%;margin-top:10px;font-size:13px;border-radius:12px;border:2px solid #ead9bd;padding:8px;-webkit-user-select:text;user-select:text" placeholder="Backup code appears here, or paste one to restore"></textarea></div>`;
+  <p style="font-size:14px;color:var(--ink2)">The PIN is a simple grown-up gate on this device, not strong security. Version ${APP_VERSION} (${BUILD_ID})${swWaiting ? ' · update ready' : ''}.</p></div>`;
 };
+function previewImport(text) {
+  const r = parseBackup(text);
+  if (!r.ok) { SFX.bad(); modal(`<div class="bigemoji">⚠️</div><h3>That backup can't be used</h3><p style="font-size:16px">${r.errors.map(esc).join('<br>')}</p><p style="font-size:14px">Nothing was changed.</p><button class="btn" data-m="ok">OK</button>`); return; }
+  const a = backupSummary(r.state), b = backupSummary(S);
+  const levels = x => x.levels.map(([k, n]) => `${SUBJ[k].emoji}${n}`).join(' ');
+  importPending = r.state;
+  modal(`<h3>Replace progress on this device?</h3><table class="ptable" style="font-size:15px"><tr><th></th><th>Backup</th><th>This device now</th></tr>
+    <tr><td>Name</td><td>${esc(a.name)}</td><td>${esc(b.name)}</td></tr><tr><td>Coins · Tickets</td><td>${a.coins} · ${a.tickets}</td><td>${b.coins} · ${b.tickets}</td></tr>
+    <tr><td>Lessons</td><td>${a.lessons}</td><td>${b.lessons}</td></tr><tr><td>Levels</td><td>${levels(a)}</td><td>${levels(b)}</td></tr>
+    <tr><td>Stickers · Games · Art</td><td>${a.stickers} · ${a.games} · ${a.gallery}</td><td>${b.stickers} · ${b.games} · ${b.gallery}</td></tr></table>
+    <p style="font-size:14px">${r.meta.exported ? `Backup made ${esc(new Date(r.meta.exported).toLocaleString())}. ` : 'Older-style backup code. '}This device's PIN is kept. You can undo this afterwards.</p>
+    <div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Replace progress</button></div>`, k => {
+    if (k !== 'yes' || !importPending) { importPending = null; return; }
+    if (!keepRecoveryCopy('import')) { toast('Not enough space to keep an undo copy. Import cancelled.', 3500); importPending = null; return; }
+    S = applyImport(S, importPending); importPending = null;
+    if (save()) toast('Progress restored ✓'); go('parent');
+  });
+}
 HANDLERS.parent = t => {
   const p = t.dataset.p; if (!p) return;
-  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n; S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; document.querySelectorAll('[data-unlock]').forEach(sel => { S.prog[sel.dataset.unlock].unlocked = +sel.value; }); save(); toast('Saved ✓'); return render(); }
+  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16); S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; save(); toast('Saved ✓'); return render(); }
+  if (p === 'kidsettings') { parentAuth = false; return go('settings'); }
   if (p === 'testvoice') { S.settings.rate = +document.getElementById('rate').value; return speak(`Hi ${S.name}! Which word rhymes with cat?`); }
-  if (p === 'c+50') { S.coins += 50; } if (p === 'c-50') { S.coins = Math.max(0, S.coins - 50); }
+  if (p === 'c+50') addCoins(50); if (p === 'c-50') S.coins = Math.max(0, S.coins - 50);
   if (p === 't+1') S.tickets++; if (p === 't-1') S.tickets = Math.max(0, S.tickets - 1);
   if (p === 'time0') S.time = { day: today(), sec: 0 };
-  if (p === 'backup') { const code = 'LW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); const ta = document.getElementById('bk'); ta.value = code; ta.select(); try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied ✓'), () => toast('Select the code and copy it')); } catch (e) { toast('Select the code and copy it'); } return; }
-  if (p === 'restore') { const raw = document.getElementById('bk').value.trim(); let data; try { data = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^LW1:/, ''))))); if (!data || !data.prog) throw 0; } catch (e) { toast('That code didn\'t work. Check it was copied fully.'); return; }
-    modal('<h3>Replace progress on this device?</h3><p>Everything here will be replaced with the backup.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Restore</button></div>', k => { if (k === 'yes') { S = migrate(data); save(); toast('Progress restored ✓'); go('parent'); } }); return; }
-  if (p === 'pin') { S.settings.pin = null; pinBuf = ''; pinFirst = null; save(); return go('pin'); }
-  if (p === 'reset') { modal('<h3>Reset everything?</h3><p>This erases all levels, coins, prizes and history. It cannot be undone.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn rose" data-m="yes">Erase everything</button></div>', k => { if (k === 'yes') { const pin = S.settings.pin; S = freshState(); S.settings.pin = pin; save(); toast('Progress reset'); go('home'); } }); return; }
+  if (p === 'pin') return go('pin', { mode: 'change' });
+  if (p === 'download') { const d = new Date(); downloadText(`lanternwood-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`, JSON.stringify(exportBackup(S, APP_VERSION), null, 1)); toast('Backup file saved ✓'); return; }
+  if (p === 'backup') { const code = backupCode(S, APP_VERSION); const ta = document.getElementById('bk'); ta.value = code; ta.select(); try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied ✓'), () => toast('Select the code and copy it')); } catch (e) { toast('Select the code and copy it'); } return; }
+  if (p === 'restore') return previewImport(document.getElementById('bk').value);
+  if (p === 'dlcorrupt') { const out = {}; quarantinedKeys().forEach(k => { try { out[k] = localStorage.getItem(k); } catch (e) { } }); downloadText('lanternwood-unreadable-saves.json', JSON.stringify(out)); return; }
+  if (p === 'undoimport') { const rc = recoveryCopy(); if (!rc) return; modal(`<h3>Undo the last ${rc.reason === 'reset' ? 'reset' : 'import'}?</h3><p>Progress goes back to how it was on ${esc(new Date(rc.at).toLocaleString())}.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn" data-m="yes">Undo</button></div>`, k => { if (k !== 'yes') return; let back; try { back = normalize(migrate(rc.state)).state; } catch (e) { toast('The undo copy could not be read.'); return; } back.settings.pin = S.settings.pin; S = back; if (save()) { try { localStorage.removeItem(KEYS.preImport); } catch (e) { } toast('Undone ✓'); } go('parent'); }); return; }
+  if (p === 'reset') { modal('<h3>Reset everything?</h3><p>This erases all levels, coins, prizes and history on this device. One undo copy is kept until the next import or reset.</p><div class="row center"><button class="btn ghost" data-m="no">Cancel</button><button class="btn rose" data-m="yes">Erase everything</button></div>', k => { if (k !== 'yes') return; keepRecoveryCopy('reset'); const pin = S.settings.pin; S = freshState(); S.settings.pin = pin; Store.clearLesson(); save(); toast('Progress reset'); go('parent'); }); return; }
   save(); render();
 };
-document.addEventListener('change', e => { if (cur.screen === 'parent' && e.target.matches('[data-unlock]')) { S.prog[e.target.dataset.unlock].unlocked = +e.target.value; save(); toast('Level access updated'); } });
+document.addEventListener('change', e => {
+  if (cur.screen !== 'parent' || !parentAuth) return;
+  if (e.target.matches('[data-unlock]')) { S.prog[e.target.dataset.unlock].unlocked = Math.max(1, Math.min(10, +e.target.value)); save(); toast('Level access updated'); }
+  if (e.target.id === 'bkfile' && e.target.files && e.target.files[0]) {
+    const f = e.target.files[0]; e.target.value = '';
+    if (f.size > BACKUP_MAX_BYTES) { toast('That file is too large to be a Lanternwood backup.'); return; }
+    f.text().then(previewImport, () => toast('That file could not be read.'));
+  }
+});
 
 // ---------- SETTINGS (kid-friendly, no PIN) ----------
 SCREENS.settings = () => {
@@ -1574,8 +2042,10 @@ if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschang
 
 // ---------- MINI GAMES ----------
 let G = null;
-function stopGame() { if (G) { G.dead = true; cancelAnimationFrame(G.raf); clearInterval(G.timer); G = null; } }
+function stopGame() { if (G) { G.dead = true; cancelAnimationFrame(G.raf); Timers.clear(G.timer); G = null; } }
+// Game clocks tick only while the app is visible, so switching apps pauses the game.
 function endGame(id, score, label = 'points') {
+  if (!G || G.ended) return; G.ended = true;
   const prev = S.bestGame[id] || 0; const isBest = score > prev;
   let bonus = 0; if (isBest && score > 0) { S.bestGame[id] = score; bonus = 5; addCoins(bonus); }
   save(); stopGame();
@@ -1597,7 +2067,7 @@ function floatGame({ id, seconds = 45, rounds, big = false }) {
   let round = null, roundEnds = 0, floaters = [], lastSpawn = 0;
   const newRound = () => { round = rounds(); roundEnds = performance.now() + 15000; $('#gtarget').innerHTML = round.title; speak(round.say || round.title); floaters.forEach(f => f.el.remove()); floaters = []; };
   newRound();
-  G.timer = setInterval(() => { st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
   const W = () => ga.clientWidth, H = () => ga.clientHeight;
   function spawn() {
     const good = R.chance(0.45); const item = good ? R.pick(round.good) : R.pick(round.bad);
@@ -1656,12 +2126,12 @@ function sortGame() {
   const avail = sets.filter((s, i) => i === 1 || (i === 2 && lv >= 4) || (i === 0 && lv >= 3) || (i === 3 && lv >= 5));
   let set, item, bins, streak = 0;
   ga.insertAdjacentHTML('beforeend', '<div class="sortitem" id="si"></div><div class="sortbins" id="sb"></div>');
-  function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'arctic (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
+  function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'polar (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
   function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; }
   newSet(); newItem();
-  $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
+  $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || !G || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
   $('#gt').textContent = t;
-  G.timer = setInterval(() => { t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
@@ -1688,7 +2158,7 @@ function paintGame() {
     if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
     tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
   });
-  G.timer = setInterval(() => { secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {
@@ -1709,9 +2179,7 @@ function thenGame() {
 (function(){const s=document.getElementById('bgstars');let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 for(let i=0;i<14;i++){const x=Math.random()*100,y=60+Math.random()*38;h+=`<circle cx="${x}%" cy="${y}%" r="2.5" fill="#ffe08a"><animate attributeName="opacity" values="0;1;0" dur="${(3+Math.random()*4).toFixed(1)}s" begin="${(Math.random()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 s.innerHTML=h;})();
-go('home');
-// Offline support when hosted on its own site (GitHub Pages); skipped inside Claude
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.(ai|com)|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+boot();
 </script>
 </body>
 </html>

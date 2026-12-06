@@ -1,8 +1,8 @@
 // Lanternwood offline cache. GENERATED: build.py fills in the version and asset list. Edit src/sw.template.js.
-const VERSION = '94c50f56a6';
+const VERSION = 'd160bd4c5c';
 const PREFIX = 'lanternwood-';
 const CACHE = PREFIX + VERSION;
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./art/pip_cheer.webp", "./art/pip_count.webp", "./art/pip_hello.webp", "./art/region_art.webp", "./art/region_health.webp", "./art/region_history.webp", "./art/region_math.webp", "./art/region_reading.webp", "./art/region_science.webp"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => {

@@ -52,6 +52,7 @@ jobs:
           mkdir _site
           cp index.html sw.js manifest.webmanifest .nojekyll _site/
           cp -r icons _site/
+          if [ -d art ]; then cp -r art _site/; fi
       - uses: actions/upload-pages-artifact@v3
       - id: deployment
         uses: actions/deploy-pages@v4

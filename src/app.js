@@ -98,6 +98,8 @@ function pipSVG(cls = '') {
   <rect x="92" y="68" width="16" height="20" rx="6" fill="#ffcf5c" stroke="#c98f1f" stroke-width="2"/><rect x="95" y="72" width="10" height="12" rx="4" fill="#fff6c7"/>
   <path d="M46 108 l-4 6 M50 108 l0 7 M54 108 l4 6 M66 108 l-4 6 M70 108 l0 7 M74 108 l4 6" stroke="#f2a33a" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
+// Painted Pip when the art file exists, else the drawn one
+function pipArt(name, cls, size) { return ART_FILES.includes(name) ? `<img class="${cls} pipimg" src="art/${name}.webp" alt="Pip the owl" decoding="async"${size ? ` width="${size}" height="${size}"` : ''}>` : (size ? pipSVG(cls).replace('<svg', `<svg width="${size}" height="${size}"`) : pipSVG(cls)); }
 function lanternSVG(n, color, locked, stars) {
   const c = locked ? '#b9aec6' : color;
   return `<svg class="lan" viewBox="0 0 62 76"><line x1="31" y1="0" x2="31" y2="8" stroke="#7a5c3e" stroke-width="2"/><rect x="21" y="7" width="20" height="6" rx="2" fill="#4a3d5c"/>
@@ -228,7 +230,7 @@ SCREENS.home = () => {
   return `<div class="topbar"><div class="title">${esc(S.name)}'s Lanternwood<small>A magical place to learn</small></div>
     <span class="pill"><span class="ico">🪙</span>${S.coins}</span><span class="pill"><span class="ico">🎟️</span>${S.tickets}</span>
     <button class="iconbtn gear" id="gear" aria-label="Grown-ups (hold)">⚙️</button></div>
-  <div class="hero">${pipSVG('mascot bob')}<div class="bubble">${R.pick(GREETS(esc(S.name)))}</div></div>
+  <div class="hero">${pipArt('pip_hello', 'mascot bob')}<div class="bubble">${R.pick(GREETS(esc(S.name)))}</div></div>
   ${suggest}<div class="grid subjects">${subj}</div>
   <div class="sectionh">✨ Fun Zone</div>
   <div class="grid treats">
@@ -391,7 +393,7 @@ SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   const msg = perfect ? 'PERFECT! Every single one!' : passed ? 'You did it!' : 'Good practice!';
   const sub = unlocked ? `🏮 You lit up <b>Level ${lvl + 1}</b>!` : passed ? 'Lantern still glowing bright!' : `Get ${PASS} right to light the next lantern. You can do it!`;
   return `<div class="result"><div class="card" style="text-align:center;padding:24px">
-  ${pipSVG('mascot bob').replace('<svg', '<svg width="120" height="120"')}
+  ${pipArt(passed ? 'pip_cheer' : 'pip_hello', 'mascot bob', 140)}
   <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
   <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS_COINS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
   <div class="row center">

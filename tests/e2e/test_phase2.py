@@ -39,6 +39,7 @@ def test_guided_practice_must_be_solved_but_cannot_fail(make_app):
 def test_hint_and_try_one_like_it_are_assisted_and_never_change_the_score(make_app):
     a = make_app().open()
     lesson_with(a, 'addQ(20,{minA:5})')
+    skill = a.js('L.qs[0].skill')  # add10 or add20 depending on the random sum
     a.page.click('[data-act=hint]')
     assert a.page.is_visible('#hintbox .lframe') and a.js('L.hinted[0]') is True
     q = a.q(); wrong = [i for i, v in enumerate(q['c']) if v != q['a']][0]
@@ -54,7 +55,7 @@ def test_hint_and_try_one_like_it_are_assisted_and_never_change_the_score(make_a
     a.page.wait_for_timeout(300)
     assert a.screen() == 'results' and a.js('S.history[0].score') == 9
     assert a.js("S.daily[today()].hinted") == 1 and a.js("S.daily[today()].first") == 9
-    assert a.js("S.skills['math.add20'].hinted") >= 1
+    assert a.js(f"S.skills['{skill}'].hinted") >= 1
     assert a.errors == []
 
 def test_hint_survives_reload(make_app):

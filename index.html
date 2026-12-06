@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lanternwood">
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="lanternwood-version" content="1.1.0 (91ed8e13fb)"><style>
+<meta name="lanternwood-version" content="1.2.0 (94c50f56a6)"><style>
 :root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
@@ -266,13 +266,47 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 .choice.right:after{content:"✓";position:absolute;top:6px;right:10px;font-size:20px;color:var(--good)}
 .choice.wrong:after{content:"✗";position:absolute;top:6px;right:10px;font-size:20px;color:var(--bad)}
 
+/* ---------- Phase 2: suggestions, region art, teaching, hints ---------- */
+.suggest{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:14px 18px}
+.suggest .se{font-size:40px}.suggest .stext{flex:1;display:flex;flex-direction:column;font-size:19px}.suggest small{color:var(--ink2);font-size:15px}
+.subj.hasart{padding-top:0}.subj .sart{display:block;width:calc(100% + 32px);margin:0 -16px 6px;height:110px;object-fit:cover;border-radius:var(--r) var(--r) 0 0}
+.subj.hasart .se{font-size:30px;margin-top:-34px;background:var(--paper);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2);position:relative;z-index:1}
+.regionbanner{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);max-height:220px}
+.regionbanner img{display:block;width:100%;height:220px;object-fit:cover}.regionbanner span{position:absolute;left:16px;bottom:12px;color:#fff;font-weight:600;font-size:26px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.teachhead{display:flex;align-items:center;gap:14px}
+.teachhead .art{width:clamp(110px,18vw,170px);height:clamp(110px,18vw,170px);flex:none;object-fit:contain;border-radius:22px}
+.teachhead .art svg{width:100%;height:100%}
+.teachhead .bubble{flex:1;background:#fff;border-radius:20px;padding:14px 18px;font-size:clamp(19px,2.8vw,24px);line-height:1.4;border:3px solid #f0dfbf}
+.teacheq{text-align:center;font-size:clamp(30px,5vw,44px);font-weight:700;margin:8px 0}
+.qbox.done{border-style:solid;border-color:var(--good);color:var(--good)}
+.lframe{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;border-radius:18px;padding:10px 12px;border:3px dashed #e8d3ae}
+.lrow{display:flex;gap:3px;align-items:flex-end}.lgap{width:12px}
+.ml{display:inline-flex;flex-direction:column;align-items:center;width:clamp(24px,4.4vw,34px);transition:transform .15s}
+.ml svg{width:100%;height:auto}.ml .mln{font-size:13px;font-weight:700;min-height:16px;color:var(--ink)}
+.ml.empty svg path{stroke-dasharray:3 3;fill:transparent}.ml.gone{opacity:.45}.ml.gone:after{content:"✗";margin-top:-38px;font-size:18px;color:var(--bad);font-weight:700}
+.ml.counted svg path{filter:drop-shadow(0 0 5px #ffd45e)}.ml.reading{transform:translateY(-6px) scale(1.18)}
+.hintcard{margin-top:12px;background:#fffbea;border:3px solid var(--amber2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hinttext{font-size:clamp(17px,2.4vw,21px);text-align:center}
+.wk{display:flex;gap:10px;align-items:flex-end;margin:12px 0 4px;min-height:110px}
+.wkday{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;flex:1}
+.wkbars{display:flex;gap:3px;align-items:flex-end;height:80px}.wkbars i{display:block;width:12px;border-radius:4px 4px 0 0;min-height:2px}
+.wl{background:var(--teal)}.wp{background:var(--rose)}.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+.report{background:#fff;color:#222;border-radius:18px;padding:22px;max-width:900px;margin:0 auto}
+.report h1{margin:6px 0}.report h2{margin:18px 0 6px;font-size:20px}
+@media print{body{background:#fff}#bgstars,.noprint,.savewarn,.updbar,.toast{display:none!important}.report{box-shadow:none;padding:0}}
+/* Calm mode and reduced motion: no decorative movement */
+body.calm *, body.calm *:before, body.calm *:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+:focus-visible{outline:4px solid var(--amber);outline-offset:3px}
+.qtext:focus,#ttext:focus{outline:none}
+
 </style>
 </head>
 <body>
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
-const APP_VERSION = '1.1.0', BUILD_ID = '91ed8e13fb';
+const APP_VERSION = '1.2.0', BUILD_ID = '94c50f56a6', ART_FILES = [];
 // ---------- Utilities ----------
 // Random source is swappable so tests can run seeded, reproducible lessons.
 function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -302,9 +336,11 @@ function MC(prompt, correct, wrongs, opts = {}) {
     type: 'mc', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '',
     choices: all.map(v => { const c = { value: String(v), label: opts.label ? opts.label(v) : esc(v) }; if (opts.sayChoice) c.say = String(opts.sayChoice(v)); return c; }),
     answer: String(correct), style: opts.style || 'word', explain: opts.explain || '', autoSay: !!opts.autoSay,
-    readChoices: opts.readChoices !== false
+    readChoices: opts.readChoices !== false, ...tagFields(opts)
   };
 }
+// Optional teaching data: skill id (for mastery tracking) and hint (for the 💡 Hint button)
+function tagFields(opts) { const t = {}; if (opts.skill) t.skill = opts.skill; if (opts.hint) t.hint = opts.hint; return t; }
 // Marks a question type whose choices must NOT be read aloud: hearing them would give the answer away
 // (e.g. "find the word you hear") or the choices sound the same (spelling choices, homophones).
 const noRead = f => (...a) => { const q = f(...a); if (q) q.readChoices = false; return q; };
@@ -319,7 +355,7 @@ function choiceSpeech(c) {
 }
 // Numeric answer typed on a number pad
 function NUM(prompt, answer, opts = {}) {
-  return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '' };
+  return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '', ...tagFields(opts) };
 }
 function stripTags(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
@@ -465,27 +501,27 @@ const THINGS = [['apples', '🍎'], ['shells', '🐚'], ['stickers', '⭐'], ['a
 
 function addQ(maxSum, opts = {}) {
   const a = R.int(opts.minA || 0, maxSum), b = R.int(opts.minB || 0, maxSum - a);
-  const ans = a + b;
-  if (opts.num) return NUM(`${a} + ${b} = ?`, ans, { say: `What is ${a} plus ${b}?` });
-  return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} plus ${b}?` });
+  const ans = a + b, t = { skill: ans <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } };
+  if (opts.num) return NUM(`${a} + ${b} = ?`, ans, { say: `What is ${a} plus ${b}?`, ...t });
+  return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} plus ${b}?`, ...t });
 }
 function subQ(max, opts = {}) {
   const a = R.int(opts.minA || 1, max), b = R.int(0, a);
-  const ans = a - b;
-  if (opts.num) return NUM(`${a} − ${b} = ?`, ans, { say: `What is ${a} minus ${b}?` });
-  return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?` });
+  const ans = a - b, t = { skill: a <= 10 ? 'math.sub10' : 'math.sub20', hint: { kind: 'sub', a, b } };
+  if (opts.num) return NUM(`${a} − ${b} = ?`, ans, { say: `What is ${a} minus ${b}?`, ...t });
+  return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?`, ...t });
 }
 function wordAdd(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(1, Math.floor(max * 0.6)), b = R.int(1, max - a);
   const p = `${n} has ${a} ${t}. ${n} gets ${b} more. How many ${t} now?`;
-  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '' });
+  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
 }
 function wordSub(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(3, max), b = R.int(1, a - 1);
   const v = R.pick(['gives away', 'eats', 'loses', 'shares']);
   const verb = (t === 'cookies' || t === 'apples' || t === 'berries') ? v : R.pick(['gives away', 'loses', 'shares']);
   const p = `${n} has ${a} ${t}. ${n} ${verb} ${b}. How many ${t} are left?`;
-  return MC(p, a - b, nearNums(a - b, 5, 0, 3), { style: 'num', visual: `<div class="bigemoji">${e}</div>` });
+  return MC(p, a - b, nearNums(a - b, 5, 0, 3), { style: 'num', visual: `<div class="bigemoji">${e}</div>`, ...(a <= 20 ? { skill: a <= 10 ? 'math.sub10' : 'math.sub20', hint: { kind: 'sub', a, b } } : {}) });
 }
 
 const MATH = [
@@ -499,16 +535,16 @@ const MATH = [
   ]},
   { title: 'Adding & Taking Away', desc: 'Add and subtract within 10', gens: () => [
     W(() => addQ(10), 3), W(() => subQ(10), 3),
-    W(() => { const a = R.int(1, 5), b = R.int(1, 5), e = R.pick(COUNT_EMOJI); return MC(`${a} + ${b} = ?`, a + b, nearNums(a + b, 5, 1, 2), { style: 'num', visual: `<div class="twogroups">${emojiGroup(a, e)}<b class="op">+</b>${emojiGroup(b, e)}</div>`, say: `What is ${a} plus ${b}?` }); }, 2),
+    W(() => { const a = R.int(1, 5), b = R.int(1, 5), e = R.pick(COUNT_EMOJI); return MC(`${a} + ${b} = ?`, a + b, nearNums(a + b, 5, 1, 2), { style: 'num', visual: `<div class="twogroups">${emojiGroup(a, e)}<b class="op">+</b>${emojiGroup(b, e)}</div>`, say: `What is ${a} plus ${b}?`, skill: 'math.add10', hint: { kind: 'add', a, b } }); }, 2),
     W(() => wordAdd(10)), W(() => wordSub(10)),
-    W(() => { const t = 10, a = R.int(0, 10); return MC(`${a} + ? = 10`, t - a, nearNums(t - a, 5, 0, 2), { style: 'num', say: `${a} plus what number makes 10?` }); }),
+    W(() => { const t = 10, a = R.int(0, 10); return MC(`${a} + ? = 10`, t - a, nearNums(t - a, 5, 0, 2), { style: 'num', say: `${a} plus what number makes 10?`, skill: 'math.missing', hint: { kind: 'missing', a, total: t } }); }),
   ]},
   { title: 'Number Friends to 20', desc: 'Add & subtract within 20, missing numbers', gens: () => [
     W(() => addQ(20, { minA: 3 }), 2), W(() => subQ(20, { minA: 8 }), 2),
     W(() => addQ(20, { minA: 5, num: true })), W(() => subQ(20, { minA: 10, num: true })),
-    W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?` }); }, 2),
+    W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?`, skill: 'math.missing', hint: { kind: 'missing', a, total: s } }); }, 2),
     W(() => wordAdd(20)), W(() => wordSub(20)),
-    W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?` }); }),
+    W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?`, skill: 'math.add20', hint: { kind: 'add', a: 10, b: d } }); }),
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
     W(() => { const t = R.int(1, 9), o = R.int(0, 9); return MC('What number do the blocks show?', t * 10 + o, [o * 10 + t, t * 10 + o + 10, t + o].filter(x => x !== t * 10 + o), { style: 'num', visual: tenBlocks(t, o), explain: `Each long rod is 10. ${t} tens and ${o} ones make ${t * 10 + o}.` }); }, 3),
@@ -560,6 +596,42 @@ const MATH = [
     W(() => { const a = R.int(2, 10), b = R.int(2, 10); return NUM(`${a} × ${b} = ?`, a * b, { say: `What is ${a} times ${b}?` }); }),
   ]},
 ];
+
+// ---------- Teaching visuals (Phase 2 pilot: adding & taking away) ----------
+// Lanterns laid out in rows of ten, split into fives (like a ten frame) so she can see 5s and 10s.
+function miniLantern(fill, cls, i) {
+  return `<span class="ml ${cls}" data-i="${i}"><svg viewBox="0 0 28 36" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="4" stroke="#7a5c3e" stroke-width="1.5"/><rect x="9" y="3" width="10" height="3" rx="1" fill="#4a3d5c"/><path d="M5 10 Q14 3 23 10 Q27 19 23 28 Q14 34 5 28 Q1 19 5 10Z" fill="${fill}" stroke="#4a3d5c" stroke-width="1.5"/><rect x="10" y="29" width="8" height="3" rx="1" fill="#4a3d5c"/></svg><b class="mln"></b></span>`;
+}
+// kind 'add': a gold + b purple. 'sub': a lanterns, the last b are blown out. 'missing': a gold + empty spots up to total.
+function lanternFrame(hint) {
+  const items = [];
+  if (hint.kind === 'add') { for (let i = 0; i < hint.a; i++) items.push(['#f4b942', 'gold']); for (let i = 0; i < hint.b; i++) items.push(['#9b72cf', 'purple']); }
+  else if (hint.kind === 'sub') { for (let i = 0; i < hint.a; i++) items.push(i < hint.a - hint.b ? ['#f4b942', 'gold'] : ['#d8d2e0', 'gone']); }
+  else { for (let i = 0; i < hint.total; i++) items.push(i < hint.a ? ['#f4b942', 'gold'] : ['transparent', 'empty']); }
+  let html = '<div class="lframe" aria-hidden="true">';
+  for (let r = 0; r < items.length; r += 10) {
+    html += '<div class="lrow">' + items.slice(r, r + 10).map(([f, c], j) => (j === 5 ? '<span class="lgap"></span>' : '') + miniLantern(f, c, r + j + 1)).join('') + '</div>';
+  }
+  return html + '</div>';
+}
+function hintText(h) {
+  if (h.kind === 'add') { const big = Math.max(h.a, h.b), small = Math.min(h.a, h.b); return h.a + h.b > 10 ? `${h.a} gold and ${h.b} purple. Start at the bigger number, ${big}, and count on ${small} more!` : `Count all the lanterns: ${h.a} gold and ${h.b} purple.`; }
+  if (h.kind === 'sub') return `Start with ${h.a} lanterns. ${h.b} blew out. Count the ones still glowing.`;
+  return `You have ${h.a} lanterns. How many more to make ${h.total}? Count the empty spots.`;
+}
+// A practice question just like q (same kind and size), for "Try one like it". Never counts toward the score.
+function similarQ(q, tries = 0) {
+  const h = q.hint, big = /20$/.test(q.skill || '') || (h.total || h.a + (h.b || 0)) > 10, max = big ? 20 : 10;
+  let nq;
+  if (h.kind === 'add') { const a = R.int(big ? 4 : 1, max - 2), b = R.int(1, max - a); nq = { a, b, ans: a + b, p: `${a} + ${b} = ?`, say: `What is ${a} plus ${b}?` }; }
+  else if (h.kind === 'sub') { const a = R.int(big ? 11 : 3, max), b = R.int(1, a - 1); nq = { a, b, ans: a - b, p: `${a} − ${b} = ?`, say: `What is ${a} minus ${b}?` }; }
+  else { const total = R.int(big ? 11 : 5, max), a = R.int(1, total - 1); nq = { a, total, ans: total - a, p: `${a} + ? = ${total}`, say: `${a} plus what number makes ${total}?` }; }
+  const hint = h.kind === 'missing' ? { kind: 'missing', a: nq.a, total: nq.total } : { kind: h.kind, a: nq.a, b: nq.b };
+  const out = MC(nq.p, nq.ans, nearNums(nq.ans, 5, 0, 2), { style: 'num', say: nq.say, skill: q.skill, hint, n: 3 });
+  out.practice = true;
+  if ((out.prompt === q.prompt) && tries < 5) return similarQ(q, tries + 1);
+  return out;
+}
 
 // ---------- READING ----------
 const BEGIN = {
@@ -961,12 +1033,12 @@ const HISTORY = [
 
 // ---------- CATALOG: subjects, prizes, trophies (no DOM; shared by app and tests) ----------
 const SUBJECTS = [
-  { key: 'reading', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
-  { key: 'math', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
-  { key: 'science', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
-  { key: 'art', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
-  { key: 'health', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
-  { key: 'history', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
+  { key: 'reading', region: 'Reading Grove', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
+  { key: 'math', region: 'Crystal Caverns', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
+  { key: 'science', region: 'Science Hollow', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
+  { key: 'art', region: 'Rainbow Gardens', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
+  { key: 'health', region: 'Wellness Meadow', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
+  { key: 'history', region: 'Time Tower', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
 ];
 const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
 const PASS = 8, QCOUNT = 10;
@@ -1044,17 +1116,18 @@ function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 
 
 function emptyStats() {
   const bySubj = {}; SUBJECT_KEYS.forEach(k => bySubj[k] = { lessons: 0, questions: 0, correct: 0, passed: 0 });
-  return { lessons: 0, questions: 0, correct: 0, passed: 0, perfect: 0, bySubj, reconstructed: false, since: Date.now() };
+  return { lessons: 0, questions: 0, correct: 0, passed: 0, perfect: 0, hinted: 0, firstOk: 0, firstQ: 0, bySubj, reconstructed: false, capped: false, since: Date.now() };
 }
 function freshState() {
   const prog = {}; SUBJECT_KEYS.forEach(k => prog[k] = { unlocked: 1, best: {} });
   return {
     v: SCHEMA_VERSION, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
-    stats: emptyStats(), rewarded: [],
+    stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
-    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' },
+    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
+      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -1140,7 +1213,7 @@ function normalize(input, { strict = false } = {}) {
   else if (!isObj(st)) { note('stats invalid'); s.stats = statsFromHistory(s.history); }
   else {
     const n = (v, l) => int(v, 0, 1e8, 0, `stats.${l}`);
-    s.stats = { lessons: n(st.lessons, 'lessons'), questions: n(st.questions, 'questions'), correct: n(st.correct, 'correct'), passed: n(st.passed, 'passed'), perfect: n(st.perfect, 'perfect'), bySubj: {}, reconstructed: bool(st.reconstructed, false, 'stats.reconstructed'), capped: bool(st.capped, false, 'stats.capped'), since: num(st.since, 0, 1e14, Date.now(), 'stats.since') };
+    s.stats = { lessons: n(st.lessons, 'lessons'), questions: n(st.questions, 'questions'), correct: n(st.correct, 'correct'), passed: n(st.passed, 'passed'), perfect: n(st.perfect, 'perfect'), hinted: n(st.hinted, 'hinted'), firstOk: n(st.firstOk, 'firstOk'), firstQ: n(st.firstQ, 'firstQ'), bySubj: {}, reconstructed: bool(st.reconstructed, false, 'stats.reconstructed'), capped: bool(st.capped, false, 'stats.capped'), since: num(st.since, 0, 1e14, Date.now(), 'stats.since') };
     if (s.stats.correct > s.stats.questions) { note('stats.correct > questions'); s.stats.correct = s.stats.questions; }
     for (const k of SUBJECT_KEYS) { const b = isObj(st.bySubj) ? st.bySubj[k] : undefined; const bb = isObj(b) ? b : {}; s.stats.bySubj[k] = { lessons: n(bb.lessons, k), questions: n(bb.questions, k), correct: n(bb.correct, k), passed: n(bb.passed, k) }; if (s.stats.bySubj[k].correct > s.stats.bySubj[k].questions) { note(`stats.${k} correct > questions`); s.stats.bySubj[k].correct = s.stats.bySubj[k].questions; } }
   }
@@ -1185,7 +1258,41 @@ function normalize(input, { strict = false } = {}) {
     lessonMusic: ['normal', 'quiet', 'off'].includes(t.lessonMusic) ? t.lessonMusic : (t.lessonMusic !== undefined && note('settings.lessonMusic invalid'), D.lessonMusic),
     gameMusic: bool(t.gameMusic, D.gameMusic, 'settings.gameMusic'), sfx: bool(t.sfx, D.sfx, 'settings.sfx'), sfxVol: num(t.sfxVol, 0, 1, D.sfxVol, 'settings.sfxVol'),
     autoRead: bool(t.autoRead, D.autoRead, 'settings.autoRead'), voice: str(t.voice, 120, '', 'settings.voice'),
+    teach: ['first', 'always', 'off'].includes(t.teach) ? t.teach : (t.teach !== undefined && note('settings.teach invalid'), D.teach),
+    reviewOn: bool(t.reviewOn, D.reviewOn, 'settings.reviewOn'),
+    reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
+    gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),
+    calm: bool(t.calm, D.calm, 'settings.calm'), relaxedGames: bool(t.relaxedGames, D.relaxedGames, 'settings.relaxedGames'),
   };
+  // Phase 2 additions (optional): skills, daily log, assignment, teaching intros seen
+  s.skills = {};
+  if (input.skills !== undefined && !isObj(input.skills)) note('skills invalid');
+  const sk = ownKeys(input.skills);
+  if (sk.length > 400) note('too many skills');
+  for (const id of sk.slice(0, 400)) {
+    const k = input.skills[id];
+    if (!/^[a-z]+\.[A-Za-z0-9]+$/.test(id) || id.length > 40 || !isObj(k)) { note('skill invalid'); continue; }
+    const ki = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : (note(`skills.${id} invalid`), 0);
+    const recent = typeof k.recent === 'string' && /^[01h]{0,10}$/.test(k.recent) ? k.recent : (note(`skills.${id}.recent invalid`), '');
+    s.skills[id] = { n: ki(k.n, 1e7), ok: ki(k.ok, 1e7), hinted: ki(k.hinted, 1e7), recent, last: ki(k.last, 1e14), mastered: ki(k.mastered, 1e14), stage: ki(k.stage, 10), due: ki(k.due, 1e14) };
+    if (s.skills[id].ok > s.skills[id].n) { note(`skills.${id} ok > n`); s.skills[id].ok = s.skills[id].n; }
+  }
+  s.daily = {};
+  if (input.daily !== undefined && !isObj(input.daily)) note('daily invalid');
+  const dk = ownKeys(input.daily);
+  if (dk.length > 400) note('daily too long');
+  for (const day of dk.slice(-400)) {
+    const d = input.daily[day];
+    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(day) || !isObj(d)) { note('daily entry invalid'); continue; }
+    const out = {}; for (const f of ['learn', 'play', 'other', 'lessons', 'q', 'first', 'hinted']) { const v = d[f] === undefined ? 0 : d[f]; out[f] = Number.isInteger(v) && v >= 0 && v <= 1e6 ? v : (note(`daily.${f} invalid`), 0); }
+    s.daily[day] = out;
+  }
+  const as = input.assignment;
+  s.assignment = (as === null || as === undefined) ? null : (isObj(as) && SUBJECT_KEYS.includes(as.subj) && Number.isInteger(as.lvl) && as.lvl >= 1 && as.lvl <= 10
+    ? { subj: as.subj, lvl: as.lvl, set: num(as.set, 0, 1e14, Date.now(), 'assignment.set'), doneDay: typeof as.doneDay === 'string' && as.doneDay.length <= 12 ? as.doneDay : null }
+    : (note('assignment invalid'), null));
+  s.seenTeach = input.seenTeach === undefined ? [] : (Array.isArray(input.seenTeach) && input.seenTeach.length <= 100 && input.seenTeach.every(x => typeof x === 'string' && x.length <= 40) ? input.seenTeach.slice() : (note('seenTeach invalid'), []));
+  s.trackingSince = num(input.trackingSince, 0, 1e14, Date.now(), 'trackingSince');
   const tm = isObj(input.time) ? input.time : {};
   s.time = { day: typeof tm.day === 'string' && tm.day.length <= 12 ? tm.day : today(), sec: int(tm.sec, 0, 200000, 0, 'time.sec') };
   s.updated = num(input.updated, 0, 1e14, Date.now(), 'updated');
@@ -1359,6 +1466,116 @@ function backupSummary(s) {
   return { name: s.name, coins: s.coins, tickets: s.tickets, lessons: s.stats.lessons, levels: SUBJECT_KEYS.map(k => [k, s.prog[k].unlocked]), stickers: Object.keys(s.stickers).length, games: s.owned.games.length, gallery: s.gallery.length };
 }
 
+// ---------- SKILLS: mastery, spaced review, recommendations, daily log (no DOM) ----------
+// Every question belongs to a skill: either a fine-grained one set by its generator (e.g. 'math.add10')
+// or its level ('math.L4'). Only FIRST, UNASSISTED answers in real lessons count toward mastery;
+// hinted answers are recorded separately; practice questions never change mastery.
+
+const SKILL_INFO = {
+  'math.add10': { name: 'Adding within 10', subj: 'math', lvl: 2 },
+  'math.sub10': { name: 'Taking away within 10', subj: 'math', lvl: 2 },
+  'math.missing': { name: 'Missing numbers (? + 3 = 8)', subj: 'math', lvl: 3 },
+  'math.add20': { name: 'Adding within 20', subj: 'math', lvl: 3 },
+  'math.sub20': { name: 'Taking away within 20', subj: 'math', lvl: 3 },
+};
+const RECENT_LEN = 10, MASTER_RECENT = 8, MASTER_MIN = 8, WEAK_MIN = 5, WEAK_BELOW = 0.6;
+const DAY_MS = 864e5, DAILY_KEEP = 120;
+const levelSkill = (subj, lvl) => `${subj}.L${lvl}`;
+function skillInfo(id) {
+  if (SKILL_INFO[id]) return SKILL_INFO[id];
+  const m = /^([a-z]+)\.L(\d+)$/.exec(id); if (!m) return null;
+  const s = SUBJECTS.find(x => x.key === m[1]); if (!s) return null;
+  const lvl = +m[2]; return { name: `${s.name} ${lvl}: ${s.levels[lvl - 1].title}`, subj: m[1], lvl };
+}
+function emptySkill() { return { n: 0, ok: 0, hinted: 0, recent: '', last: 0, mastered: 0, stage: 0, due: 0 }; }
+const recentOk = r => (r.match(/1/g) || []).length;
+
+// Records one finished lesson's question outcomes. outcomes: [{skill, ok, hinted}]
+// Returns ids of skills newly mastered in this lesson.
+function recordSkillOutcomes(state, subj, lvl, outcomes, now = Date.now()) {
+  const days = reviewDays(state);
+  const touched = {}; const newly = [];
+  for (const o of outcomes) {
+    const id = o.skill || levelSkill(subj, lvl);
+    const k = state.skills[id] || (state.skills[id] = emptySkill());
+    k.n++; if (o.ok && !o.hinted) k.ok++; if (o.hinted) k.hinted++;
+    k.recent = (k.recent + (o.hinted ? 'h' : o.ok ? '1' : '0')).slice(-RECENT_LEN); k.last = now;
+    (touched[id] = touched[id] || []).push(o);
+  }
+  for (const [id, os] of Object.entries(touched)) {
+    const k = state.skills[id];
+    const wasDue = k.mastered && k.due && k.due <= now;
+    if (!k.mastered && k.n >= MASTER_MIN && recentOk(k.recent) >= MASTER_RECENT) {
+      k.mastered = now; k.stage = 0; k.due = now + days[0] * DAY_MS; newly.push(id);
+    } else if (wasDue) {
+      // A review: did well → wait longer next time; struggled → review again soon. Never un-masters.
+      const good = os.filter(o => o.ok && !o.hinted).length / os.length >= 0.8;
+      k.stage = good ? Math.min(k.stage + 1, days.length) : 0;
+      k.due = now + (k.stage < days.length ? days[k.stage] : days[days.length - 1] * 3) * DAY_MS;
+    }
+  }
+  return newly;
+}
+function reviewDays(state) { const d = state.settings.reviewDays; return Array.isArray(d) && d.length ? d : [1, 3, 7]; }
+function skillStatus(k, now = Date.now()) {
+  if (!k || !k.n) return 'new';
+  const acc = k.recent.length ? recentOk(k.recent) / k.recent.length : 0;
+  if (k.n >= WEAK_MIN && acc < WEAK_BELOW) return 'practice';
+  if (k.mastered) return k.due && k.due <= now ? 'review' : 'mastered';
+  return 'learning';
+}
+// Pip's suggestion for what to do next. Order: grown-up's assignment, a skill that needs practice,
+// a review that is due. Only suggests levels that are unlocked.
+function recommendation(state, now = Date.now()) {
+  const a = state.assignment;
+  if (a && SUBJECT_KEYS.includes(a.subj) && !(a.doneDay && a.doneDay === today(new Date(now)))) {
+    const lvl = Math.min(a.lvl, state.prog[a.subj].unlocked);
+    return { kind: 'assigned', subj: a.subj, lvl, label: `${SUBJECTS.find(s => s.key === a.subj).name} level ${lvl}`, why: 'A grown-up picked this for today' };
+  }
+  if (state.settings.reviewOn === false) return null;
+  const items = Object.entries(state.skills).map(([id, k]) => ({ id, k, info: skillInfo(id), st: skillStatus(k, now) })).filter(x => x.info && x.info.lvl <= state.prog[x.info.subj].unlocked);
+  const weak = items.filter(x => x.st === 'practice').sort((x, y) => recentOk(x.k.recent) / x.k.recent.length - recentOk(y.k.recent) / y.k.recent.length)[0];
+  if (weak) return { kind: 'practice', subj: weak.info.subj, lvl: weak.info.lvl, skill: weak.id, label: weak.info.name, why: 'Some extra practice will help' };
+  const due = items.filter(x => x.st === 'review').sort((x, y) => x.k.due - y.k.due)[0];
+  if (due) return { kind: 'review', subj: due.info.subj, lvl: due.info.lvl, skill: due.id, label: due.info.name, why: 'Time for a quick review' };
+  return null;
+}
+
+// ---- Daily log: learning vs game vs other time, lessons, first-try accuracy ----
+function dayEntry(state, day = today()) {
+  const d = state.daily[day] || (state.daily[day] = { learn: 0, play: 0, other: 0, lessons: 0, q: 0, first: 0, hinted: 0 });
+  const keys = Object.keys(state.daily);
+  if (keys.length > DAILY_KEEP) keys.sort((x, y) => dayNum(x) - dayNum(y)).slice(0, keys.length - DAILY_KEEP).forEach(k => delete state.daily[k]);
+  return d;
+}
+function dayNum(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }
+function logLesson(state, outcomes, now = Date.now()) {
+  const d = dayEntry(state, today(new Date(now))); d.lessons++; d.q += outcomes.length;
+  d.first += outcomes.filter(o => o.ok && !o.hinted).length; d.hinted += outcomes.filter(o => o.hinted).length;
+  state.stats.hinted = (state.stats.hinted || 0) + outcomes.filter(o => o.hinted).length;
+  state.stats.firstOk = (state.stats.firstOk || 0) + outcomes.filter(o => o.ok && !o.hinted).length;
+  state.stats.firstQ = (state.stats.firstQ || 0) + outcomes.length;
+}
+function weekSummary(state, now = Date.now()) {
+  const days = []; for (let i = 6; i >= 0; i--) { const t = new Date(now - i * DAY_MS); const k = today(t); days.push({ key: k, date: t, ...(state.daily[k] || { learn: 0, play: 0, other: 0, lessons: 0, q: 0, first: 0, hinted: 0 }) }); }
+  const sum = f => days.reduce((s, d) => s + (d[f] || 0), 0);
+  return { days, learnMin: Math.round(sum('learn') / 60), playMin: Math.round(sum('play') / 60), otherMin: Math.round(sum('other') / 60), lessons: sum('lessons'), q: sum('q'), first: sum('first'), hinted: sum('hinted') };
+}
+const lanternsLit = state => SUBJECT_KEYS.reduce((n, k) => n + Object.values(state.prog[k].best).filter(b => b >= PASS_SCORE).length, 0);
+
+// Plain-text CSV of lesson history and the past week, for the grown-up's report download.
+function reportCSV(state, now = Date.now()) {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [['Lanternwood progress report', state.name, new Date(now).toISOString().slice(0, 10)].map(q).join(','), '',
+    ['Day', 'Learning minutes', 'Game minutes', 'Other minutes', 'Lessons', 'Questions', 'Right first try', 'With a hint'].map(q).join(',')];
+  for (const d of weekSummary(state, now).days) rows.push([d.key, Math.round(d.learn / 60), Math.round(d.play / 60), Math.round(d.other / 60), d.lessons, d.q, d.first, d.hinted].join(','));
+  rows.push('', ['Skill', 'Status', 'Answered', 'Right first try (no hint)', 'With a hint', 'Last practiced'].map(q).join(','));
+  for (const [id, k] of Object.entries(state.skills)) { const info = skillInfo(id); if (!info) continue; rows.push([q(info.name), skillStatus(k, now), k.n, k.ok, k.hinted, k.last ? new Date(k.last).toISOString().slice(0, 10) : ''].join(',')); }
+  rows.push('', ['Date', 'Subject', 'Level', 'Score', 'Coins'].map(q).join(','));
+  for (const h of state.history) rows.push([new Date(h.t).toISOString().slice(0, 16).replace('T', ' '), h.subj, h.lvl, h.score, h.coins].join(','));
+  return rows.join('\n');
+}
+
 // ================= Lanternwood app (DOM, screens, lessons) =================
 // ---------- State & saving (uses core.js) ----------
 let storageObj = null; try { storageObj = window.localStorage; } catch (e) { }
@@ -1401,6 +1618,8 @@ const SFX = {
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
 function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
 function speak(text, btn) {
+  // Tapping a speaker button while it is talking stops it
+  if (btn && btn.classList.contains('on')) { stopSpeech(); btn.classList.remove('on'); return; }
   text = stripTags(text).replace(/_+/g, ' blank ').replace(/🔊/g, '');
   if ('speechSynthesis' in window) {
     try {
@@ -1414,19 +1633,21 @@ function speak(text, btn) {
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
 // Speaks lines one after another, lighting up each line's element while it is read.
 // A watchdog keeps it moving if a device never reports the end of an utterance (or has no voice).
-function speakLines(lines, btn) {
+function speakLines(lines, btn, opts = {}) {
   stopSpeech();
+  const minMs = opts.minMs || 800;
+  lines.forEach(l => { if (!l.els) l.els = l.el ? [l.el] : []; });
   const tok = Timers.token; let i = 0;
-  const clear = () => lines.forEach(l => l.el && l.el.classList.remove('reading'));
+  const clear = () => lines.forEach(l => l.els.forEach(e => e && e.classList.remove('reading')));
   const done = () => { clear(); Music.duck(false); if (btn) btn.classList.remove('on'); };
   if (btn) btn.classList.add('on'); Music.duck(true);
   const step = () => {
     if (tok !== Timers.token) return clear();
     if (i >= lines.length) return done();
     const line = lines[i++]; let moved = false; const t0 = Date.now();
-    // each choice stays lit at least 0.8s, even if speech ends instantly (no voice / muted)
-    const next = () => { if (moved) return; moved = true; Timers.later(() => { if (line.el) line.el.classList.remove('reading'); Timers.later(step, 250); }, Math.max(0, 800 - (Date.now() - t0))); };
-    clear(); if (line.el) line.el.classList.add('reading');
+    // each line stays lit a minimum time, even if speech ends instantly (no voice / muted)
+    const next = () => { if (moved) return; moved = true; Timers.later(() => { line.els.forEach(e => e && e.classList.remove('reading')); Timers.later(step, 200); }, Math.max(0, minMs - (Date.now() - t0))); };
+    clear(); line.els.forEach(e => e && e.classList.add('reading')); if (line.onstart) try { line.onstart(); } catch (e) { }
     Timers.later(next, 1500 + line.text.length * 110);
     try {
       if (!('speechSynthesis' in window)) return;
@@ -1501,7 +1722,11 @@ const Timers = {
 const isHidden = () => document.visibilityState === 'hidden';
 const $ = sel => document.querySelector(sel);
 const app = () => document.getElementById('app');
-function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+const calm = () => S.settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function applyCalm() { document.body.classList.toggle('calm', !!S.settings.calm); }
+// Moves keyboard/screen-reader focus to the main content of a new screen without scrolling.
+function focusMain(sel) { const el = $(sel); if (el) { el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { } } }
+function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 function addCoins(n) { S.coins = Math.max(0, S.coins + n); if (n > 0) S.totalCoins += n; }
 // Modals belong to the screen that opened them and close on navigation. A modal acts at most once.
 function modal(html, onClick, opts = {}) {
@@ -1516,6 +1741,7 @@ function confirmBuy(name, e, price, then) {
   modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { if (!spendCoins(S, price)) { SFX.bad(); return; } SFX.coin(); then(); save(); checkTrophies(); render(); } });
 }
 function confetti() {
+  if (calm()) return;
   const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
   const x = c.getContext('2d'); const cols = ['#f4b942', '#e9839b', '#4f9fa0', '#86b47a', '#8b55c9', '#fff'];
   const P = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, a: Math.random() * 6, c: R.pick(cols) }));
@@ -1532,26 +1758,31 @@ function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || D
 // Learning-time counter. Grown-up screens (PIN entry and the dashboard) never count and are never interrupted,
 // so a parent can always get in to change the limit. A lesson already in progress may finish; the rest screen
 // lifts itself after midnight or when a grown-up raises/clears the limit.
-const GROWNUP_SCREENS = ['pin', 'parent'];
+const GROWNUP_SCREENS = ['pin', 'parent', 'report'];
 setInterval(() => {
   if (isHidden() || GROWNUP_SCREENS.includes(cur.screen)) return;
   if (S.time.day !== today()) { S.time = { day: today(), sec: 0 }; save(); }
   if (cur.screen === 'rest') { if (!timeUp()) go('home'); return; }
   S.time.sec++;
+  dayEntry(S)[timeCategory()]++;
+  if (cur.screen === 'play' && gameLimitUp()) endGameForLimit();
   if (S.time.sec % 30 === 0) save();
   if (timeUp() && !['lesson', 'results'].includes(cur.screen)) go('rest');
 }, 1000);
+// Learning vs games vs everything else (shop, pet, village…), for the grown-ups' weekly view
+function timeCategory() { return ['levels', 'lesson', 'results', 'teach'].includes(cur.screen) ? 'learn' : cur.screen === 'play' ? 'play' : 'other'; }
+function gameLimitUp() { return S.settings.gameLimit > 0 && (S.daily[today()] || {}).play >= S.settings.gameLimit * 60; }
 function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
 
 // ---------- Router ----------
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
-  Timers.reset(); stopSpeech(); closeModals(); stopGame();
+  Timers.reset(); stopSpeech(); closeModals(); stopGame(); document.querySelectorAll('.confetti').forEach(c => c.remove());
   if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
   if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
   if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
-  if (screen === 'parent' && !parentAuth) { screen = 'pin'; p = {}; }
-  const allowed = ['parent', 'pin', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
+  if ((screen === 'parent' || screen === 'report') && !parentAuth) { screen = 'pin'; p = {}; }
+  const allowed = ['parent', 'pin', 'report', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
   if (timeUp() && !allowed) { screen = 'rest'; p = {}; }
   cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync(); showSaveBanner(); showUpdateBanner();
 }
@@ -1569,12 +1800,14 @@ const SCREENS = {};
 const GREETS = n => [`Hi ${n}! Pick a lesson to earn coins.`, `Welcome back, ${n}! The lanterns are glowing for you.`, `Ready to learn, ${n}? Every lesson earns a game ticket!`, `${n}, you're a superstar learner!`, `Let's light up a new lantern today, ${n}!`];
 SCREENS.home = () => {
   tickPet();
-  const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; return `<button class="card subj" style="--tint:${s.tint}" data-subj="${s.key}"><span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
+  const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; const img = ART_FILES.includes('region_' + s.key); return `<button class="card subj ${img ? 'hasart' : ''}" style="--tint:${s.tint}" data-subj="${s.key}" aria-label="${s.name}, level ${Math.min(pr.unlocked, 10)} of 10">${img ? `<img class="sart" src="art/region_${s.key}.webp" alt="" decoding="async">` : ''}<span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">${s.region} · Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
+  const rec = recommendation(S);
+  const suggest = rec ? `<div class="suggest card"><span class="se">${rec.kind === 'assigned' ? '📌' : rec.kind === 'practice' ? '💪' : '🔁'}</span><div class="stext"><b>Pip suggests: ${esc(rec.label)}</b><small>${esc(rec.why)}</small></div><button class="btn amber" data-start="${rec.subj}:${rec.lvl}" data-kind="${rec.kind}">Let's go ➜</button></div>` : '';
   return `<div class="topbar"><div class="title">${esc(S.name)}'s Lanternwood<small>A magical place to learn</small></div>
     <span class="pill"><span class="ico">🪙</span>${S.coins}</span><span class="pill"><span class="ico">🎟️</span>${S.tickets}</span>
     <button class="iconbtn gear" id="gear" aria-label="Grown-ups (hold)">⚙️</button></div>
   <div class="hero">${pipSVG('mascot bob')}<div class="bubble">${R.pick(GREETS(esc(S.name)))}</div></div>
-  <div class="grid subjects">${subj}</div>
+  ${suggest}<div class="grid subjects">${subj}</div>
   <div class="sectionh">✨ Fun Zone</div>
   <div class="grid treats">
     <button class="card treat" data-go="games"><span class="te">🎮</span>Games<small>${S.tickets} ticket${S.tickets === 1 ? '' : 's'}</small></button>
@@ -1598,7 +1831,9 @@ AFTER.home = () => {
 SCREENS.levels = ({ subj }) => {
   const s = SUBJ[subj], pr = S.prog[subj];
   const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
-  return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + `<div class="grid levels">${cards}</div>`;
+  const teachRow = s.levels.map((_, i) => i + 1).filter(n => teachIdFor(subj, n) && n <= pr.unlocked).map(n => `<button class="btn small ghost" data-teach="${n}">📖 Learn with Pip: ${esc(TEACH[teachIdFor(subj, n)].title)} (level ${n})</button>`).join('');
+  const banner = ART_FILES.includes('region_' + subj) ? `<div class="regionbanner"><img src="art/region_${subj}.webp" alt="" decoding="async"><span>${s.region}</span></div>` : '';
+  return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + banner + (teachRow ? `<div class="row" style="margin-bottom:12px">${teachRow}</div>` : '') + `<div class="grid levels">${cards}</div>`;
 };
 
 // ---------- LESSON ----------
@@ -1607,13 +1842,14 @@ SCREENS.levels = ({ subj }) => {
 let L = null; // L.sel = index of the selected (not yet checked) choice; never saved
 const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
 const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
-function startLesson(subj, lvl) {
+function startLesson(subj, lvl, opts = {}) {
   if (timeUp()) return go('rest');
+  if (!opts.skipTeach && shouldTeach(subj, lvl)) return openTeach(subj, lvl);
   const levels = SUBJ[subj].levels;
   let qs;
   try { qs = buildLesson(levels[lvl - 1].gens(), QCOUNT, levels.slice(0, lvl - 1).reverse().map(x => x.gens())); }
   catch (e) { console.error(e); SFX.bad(); toast('🦉 Pip couldn\'t get this lantern ready. Please try another one!', 3500); return; }
-  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], answered: false, typed: '', started: Date.now() };
+  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], hinted: [], answered: false, typed: '', started: Date.now(), kind: opts.kind || 'lesson' };
   Store.saveLesson(L);
   go('lesson');
 }
@@ -1621,7 +1857,7 @@ function resumeLesson() {
   const saved = Store.loadLesson();
   if (!saved) return false;
   if (!validLessonSnapshot(saved, S)) { Store.clearLesson(); return false; }
-  L = Object.assign(saved, { answered: false, typed: '' });
+  L = Object.assign({ hinted: [] }, saved, { answered: false, typed: '' });
   if (L.marks[L.i] === true || L.marks[L.i] === false) L.i++; // the last question was already answered
   if (L.i >= QCOUNT) { finishLesson(); return true; }
   go('lesson', { resume: true });
@@ -1639,15 +1875,39 @@ SCREENS.lesson = () => {
       ? `<button class="btn amber readans" data-act="readans" aria-label="Read the answers out loud">🔊 Read the answers</button>`
       : `<button class="btn ghost readans" disabled title="These answers would give it away if read out loud">🔇 Read these yourself</button>`;
     body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions" id="acts">${readBtn}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+    <div class="lessonactions" id="acts">${readBtn}${q.hint ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
   return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb" aria-live="polite"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
-AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
+const hintBtn = () => `<button class="btn ghost" data-act="hint" aria-label="Show a hint">💡 Hint</button>`;
+function hintBox(q) { return `<div class="hintcard"><div class="hinttext">💡 ${esc(hintText(q.hint))}</div>${lanternFrame(q.hint)}<div class="center"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button></div></div>`; }
+function showHint() {
+  const q = L.qs[L.i]; if (!q.hint || L.answered) return;
+  L.hinted[L.i] = true; Store.saveLesson(L);
+  $('#hintbox').innerHTML = hintBox(q); speak(hintText(q.hint));
+}
+function hintCount(q) {
+  const h = q.hint, els = [...document.querySelectorAll('#hintbox .ml, #practice .ml')].filter(e => !e.classList.contains('empty') && !e.classList.contains('gone'));
+  els.forEach(e => { e.classList.remove('counted'); e.querySelector('.mln').textContent = ''; });
+  const lines = els.map((e, i) => ({ text: String(i + 1), els: [e], onstart: () => { e.classList.add('counted'); e.querySelector('.mln').textContent = i + 1; } }));
+  if (h.kind === 'missing') { const empties = [...document.querySelectorAll('#hintbox .ml.empty, #practice .ml.empty')]; empties.forEach((e, j) => lines.push({ text: String(h.a + j + 1), els: [e], onstart: () => { e.classList.add('counted'); e.querySelector('.mln').textContent = h.a + j + 1; } })); }
+  speakLines(lines, null, { minMs: 500 });
+}
+// "Try one like it": a practice question after a mistake. Practice never changes the score or mastery.
+function showPractice() {
+  const q = L.qs[L.i]; if (!q.hint || !L.answered) return;
+  L.practiceQ = similarQ(q); L.practiceSel = null;
+  const p = L.practiceQ;
+  $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count): <b>${esc(p.prompt)}</b></div>${lanternFrame(p.hint)}
+    <div class="choices n3" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice num" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
+    <div class="lessonactions"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+  speak(p.say);
+}
+AFTER.lesson = () => { const q = L.qs[L.i]; focusMain('.qtext'); if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
 function answer(ok, chosenEl) {
   if (!L || L.answered) return; L.answered = true;
   Timers.reset(); stopSpeech(); // stop "Read the answers" if it is still going
@@ -1659,7 +1919,7 @@ function answer(ok, chosenEl) {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
   const acts = $('#acts'); if (acts) acts.remove();
-  const nextBtn = `<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
+  const nextBtn = `${!ok && q.hint ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
@@ -1688,7 +1948,7 @@ function readAnswers(btn) {
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
   if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
-  L.i++; L.answered = false; L.typed = '';
+  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
   Store.saveLesson(L);
   if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
@@ -1696,7 +1956,11 @@ function finishLesson() {
   const r = applyLessonResult(S, { id: L.id, subj: L.subj, lvl: L.lvl, marks: L.marks });
   const done = { subj: L.subj, lvl: L.lvl };
   if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
+  const outcomes = L.qs.map((q, k) => ({ skill: q.skill, ok: L.marks[k] === true, hinted: !!L.hinted[k] }));
+  const newly = recordSkillOutcomes(S, L.subj, L.lvl, outcomes); logLesson(S, outcomes);
+  if (S.assignment && S.assignment.subj === L.subj && S.assignment.lvl === L.lvl) S.assignment.doneDay = today();
   save(); Store.clearLesson(); checkTrophies();
+  if (newly.length) Timers.later(() => toast(`🌟 Skill mastered: ${newly.map(id => esc(skillInfo(id).name)).join(', ')}!`, 3500), 1200);
   go('results', Object.assign(done, r));
 }
 SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
@@ -1727,7 +1991,8 @@ document.addEventListener('click', e => {
   if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); return go(t.dataset.go); }
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
-  if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l); }
+  if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
+  if (t.dataset.teach && cur.screen === 'levels') return openTeach(cur.p.subj, +t.dataset.teach);
   if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
@@ -1736,6 +2001,18 @@ document.addEventListener('click', e => {
     if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
     if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
     if (t.dataset.act === 'readans') return readAnswers(t);
+    if (t.dataset.act === 'hint') return showHint();
+    if (t.dataset.act === 'hintcount') return hintCount(L.practiceQ && $('#practice') ? L.practiceQ : q);
+    if (t.dataset.act === 'trylike') return showPractice();
+    if (t.dataset.pch !== undefined && L.practiceQ && !L.practiceDone) { L.practiceSel = +t.dataset.pch; document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.toggle('sel', j === L.practiceSel); b.setAttribute('aria-pressed', j === L.practiceSel); }); $('[data-act=pcheck]').disabled = false; SFX.tap(); return; }
+    if (t.dataset.act === 'pcheck' && L.practiceQ && L.practiceSel != null && !L.practiceDone) {
+      const p = L.practiceQ, ok = p.choices[L.practiceSel].value === p.answer; L.practiceDone = true;
+      document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.remove('sel'); b.disabled = true; if (p.choices[j].value === p.answer) b.classList.add('right'); else if (j === L.practiceSel) b.classList.add('wrong'); else b.classList.add('dim'); });
+      $('[data-act=pcheck]').disabled = true;
+      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${esc(p.answer)}</b>. Let's count it.</div></div>`;
+      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); hintCount(p); }
+      return;
+    }
     if (t.dataset.d && !L.answered) {
       const d = t.dataset.d; SFX.tap();
       if (d === 'del') L.typed = L.typed.slice(0, -1);
@@ -1774,7 +2051,22 @@ function registerSW() {
 }
 
 // ---------- Boot ----------
+// Keyboard: 1–4 pick an answer, Enter checks or goes on, H shows a hint, Esc closes a popup.
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.key === 'Escape') { const m = document.querySelector('.modal'); if (m) m.remove(); return; }
+  if (cur.screen !== 'lesson' || !L) return;
+  const q = L.qs[L.i];
+  if (/^[1-4]$/.test(e.key) && q.type === 'mc' && !L.answered && +e.key <= q.choices.length) { selectChoice(+e.key - 1); e.preventDefault(); }
+  else if (q.type === 'num' && /^[0-9]$/.test(e.key)) { const b = $(`[data-d="${e.key}"]`); if (b) b.click(); }
+  else if (q.type === 'num' && e.key === 'Backspace') { const b = $('[data-d=del]'); if (b) b.click(); }
+  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'mc' ? $('[data-act=check]:not([disabled])') : $('[data-d=ok]')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
+});
+function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }
+
 function boot() {
+  applyCalm();
   if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
   if (BOOT.status !== 'fresh' && BOOT.status !== 'nostorage') save(); // writes migrated/normalized state (v1 copy kept separately)
   if (BOOT.status === 'nostorage') { saveFailed = true; }
@@ -1783,6 +2075,107 @@ function boot() {
   showSaveBanner();
   registerSW();
 }
+
+// ---------- TEACH: Pip shows, then she tries (Phase 2 pilot: adding, math levels 2–3) ----------
+// Teaching is optional practice: it never changes scores, coins or mastery. It can be skipped and replayed.
+const TEACH_FOR = { 'math:2': 'add10', 'math:3': 'add20' };
+const TEACH = {
+  add10: {
+    title: 'Adding with lanterns', steps: [
+      { art: 'pip_hello', text: n => `Hi ${n}! Adding means putting two groups together and counting them all. Let me show you!` },
+      { art: 'pip_count', demo: { a: 3, b: 2 }, text: () => 'Here are 3 gold lanterns and 2 purple lanterns. Tap "Count with me" and we will count them all.' },
+      { art: 'pip_count', demo: { a: 4, b: 5 }, text: () => '4 gold and 5 purple. Let\'s count them together!' },
+      { tryMax: 10, text: () => 'Your turn! Count the lanterns, then pick the answer.' },
+      { tryMax: 10, text: () => 'One more! You can tap "Count with me" if you want help.' },
+      { art: 'pip_cheer', text: n => `Wonderful, ${n}! You are ready. Let's light your lantern!` },
+    ]
+  },
+  add20: {
+    title: 'Counting on to 20', steps: [
+      { art: 'pip_hello', text: n => `Hi ${n}! Bigger numbers? No problem. Pip has a trick called counting on.` },
+      { art: 'pip_count', demo: { a: 7, b: 5, countOn: true }, text: () => '7 gold and 5 purple. We already know there are 7 gold, so start at 7 and count on: 8, 9, 10, 11, 12!' },
+      { art: 'pip_count', demo: { a: 10, b: 4, countOn: true }, text: () => 'A full row is 10. Start at 10 and count on the purple ones!' },
+      { tryMax: 20, text: () => 'Your turn! Start at the gold number and count on.' },
+      { tryMax: 20, text: () => 'One more! Tap "Count with me" if you want help.' },
+      { art: 'pip_cheer', text: n => `Amazing counting, ${n}! Let's light your lantern!` },
+    ]
+  },
+};
+const teachIdFor = (subj, lvl) => TEACH_FOR[`${subj}:${lvl}`] || null;
+function shouldTeach(subj, lvl) {
+  const id = teachIdFor(subj, lvl); if (!id) return false;
+  const mode = S.settings.teach;
+  return mode === 'always' || (mode === 'first' && !S.seenTeach.includes(id));
+}
+// Art comes from /art when it exists (see ART_FILES, filled in by build.py); otherwise Pip is drawn in code.
+function artImg(name, cls = '') { return ART_FILES.includes(name) ? `<img class="art ${cls}" src="art/${name}.webp" alt="" decoding="async">` : `<div class="art ${cls}">${pipSVG('bob')}</div>`; }
+
+let T = null; // {id, subj, lvl, step, tryQ, sel, solved, assisted}
+function openTeach(subj, lvl) { const id = teachIdFor(subj, lvl); if (!id) return startLesson(subj, lvl, { skipTeach: true }); T = { id, subj, lvl, step: 0 }; go('teach'); }
+function finishTeach(toLesson) {
+  if (!T) return;
+  if (!S.seenTeach.includes(T.id)) { S.seenTeach.push(T.id); save(); }
+  const { subj, lvl } = T; T = null;
+  if (toLesson) startLesson(subj, lvl, { skipTeach: true }); else go('levels', { subj });
+}
+function teachTry(max) {
+  const big = max > 10; const a = R.int(big ? 6 : 1, big ? 12 : max - 1), b = R.int(big ? 3 : 1, max - a);
+  return { a, b, ans: a + b, choices: R.shuffle([a + b, ...nearNums(a + b, 2, 1, 2)]).map(String) };
+}
+SCREENS.teach = () => {
+  const lesson = TEACH[T.id], st = lesson.steps[T.step], last = T.step === lesson.steps.length - 1;
+  if (st.tryMax && !T.tryQ) { T.tryQ = teachTry(st.tryMax); T.sel = null; T.solved = false; }
+  let body = '';
+  if (st.demo) {
+    const d = st.demo;
+    body = `<div class="visual">${lanternFrame({ kind: 'add', a: d.a, b: d.b })}</div>
+      <div class="teacheq" id="teq">${d.a} + ${d.b} = <span class="qbox" id="tans">?</span></div>
+      <div class="center"><button class="btn amber" data-act="count">🔢 Count with me</button></div>`;
+  } else if (st.tryMax) {
+    const q = T.tryQ;
+    body = `<div class="visual">${lanternFrame({ kind: 'add', a: q.a, b: q.b })}</div>
+      <div class="teacheq">${q.a} + ${q.b} = ?</div>
+      <div class="choices n3" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice num" data-tch="${k}" aria-pressed="false" ${T.solved ? 'disabled' : ''}>${c}</button>`).join('')}</div>
+      <div class="lessonactions"><button class="btn amber" data-act="count">🔢 Count with me</button><button class="btn checkbtn" data-act="tcheck" ${T.sel == null || T.solved ? 'disabled' : ''}>✔ Check</button></div>
+      <div id="tfb" aria-live="polite"></div>`;
+  }
+  const dots = lesson.steps.map((_, k) => `<i class="${k < T.step ? 'ok' : k === T.step ? 'cur' : ''}" aria-hidden="true"></i>`).join('');
+  const canNext = !st.tryMax || T.solved;
+  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="tback" aria-label="Back to levels">⬅️</button><div class="dots" role="img" aria-label="Step ${T.step + 1} of ${lesson.steps.length}">${dots}</div><button class="btn small ghost" data-act="tskip">Skip to lesson ⏭</button></div>
+  <div class="qcard teach"><div class="teachhead">${artImg(st.art || 'pip_count', 'teachart')}<div class="bubble reading" id="ttext">${esc(st.text(S.name))}</div><button class="speak" data-act="tsay" aria-label="Read to me">🔊</button></div>
+  ${body}
+  <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn ghost" data-act="tprev" ${T.step === 0 ? 'disabled' : ''}>◀ Back</button>
+  ${last ? `<button class="btn amber" data-act="tdone">🏮 Start the lesson</button>` : `<button class="btn" data-act="tnext" ${canNext ? '' : 'disabled'}>Next ▶</button>`}</div></div></div>`;
+};
+AFTER.teach = () => { const st = TEACH[T.id].steps[T.step]; Timers.later(() => speak(st.text(S.name), $('[data-act=tsay]')), 300); focusMain('#ttext'); };
+// Lights up and numbers each lantern while saying the count. Counting on: the gold group is said as one number.
+function countAlong(a, b, countOn, after) {
+  const els = [...document.querySelectorAll('.lframe .ml')];
+  els.forEach(e => { e.classList.remove('counted'); e.querySelector('.mln').textContent = ''; });
+  const lines = [];
+  if (countOn) lines.push({ text: String(a), els: els.slice(0, a), onstart: () => els.slice(0, a).forEach((e, i) => { e.classList.add('counted'); if (i === a - 1) e.querySelector('.mln').textContent = a; }) });
+  for (let i = countOn ? a : 0; i < a + b; i++) lines.push({ text: String(i + 1), els: [els[i]], onstart: () => { els[i].classList.add('counted'); els[i].querySelector('.mln').textContent = i + 1; } });
+  lines.push({ text: `${a} plus ${b} is ${a + b}!`, els: [], onstart: after });
+  speakLines(lines, null, { minMs: 550 });
+}
+HANDLERS.teach = t => {
+  if (!T) return;
+  const lesson = TEACH[T.id], st = lesson.steps[T.step], act = t.dataset.act;
+  if (act === 'tsay') return speak(st.text(S.name), t);
+  if (act === 'tskip' || act === 'tdone') return finishTeach(true);
+  if (act === 'tback') return finishTeach(false);
+  if (act === 'tnext' || act === 'tprev') { T.step += act === 'tnext' ? 1 : -1; T.tryQ = null; return render(); }
+  if (act === 'count') {
+    if (st.demo) return countAlong(st.demo.a, st.demo.b, !!st.demo.countOn, () => { const s = $('#tans'); if (s) { s.textContent = st.demo.a + st.demo.b; s.classList.add('done'); } });
+    if (st.tryMax) { T.assisted = true; return countAlong(T.tryQ.a, T.tryQ.b, T.tryQ.a + T.tryQ.b > 10, null); }
+  }
+  if (t.dataset.tch !== undefined && !T.solved) { T.sel = +t.dataset.tch; document.querySelectorAll('[data-tch]').forEach((b, j) => { b.classList.toggle('sel', j === T.sel); b.setAttribute('aria-pressed', j === T.sel); }); $('[data-act=tcheck]').disabled = false; SFX.tap(); return; }
+  if (act === 'tcheck' && T.sel != null && !T.solved) {
+    const q = T.tryQ, ok = q.choices[T.sel] === String(q.ans), fb = $('#tfb');
+    if (ok) { T.solved = true; SFX.good(); document.querySelectorAll('[data-tch]').forEach((b, j) => { b.classList.remove('sel'); if (q.choices[j] === String(q.ans)) b.classList.add('right'); else b.classList.add('dim'); b.disabled = true; }); fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${R.pick(CHEERS)} ${q.a} + ${q.b} = ${q.ans}</b></div>`; $('[data-act=tnext]') && ($('[data-act=tnext]').disabled = false); $('[data-act=tcheck]').disabled = true; speak(`Yes! ${q.a} plus ${q.b} is ${q.ans}.`); }
+    else { SFX.bad(); T.sel = null; document.querySelectorAll('[data-tch]').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', false); }); $('[data-act=tcheck]').disabled = true; fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>Not quite. Let's count together, then try again!</div></div>`; countAlong(q.a, q.b, q.a + q.b > 10, null); }
+  }
+};
 
 // ---------- MUSIC (generated with WebAudio, no files needed) ----------
 // Tokens are eighth notes: "C5" = note, "-" = hold, "." = rest. "|" is ignored (bar marker).
@@ -1913,6 +2306,7 @@ HANDLERS.games = t => {
   const id = t.dataset.game; if (!id) return;
   const g = GAMES.find(x => x.id === id);
   if (!S.owned.games.includes(id)) { shopTab = 'games'; toast(`Buy ${g.name} in the Prize Shop first!`); return go('shop'); }
+  if (gameLimitUp()) { SFX.bad(); modal(`<div class="bigemoji">🌙</div><h3>Games are resting until tomorrow</h3><p style="font-size:20px">Your tickets are safe! You can still do lessons and visit the shop.</p><button class="btn" data-m="ok">OK</button>`); return; }
   if (S.tickets < 1) { SFX.bad(); modal(`<div class="bigemoji">🎟️</div><h3>You need a ticket!</h3><p style="font-size:20px">Finish a lesson to earn a game ticket.</p><button class="btn" data-m="ok" >OK</button>`); return; }
   if (!spendTicket(S)) return; save(); go('play', { id });
 };
@@ -2015,16 +2409,36 @@ SCREENS.parent = () => {
   const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
   const coverage = st.capped ? `<p style="font-size:14px;color:var(--ink2)">ⓘ All-time totals before version ${APP_VERSION} were rebuilt from the 300 most recent saved lessons; any earlier lessons were not recorded, so true totals are at least this high.</p>` : st.reconstructed ? `<p style="font-size:14px;color:var(--ink2)">ⓘ Totals from before version ${APP_VERSION} were rebuilt from saved lesson history.</p>` : '';
   const rc = recoveryCopy(); const qk = quarantinedKeys();
+  const wk = weekSummary(S), maxMin = Math.max(1, ...wk.days.map(d => Math.round((d.learn + d.play) / 60)));
+  const bars = wk.days.map(d => { const l = Math.round(d.learn / 60), p = Math.round(d.play / 60); return `<div class="wkday"><div class="wkbars" title="${l} min learning, ${p} min games"><i class="wl" style="height:${Math.round(100 * l / maxMin)}%"></i><i class="wp" style="height:${Math.round(100 * p / maxMin)}%"></i></div><small>${d.date.toLocaleDateString([], { weekday: 'short' })}</small><small>${l}+${p}m</small></div>`; }).join('');
+  const now = Date.now();
+  const skillRows = Object.entries(S.skills).map(([id, k]) => ({ id, k, info: skillInfo(id), st: skillStatus(k, now) })).filter(x => x.info).sort((a, b) => b.k.last - a.k.last);
+  const ST = { mastered: '⭐ Mastered', review: '🔁 Review due', practice: '💪 Needs practice', learning: '🌱 Learning', new: 'New' };
+  const skillTable = skillRows.length ? `<table class="ptable"><tr><th>Skill</th><th>Status</th><th>Answered</th><th>Right first try (no hint)</th><th>Hints</th><th>Last practiced</th><th>Next review</th><th></th></tr>${skillRows.map(x => `<tr><td>${esc(x.info.name)}</td><td>${ST[x.st]}</td><td>${x.k.n}</td><td>${pct(x.k.ok, x.k.n)}</td><td>${x.k.hinted}</td><td>${x.k.last ? new Date(x.k.last).toLocaleDateString() : '–'}</td><td>${x.k.mastered && x.k.due ? new Date(x.k.due).toLocaleDateString() : '–'}</td><td>${x.st === 'review' ? `<button class="btn small ghost" data-skillok="${x.id}">Mark reviewed</button>` : ''}</td></tr>`).join('')}</table>` : '<p>No skill data yet. It builds up as she finishes lessons.</p>';
+  const mastered = skillRows.filter(x => x.k.mastered).length;
+  const rec = recommendation(S);
+  const asg = S.assignment;
+  const asgSel = `<select id="asgsubj" aria-label="Subject">${SUBJECTS.map(s => `<option value="${s.key}" ${asg && asg.subj === s.key ? 'selected' : ''}>${s.emoji} ${s.name}</option>`).join('')}</select> <select id="asglvl" aria-label="Level">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${asg && asg.lvl === i + 1 ? 'selected' : ''}>Level ${i + 1}</option>`).join('')}</select>`;
   return topbar('⚙️ Grown-ups<small>Progress & settings</small>', 'home') + `
   <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b>${S.settings.limit ? ` of ${S.settings.limit}` : ''}</span><span>✅ All-time lessons: <b>${st.lessons}</b></span><span>🎯 All-time accuracy: <b>${pct(st.correct, st.questions)}</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div>${coverage}</div>
+  <div class="ppanel"><h3>This week</h3><div class="row" style="font-size:17px;gap:22px"><span>📚 Learning: <b>${wk.learnMin} min</b></span><span>🎮 Games: <b>${wk.playMin} min</b></span><span>🛍️ Shop, pet & village: <b>${wk.otherMin} min</b></span><span>✅ Lessons: <b>${wk.lessons}</b></span><span>🎯 Right first try: <b>${pct(wk.first, wk.q)}</b></span><span>💡 Hints used: <b>${wk.hinted}</b></span></div>
+    <div class="wk" aria-label="Minutes per day: learning and games">${bars}</div><p style="font-size:13px;color:var(--ink2)"><i class="key wl"></i> learning <i class="key wp"></i> games · Time and first-try tracking started ${new Date(S.trackingSince).toLocaleDateString()}; earlier days show no data.</p></div>
+  <div class="ppanel"><h3>Skills & practice</h3><div class="row" style="font-size:17px;gap:22px"><span>🏮 Lanterns lit: <b>${lanternsLit(S)} / 60</b></span><span>⭐ Skills mastered: <b>${mastered}</b></span><span>🎯 All-time right first try: <b>${pct(S.stats.firstOk, S.stats.firstQ)}</b></span></div>
+    <p style="font-size:15px">${rec ? `Pip suggests: <b>${esc(rec.label)}</b>. ${esc(rec.why)}.` : 'No practice suggestions right now.'} Mastered = 8 of the last 10 answers right on the first try without a hint. Reviews come ${S.settings.reviewDays.join(', ')} days after mastering. Levels never re-lock.</p>${skillTable}</div>
+  <div class="ppanel"><h3>Today's focus</h3><p style="font-size:15px;margin-top:0">Pick a lesson for Pip to suggest first on the home screen (until she finishes it each day).</p><div class="row">${asgSel}<button class="btn small" data-p="asgset">📌 Set focus</button>${asg ? `<button class="btn small ghost" data-p="asgclear">Clear focus</button><span>Now: ${SUBJ[asg.subj].emoji} ${SUBJ[asg.subj].name} level ${asg.lvl}${asg.doneDay === today() ? ' ✅ done today' : ''}</span>` : ''}</div></div>
   <div class="ppanel"><h3>Subjects</h3><table class="ptable"><tr><th>Subject</th><th>Unlocked up to</th><th>Lessons</th><th>Accuracy</th><th>Best score, levels 1–10</th></tr>${rows}</table><p style="font-size:14px;color:var(--ink2)">Change "Unlocked up to" to skip ahead or move her back. A level unlocks automatically after 8/10 on the level before it.</p></div>
   <div class="ppanel"><h3>Settings</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));font-size:17px">
     <label>Child's name<br><input type="text" id="cname" value="${esc(S.name)}" maxlength="16"></label>
     <label>Daily time limit<br><select id="limit">${LIMIT_CHOICES.concat(LIMIT_CHOICES.includes(S.settings.limit) ? [] : [S.settings.limit]).map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
     <label>Read-aloud speed<br><select id="rate">${[[0.75, 'Slow'], [0.9, 'Normal'], [1.05, 'Quick']].map(([v, n]) => `<option value="${v}" ${S.settings.rate == v ? 'selected' : ''}>${n}</option>`).join('')}</select> <button class="btn small ghost" data-p="testvoice">🔊 Test</button></label>
-    <div>Music, sounds & voice<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
+    <label>Daily game limit<br><select id="glimit">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${S.settings.gameLimit === m ? 'selected' : ''}>${m ? m + ' minutes of games' : 'No separate game limit'}</option>`).join('')}</select></label>
+    <label>Pip's teaching intros<br><select id="teachmode"><option value="first" ${S.settings.teach === 'first' ? 'selected' : ''}>First time only</option><option value="always" ${S.settings.teach === 'always' ? 'selected' : ''}>Every time</option><option value="off" ${S.settings.teach === 'off' ? 'selected' : ''}>Off (button on the level page)</option></select></label>
+    <label>Practice & review suggestions<br><select id="review">${[['on:1,3,7', 'On: review after 1, 3, 7 days'], ['on:2,5,14', 'On: review after 2, 5, 14 days'], ['on:1,2,4', 'On: review after 1, 2, 4 days'], ['off', 'Off']].map(([v, n]) => `<option value="${v}" ${(S.settings.reviewOn ? 'on:' + S.settings.reviewDays.join(',') : 'off') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Mini-games<br><select id="relaxed"><option value="0" ${!S.settings.relaxedGames ? 'selected' : ''}>Timed (best scores)</option><option value="1" ${S.settings.relaxedGames ? 'selected' : ''}>Relaxed, no timer (no best scores)</option></select></label>
+    <div>Music, sounds, voice & calm mode<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
   <div class="ppanel"><h3>Rewards</h3><div class="row"><span style="font-size:18px">Coins: <b>${S.coins}</b> · Tickets: <b>${S.tickets}</b></span><button class="btn small ghost" data-p="c+50">+50 🪙</button><button class="btn small ghost" data-p="c-50">−50 🪙</button><button class="btn small ghost" data-p="t+1">+1 🎟️</button><button class="btn small ghost" data-p="t-1">−1 🎟️</button><button class="btn small ghost" data-p="time0">Reset today's timer</button></div></div>
+  <div class="ppanel"><h3>Report</h3><div class="row"><button class="btn small" data-p="report">📄 Printable progress report</button><button class="btn small ghost" data-p="csv">⬇️ Download report (CSV)</button></div></div>
   <div class="ppanel"><h3>Recent lessons</h3><div class="hist">${hist}</div></div>
   <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Progress is saved on this device only. Keep a backup file somewhere safe (Files, email, cloud drive). Backups never include the PIN.</p>
   <div class="row"><button class="btn small" data-p="download">⬇️ Download backup file</button><button class="btn small ghost" data-p="backup">📋 Copy backup code</button></div>
@@ -2053,8 +2467,20 @@ function previewImport(text) {
   });
 }
 HANDLERS.parent = t => {
+  if (t.dataset.skillok) { const k = S.skills[t.dataset.skillok]; if (k) { const days = S.settings.reviewDays; k.stage = Math.min(k.stage + 1, days.length); k.due = Date.now() + (k.stage < days.length ? days[k.stage] : days[days.length - 1] * 3) * DAY_MS; save(); render(); } return; }
   const p = t.dataset.p; if (!p) return;
-  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16); S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; save(); toast('Saved ✓'); return render(); }
+  if (p === 'savesettings') {
+    const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16);
+    S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value;
+    S.settings.gameLimit = +document.getElementById('glimit').value; S.settings.teach = document.getElementById('teachmode').value;
+    const rv = document.getElementById('review').value; S.settings.reviewOn = rv !== 'off'; if (rv !== 'off') S.settings.reviewDays = rv.slice(3).split(',').map(Number);
+    S.settings.relaxedGames = document.getElementById('relaxed').value === '1';
+    save(); toast('Saved ✓'); return render();
+  }
+  if (p === 'asgset') { S.assignment = { subj: document.getElementById('asgsubj').value, lvl: +document.getElementById('asglvl').value, set: Date.now(), doneDay: null }; save(); toast('Focus set ✓'); return render(); }
+  if (p === 'asgclear') { S.assignment = null; save(); return render(); }
+  if (p === 'report') return go('report');
+  if (p === 'csv') { downloadText(`lanternwood-report-${today()}.csv`, reportCSV(S), 'text/csv'); return; }
   if (p === 'kidsettings') { parentAuth = false; return go('settings'); }
   if (p === 'testvoice') { S.settings.rate = +document.getElementById('rate').value; return speak(`Hi ${S.name}! Which word rhymes with cat?`); }
   if (p === 'c+50') addCoins(50); if (p === 'c-50') S.coins = Math.max(0, S.coins - 50);
@@ -2079,6 +2505,21 @@ document.addEventListener('change', e => {
   }
 });
 
+// ---------- GROWN-UPS: PRINTABLE REPORT ----------
+SCREENS.report = () => {
+  const wk = weekSummary(S), now = Date.now();
+  const skills = Object.entries(S.skills).map(([id, k]) => ({ k, info: skillInfo(id), st: skillStatus(k, now) })).filter(x => x.info);
+  return `<div class="report"><div class="row noprint" style="justify-content:space-between"><button class="btn ghost" data-go="parent">⬅️ Back</button><button class="btn" data-p="print">🖨️ Print or save as PDF</button></div>
+  <h1>${esc(S.name)}'s learning report</h1><p>${new Date().toLocaleDateString()} · Lanternwood ${APP_VERSION}</p>
+  <h2>Past 7 days</h2><p>Learning ${wk.learnMin} min · Games ${wk.playMin} min · Other ${wk.otherMin} min · Lessons ${wk.lessons} · Right first try ${pct(wk.first, wk.q)} · Hints ${wk.hinted}</p>
+  <table class="ptable"><tr><th>Day</th><th>Learning</th><th>Games</th><th>Lessons</th><th>Right first try</th></tr>${wk.days.map(d => `<tr><td>${d.date.toLocaleDateString()}</td><td>${Math.round(d.learn / 60)} min</td><td>${Math.round(d.play / 60)} min</td><td>${d.lessons}</td><td>${pct(d.first, d.q)}</td></tr>`).join('')}</table>
+  <h2>Progress</h2><p>Lanterns lit ${lanternsLit(S)} of 60 · All-time lessons ${S.stats.lessons} · All-time accuracy ${pct(S.stats.correct, S.stats.questions)}</p>
+  <table class="ptable"><tr><th>Subject</th><th>Unlocked</th><th>Lessons</th><th>Accuracy</th></tr>${SUBJECTS.map(s => { const b = S.stats.bySubj[s.key]; return `<tr><td>${s.name}</td><td>Level ${S.prog[s.key].unlocked}</td><td>${b.lessons}</td><td>${pct(b.correct, b.questions)}</td></tr>`; }).join('')}</table>
+  <h2>Skills</h2>${skills.length ? `<table class="ptable"><tr><th>Skill</th><th>Status</th><th>Answered</th><th>Right first try</th><th>Hints</th></tr>${skills.map(x => `<tr><td>${esc(x.info.name)}</td><td>${x.st}</td><td>${x.k.n}</td><td>${pct(x.k.ok, x.k.n)}</td><td>${x.k.hinted}</td></tr>`).join('')}</table>` : '<p>No skill data yet.</p>'}
+  <p style="font-size:12px">Time and first-try tracking since ${new Date(S.trackingSince).toLocaleDateString()}. Everything in this report is stored only on this device.</p></div>`;
+};
+HANDLERS.report = t => { if (t.dataset.p === 'print') { try { window.print(); } catch (e) { toast('Printing is not available here. Use the CSV download instead.'); } } };
+
 // ---------- SETTINGS (kid-friendly, no PIN) ----------
 SCREENS.settings = () => {
   const st = S.settings;
@@ -2094,6 +2535,9 @@ SCREENS.settings = () => {
     <div class="setrow"><span class="lbl">Music volume</span><input type="range" id="mvol" min="0" max="1" step="0.05" value="${st.musicVol}"></div>
     <div class="setrow"><span class="lbl">Music during lessons</span>${seg('lm', [['normal', 'Normal'], ['quiet', 'Quiet'], ['off', 'Off']], st.lessonMusic)}</div>
     <div class="setrow"><span class="lbl">Bouncy music in games 🐸</span>${tog('gameMusic')}</div>
+  </div>
+  <div class="set"><h3>🌙 Calm mode</h3>
+    <div class="setrow"><span class="lbl">Less movement (no bouncing, sparkles or confetti)</span>${tog('calm')}</div>
   </div>
   <div class="set"><h3>🔔 Sound effects</h3>
     <div class="setrow"><span class="lbl">Dings, pops and cheers</span>${tog('sfx')}</div>
@@ -2125,7 +2569,7 @@ HANDLERS.settings = t => {
   else if (t.dataset.lm) st.lessonMusic = t.dataset.lm;
   else if (t.dataset.rate) { st.rate = +t.dataset.rate; speak('This is how fast I talk.'); }
   else return;
-  save(); render(); Music.sync();
+  save(); applyCalm(); render(); Music.sync();
 };
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (cur.screen === 'settings') render(); });
 
@@ -2133,9 +2577,9 @@ if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschang
 let G = null;
 function stopGame() { if (G) { G.dead = true; cancelAnimationFrame(G.raf); Timers.clear(G.timer); G = null; } }
 // Game clocks tick only while the app is visible, so switching apps pauses the game.
-function endGame(id, score, label = 'points') {
+function endGame(id, score, label = 'points', relaxed = false) {
   if (!G || G.ended) return; G.ended = true;
-  const prev = S.bestGame[id] || 0; const isBest = score > prev;
+  const prev = S.bestGame[id] || 0; const isBest = !relaxed && score > prev;
   let bonus = 0; if (isBest && score > 0) { S.bestGame[id] = score; bonus = 5; addCoins(bonus); }
   save(); stopGame();
   if (isBest && score > 0) { confetti(); SFX.win(); } else SFX.coin();
@@ -2150,13 +2594,22 @@ AFTER.play = ({ id }) => { ({ words: wordsGame, sums: sumsGame, picnic: picnicGa
 function hiLevel(subj) { return S.prog[subj].unlocked; }
 
 // Generic floating-lantern game
+// Relaxed mode (grown-up setting): no countdown, a Done button ends the game; best scores and
+// the best-score bonus are only for timed play, so untimed play can't farm coins.
+function relaxedHud(finish) {
+  $('#gt').textContent = '∞';
+  const b = document.createElement('button'); b.className = 'btn small amber'; b.textContent = '✓ Done'; b.setAttribute('data-act', 'gdone');
+  b.addEventListener('click', finish); $('.ghud').appendChild(b);
+}
 function floatGame({ id, seconds = 45, rounds, big = false }) {
   const ga = $('#ga'); const st = { score: 0, t: seconds };
   G = { dead: false, raf: 0, timer: 0 };
+  G.finish = () => endGame(id, st.score, 'points', S.settings.relaxedGames);
   let round = null, roundEnds = 0, floaters = [], lastSpawn = 0;
   const newRound = () => { round = rounds(); roundEnds = performance.now() + 15000; $('#gtarget').innerHTML = round.title; speak(round.say || round.title); floaters.forEach(f => f.el.remove()); floaters = []; };
   newRound();
-  G.timer = Timers.every(() => { if (isHidden()) return; st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
+  if (S.settings.relaxedGames) relaxedHud(G.finish);
+  else G.timer = Timers.every(() => { if (isHidden()) return; st.t--; $('#gt').textContent = st.t; if (st.t <= 0) endGame(id, st.score); }, 1000);
   const W = () => ga.clientWidth, H = () => ga.clientHeight;
   function spawn() {
     const good = R.chance(0.45); const item = good ? R.pick(round.good) : R.pick(round.bad);
@@ -2219,8 +2672,10 @@ function sortGame() {
   function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; }
   newSet(); newItem();
   $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || !G || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
+  G.finish = () => endGame('sort', score, 'points', S.settings.relaxedGames);
   $('#gt').textContent = t;
-  G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
+  if (S.settings.relaxedGames) relaxedHud(G.finish);
+  else G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
@@ -2247,7 +2702,9 @@ function paintGame() {
     if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
     tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
   });
-  G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  G.finish = () => { stopGame(); go('games'); };
+  if (S.settings.relaxedGames) { const pt = $('#pt'); if (pt) pt.textContent = '∞'; }
+  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {
@@ -2265,9 +2722,9 @@ function thenGame() {
 }
 
 // background stars + fireflies
-(function(){const s=document.getElementById('bgstars');let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
+(function(){const s=document.getElementById('bgstars');const still=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(typeof S!=='undefined'&&S.settings.calm);let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 for(let i=0;i<14;i++){const x=Math.random()*100,y=60+Math.random()*38;h+=`<circle cx="${x}%" cy="${y}%" r="2.5" fill="#ffe08a"><animate attributeName="opacity" values="0;1;0" dur="${(3+Math.random()*4).toFixed(1)}s" begin="${(Math.random()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
-s.innerHTML=h;})();
+s.innerHTML=still?h.replace(/<animate[^>]*\/>/g,''):h;})();
 boot();
 </script>
 </body>

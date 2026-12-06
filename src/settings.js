@@ -14,6 +14,9 @@ SCREENS.settings = () => {
     <div class="setrow"><span class="lbl">Music during lessons</span>${seg('lm', [['normal', 'Normal'], ['quiet', 'Quiet'], ['off', 'Off']], st.lessonMusic)}</div>
     <div class="setrow"><span class="lbl">Bouncy music in games 🐸</span>${tog('gameMusic')}</div>
   </div>
+  <div class="set"><h3>🌙 Calm mode</h3>
+    <div class="setrow"><span class="lbl">Less movement (no bouncing, sparkles or confetti)</span>${tog('calm')}</div>
+  </div>
   <div class="set"><h3>🔔 Sound effects</h3>
     <div class="setrow"><span class="lbl">Dings, pops and cheers</span>${tog('sfx')}</div>
     <div class="setrow"><span class="lbl">Sound effects volume</span><input type="range" id="svol" min="0" max="1" step="0.05" value="${st.sfxVol}"></div>
@@ -44,6 +47,6 @@ HANDLERS.settings = t => {
   else if (t.dataset.lm) st.lessonMusic = t.dataset.lm;
   else if (t.dataset.rate) { st.rate = +t.dataset.rate; speak('This is how fast I talk.'); }
   else return;
-  save(); render(); Music.sync();
+  save(); applyCalm(); render(); Music.sync();
 };
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (cur.screen === 'settings') render(); });

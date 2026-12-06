@@ -40,6 +40,8 @@ const SFX = {
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
 function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
 function speak(text, btn) {
+  // Tapping a speaker button while it is talking stops it
+  if (btn && btn.classList.contains('on')) { stopSpeech(); btn.classList.remove('on'); return; }
   text = stripTags(text).replace(/_+/g, ' blank ').replace(/🔊/g, '');
   if ('speechSynthesis' in window) {
     try {
@@ -53,19 +55,21 @@ function speak(text, btn) {
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
 // Speaks lines one after another, lighting up each line's element while it is read.
 // A watchdog keeps it moving if a device never reports the end of an utterance (or has no voice).
-function speakLines(lines, btn) {
+function speakLines(lines, btn, opts = {}) {
   stopSpeech();
+  const minMs = opts.minMs || 800;
+  lines.forEach(l => { if (!l.els) l.els = l.el ? [l.el] : []; });
   const tok = Timers.token; let i = 0;
-  const clear = () => lines.forEach(l => l.el && l.el.classList.remove('reading'));
+  const clear = () => lines.forEach(l => l.els.forEach(e => e && e.classList.remove('reading')));
   const done = () => { clear(); Music.duck(false); if (btn) btn.classList.remove('on'); };
   if (btn) btn.classList.add('on'); Music.duck(true);
   const step = () => {
     if (tok !== Timers.token) return clear();
     if (i >= lines.length) return done();
     const line = lines[i++]; let moved = false; const t0 = Date.now();
-    // each choice stays lit at least 0.8s, even if speech ends instantly (no voice / muted)
-    const next = () => { if (moved) return; moved = true; Timers.later(() => { if (line.el) line.el.classList.remove('reading'); Timers.later(step, 250); }, Math.max(0, 800 - (Date.now() - t0))); };
-    clear(); if (line.el) line.el.classList.add('reading');
+    // each line stays lit a minimum time, even if speech ends instantly (no voice / muted)
+    const next = () => { if (moved) return; moved = true; Timers.later(() => { line.els.forEach(e => e && e.classList.remove('reading')); Timers.later(step, 200); }, Math.max(0, minMs - (Date.now() - t0))); };
+    clear(); line.els.forEach(e => e && e.classList.add('reading')); if (line.onstart) try { line.onstart(); } catch (e) { }
     Timers.later(next, 1500 + line.text.length * 110);
     try {
       if (!('speechSynthesis' in window)) return;
@@ -140,7 +144,11 @@ const Timers = {
 const isHidden = () => document.visibilityState === 'hidden';
 const $ = sel => document.querySelector(sel);
 const app = () => document.getElementById('app');
-function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+const calm = () => S.settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function applyCalm() { document.body.classList.toggle('calm', !!S.settings.calm); }
+// Moves keyboard/screen-reader focus to the main content of a new screen without scrolling.
+function focusMain(sel) { const el = $(sel); if (el) { el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { } } }
+function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
 function addCoins(n) { S.coins = Math.max(0, S.coins + n); if (n > 0) S.totalCoins += n; }
 // Modals belong to the screen that opened them and close on navigation. A modal acts at most once.
 function modal(html, onClick, opts = {}) {
@@ -155,6 +163,7 @@ function confirmBuy(name, e, price, then) {
   modal(`<div class="bigemoji">${e}</div><h3>Buy ${esc(name)}?</h3><p style="font-size:20px">It costs <b>${price} 🪙</b>. You have ${S.coins} 🪙.</p><div class="row center"><button class="btn ghost" data-m="no">Not now</button><button class="btn amber" data-m="yes">Yes, buy it!</button></div>`, k => { if (k === 'yes') { if (!spendCoins(S, price)) { SFX.bad(); return; } SFX.coin(); then(); save(); checkTrophies(); render(); } });
 }
 function confetti() {
+  if (calm()) return;
   const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
   const x = c.getContext('2d'); const cols = ['#f4b942', '#e9839b', '#4f9fa0', '#86b47a', '#8b55c9', '#fff'];
   const P = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, a: Math.random() * 6, c: R.pick(cols) }));
@@ -171,26 +180,31 @@ function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || D
 // Learning-time counter. Grown-up screens (PIN entry and the dashboard) never count and are never interrupted,
 // so a parent can always get in to change the limit. A lesson already in progress may finish; the rest screen
 // lifts itself after midnight or when a grown-up raises/clears the limit.
-const GROWNUP_SCREENS = ['pin', 'parent'];
+const GROWNUP_SCREENS = ['pin', 'parent', 'report'];
 setInterval(() => {
   if (isHidden() || GROWNUP_SCREENS.includes(cur.screen)) return;
   if (S.time.day !== today()) { S.time = { day: today(), sec: 0 }; save(); }
   if (cur.screen === 'rest') { if (!timeUp()) go('home'); return; }
   S.time.sec++;
+  dayEntry(S)[timeCategory()]++;
+  if (cur.screen === 'play' && gameLimitUp()) endGameForLimit();
   if (S.time.sec % 30 === 0) save();
   if (timeUp() && !['lesson', 'results'].includes(cur.screen)) go('rest');
 }, 1000);
+// Learning vs games vs everything else (shop, pet, village…), for the grown-ups' weekly view
+function timeCategory() { return ['levels', 'lesson', 'results', 'teach'].includes(cur.screen) ? 'learn' : cur.screen === 'play' ? 'play' : 'other'; }
+function gameLimitUp() { return S.settings.gameLimit > 0 && (S.daily[today()] || {}).play >= S.settings.gameLimit * 60; }
 function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
 
 // ---------- Router ----------
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
-  Timers.reset(); stopSpeech(); closeModals(); stopGame();
+  Timers.reset(); stopSpeech(); closeModals(); stopGame(); document.querySelectorAll('.confetti').forEach(c => c.remove());
   if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
   if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
   if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
-  if (screen === 'parent' && !parentAuth) { screen = 'pin'; p = {}; }
-  const allowed = ['parent', 'pin', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
+  if ((screen === 'parent' || screen === 'report') && !parentAuth) { screen = 'pin'; p = {}; }
+  const allowed = ['parent', 'pin', 'report', 'rest', 'results'].includes(screen) || (screen === 'lesson' && p.resume);
   if (timeUp() && !allowed) { screen = 'rest'; p = {}; }
   cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync(); showSaveBanner(); showUpdateBanner();
 }
@@ -208,12 +222,14 @@ const SCREENS = {};
 const GREETS = n => [`Hi ${n}! Pick a lesson to earn coins.`, `Welcome back, ${n}! The lanterns are glowing for you.`, `Ready to learn, ${n}? Every lesson earns a game ticket!`, `${n}, you're a superstar learner!`, `Let's light up a new lantern today, ${n}!`];
 SCREENS.home = () => {
   tickPet();
-  const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; return `<button class="card subj" style="--tint:${s.tint}" data-subj="${s.key}"><span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
+  const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; const img = ART_FILES.includes('region_' + s.key); return `<button class="card subj ${img ? 'hasart' : ''}" style="--tint:${s.tint}" data-subj="${s.key}" aria-label="${s.name}, level ${Math.min(pr.unlocked, 10)} of 10">${img ? `<img class="sart" src="art/region_${s.key}.webp" alt="" decoding="async">` : ''}<span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">${s.region} · Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
+  const rec = recommendation(S);
+  const suggest = rec ? `<div class="suggest card"><span class="se">${rec.kind === 'assigned' ? '📌' : rec.kind === 'practice' ? '💪' : '🔁'}</span><div class="stext"><b>Pip suggests: ${esc(rec.label)}</b><small>${esc(rec.why)}</small></div><button class="btn amber" data-start="${rec.subj}:${rec.lvl}" data-kind="${rec.kind}">Let's go ➜</button></div>` : '';
   return `<div class="topbar"><div class="title">${esc(S.name)}'s Lanternwood<small>A magical place to learn</small></div>
     <span class="pill"><span class="ico">🪙</span>${S.coins}</span><span class="pill"><span class="ico">🎟️</span>${S.tickets}</span>
     <button class="iconbtn gear" id="gear" aria-label="Grown-ups (hold)">⚙️</button></div>
   <div class="hero">${pipSVG('mascot bob')}<div class="bubble">${R.pick(GREETS(esc(S.name)))}</div></div>
-  <div class="grid subjects">${subj}</div>
+  ${suggest}<div class="grid subjects">${subj}</div>
   <div class="sectionh">✨ Fun Zone</div>
   <div class="grid treats">
     <button class="card treat" data-go="games"><span class="te">🎮</span>Games<small>${S.tickets} ticket${S.tickets === 1 ? '' : 's'}</small></button>
@@ -237,7 +253,9 @@ AFTER.home = () => {
 SCREENS.levels = ({ subj }) => {
   const s = SUBJ[subj], pr = S.prog[subj];
   const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
-  return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + `<div class="grid levels">${cards}</div>`;
+  const teachRow = s.levels.map((_, i) => i + 1).filter(n => teachIdFor(subj, n) && n <= pr.unlocked).map(n => `<button class="btn small ghost" data-teach="${n}">📖 Learn with Pip: ${esc(TEACH[teachIdFor(subj, n)].title)} (level ${n})</button>`).join('');
+  const banner = ART_FILES.includes('region_' + subj) ? `<div class="regionbanner"><img src="art/region_${subj}.webp" alt="" decoding="async"><span>${s.region}</span></div>` : '';
+  return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + banner + (teachRow ? `<div class="row" style="margin-bottom:12px">${teachRow}</div>` : '') + `<div class="grid levels">${cards}</div>`;
 };
 
 // ---------- LESSON ----------
@@ -246,13 +264,14 @@ SCREENS.levels = ({ subj }) => {
 let L = null; // L.sel = index of the selected (not yet checked) choice; never saved
 const CHEERS = ['Great job!', 'You got it!', 'Super!', 'Awesome!', 'Yes! Way to go!', 'Brilliant!', 'Correct!', 'Nice thinking!', 'Wonderful!', 'You\'re a star!'];
 const OOPS = ['Good try!', 'Almost!', 'Nice try!', 'Oops, not quite.'];
-function startLesson(subj, lvl) {
+function startLesson(subj, lvl, opts = {}) {
   if (timeUp()) return go('rest');
+  if (!opts.skipTeach && shouldTeach(subj, lvl)) return openTeach(subj, lvl);
   const levels = SUBJ[subj].levels;
   let qs;
   try { qs = buildLesson(levels[lvl - 1].gens(), QCOUNT, levels.slice(0, lvl - 1).reverse().map(x => x.gens())); }
   catch (e) { console.error(e); SFX.bad(); toast('🦉 Pip couldn\'t get this lantern ready. Please try another one!', 3500); return; }
-  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], answered: false, typed: '', started: Date.now() };
+  L = { id: newLessonId(), subj, lvl, qs, i: 0, marks: [], hinted: [], answered: false, typed: '', started: Date.now(), kind: opts.kind || 'lesson' };
   Store.saveLesson(L);
   go('lesson');
 }
@@ -260,7 +279,7 @@ function resumeLesson() {
   const saved = Store.loadLesson();
   if (!saved) return false;
   if (!validLessonSnapshot(saved, S)) { Store.clearLesson(); return false; }
-  L = Object.assign(saved, { answered: false, typed: '' });
+  L = Object.assign({ hinted: [] }, saved, { answered: false, typed: '' });
   if (L.marks[L.i] === true || L.marks[L.i] === false) L.i++; // the last question was already answered
   if (L.i >= QCOUNT) { finishLesson(); return true; }
   go('lesson', { resume: true });
@@ -278,15 +297,39 @@ SCREENS.lesson = () => {
       ? `<button class="btn amber readans" data-act="readans" aria-label="Read the answers out loud">🔊 Read the answers</button>`
       : `<button class="btn ghost readans" disabled title="These answers would give it away if read out loud">🔇 Read these yourself</button>`;
     body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions" id="acts">${readBtn}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+    <div class="lessonactions" id="acts">${readBtn}${q.hint ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
   return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}${body}<div id="fb" aria-live="polite"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
-AFTER.lesson = () => { const q = L.qs[L.i]; if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
+const hintBtn = () => `<button class="btn ghost" data-act="hint" aria-label="Show a hint">💡 Hint</button>`;
+function hintBox(q) { return `<div class="hintcard"><div class="hinttext">💡 ${esc(hintText(q.hint))}</div>${lanternFrame(q.hint)}<div class="center"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button></div></div>`; }
+function showHint() {
+  const q = L.qs[L.i]; if (!q.hint || L.answered) return;
+  L.hinted[L.i] = true; Store.saveLesson(L);
+  $('#hintbox').innerHTML = hintBox(q); speak(hintText(q.hint));
+}
+function hintCount(q) {
+  const h = q.hint, els = [...document.querySelectorAll('#hintbox .ml, #practice .ml')].filter(e => !e.classList.contains('empty') && !e.classList.contains('gone'));
+  els.forEach(e => { e.classList.remove('counted'); e.querySelector('.mln').textContent = ''; });
+  const lines = els.map((e, i) => ({ text: String(i + 1), els: [e], onstart: () => { e.classList.add('counted'); e.querySelector('.mln').textContent = i + 1; } }));
+  if (h.kind === 'missing') { const empties = [...document.querySelectorAll('#hintbox .ml.empty, #practice .ml.empty')]; empties.forEach((e, j) => lines.push({ text: String(h.a + j + 1), els: [e], onstart: () => { e.classList.add('counted'); e.querySelector('.mln').textContent = h.a + j + 1; } })); }
+  speakLines(lines, null, { minMs: 500 });
+}
+// "Try one like it": a practice question after a mistake. Practice never changes the score or mastery.
+function showPractice() {
+  const q = L.qs[L.i]; if (!q.hint || !L.answered) return;
+  L.practiceQ = similarQ(q); L.practiceSel = null;
+  const p = L.practiceQ;
+  $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count): <b>${esc(p.prompt)}</b></div>${lanternFrame(p.hint)}
+    <div class="choices n3" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice num" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
+    <div class="lessonactions"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+  speak(p.say);
+}
+AFTER.lesson = () => { const q = L.qs[L.i]; focusMain('.qtext'); if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
 function answer(ok, chosenEl) {
   if (!L || L.answered) return; L.answered = true;
   Timers.reset(); stopSpeech(); // stop "Read the answers" if it is still going
@@ -298,7 +341,7 @@ function answer(ok, chosenEl) {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
   const acts = $('#acts'); if (acts) acts.remove();
-  const nextBtn = `<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
+  const nextBtn = `${!ok && q.hint ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
@@ -327,7 +370,7 @@ function readAnswers(btn) {
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
   if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
-  L.i++; L.answered = false; L.typed = '';
+  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
   Store.saveLesson(L);
   if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
@@ -335,7 +378,11 @@ function finishLesson() {
   const r = applyLessonResult(S, { id: L.id, subj: L.subj, lvl: L.lvl, marks: L.marks });
   const done = { subj: L.subj, lvl: L.lvl };
   if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
+  const outcomes = L.qs.map((q, k) => ({ skill: q.skill, ok: L.marks[k] === true, hinted: !!L.hinted[k] }));
+  const newly = recordSkillOutcomes(S, L.subj, L.lvl, outcomes); logLesson(S, outcomes);
+  if (S.assignment && S.assignment.subj === L.subj && S.assignment.lvl === L.lvl) S.assignment.doneDay = today();
   save(); Store.clearLesson(); checkTrophies();
+  if (newly.length) Timers.later(() => toast(`🌟 Skill mastered: ${newly.map(id => esc(skillInfo(id).name)).join(', ')}!`, 3500), 1200);
   go('results', Object.assign(done, r));
 }
 SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
@@ -366,7 +413,8 @@ document.addEventListener('click', e => {
   if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); return go(t.dataset.go); }
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
-  if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l); }
+  if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
+  if (t.dataset.teach && cur.screen === 'levels') return openTeach(cur.p.subj, +t.dataset.teach);
   if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
@@ -375,6 +423,18 @@ document.addEventListener('click', e => {
     if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
     if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
     if (t.dataset.act === 'readans') return readAnswers(t);
+    if (t.dataset.act === 'hint') return showHint();
+    if (t.dataset.act === 'hintcount') return hintCount(L.practiceQ && $('#practice') ? L.practiceQ : q);
+    if (t.dataset.act === 'trylike') return showPractice();
+    if (t.dataset.pch !== undefined && L.practiceQ && !L.practiceDone) { L.practiceSel = +t.dataset.pch; document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.toggle('sel', j === L.practiceSel); b.setAttribute('aria-pressed', j === L.practiceSel); }); $('[data-act=pcheck]').disabled = false; SFX.tap(); return; }
+    if (t.dataset.act === 'pcheck' && L.practiceQ && L.practiceSel != null && !L.practiceDone) {
+      const p = L.practiceQ, ok = p.choices[L.practiceSel].value === p.answer; L.practiceDone = true;
+      document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.remove('sel'); b.disabled = true; if (p.choices[j].value === p.answer) b.classList.add('right'); else if (j === L.practiceSel) b.classList.add('wrong'); else b.classList.add('dim'); });
+      $('[data-act=pcheck]').disabled = true;
+      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${esc(p.answer)}</b>. Let's count it.</div></div>`;
+      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); hintCount(p); }
+      return;
+    }
     if (t.dataset.d && !L.answered) {
       const d = t.dataset.d; SFX.tap();
       if (d === 'del') L.typed = L.typed.slice(0, -1);
@@ -413,7 +473,22 @@ function registerSW() {
 }
 
 // ---------- Boot ----------
+// Keyboard: 1–4 pick an answer, Enter checks or goes on, H shows a hint, Esc closes a popup.
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.key === 'Escape') { const m = document.querySelector('.modal'); if (m) m.remove(); return; }
+  if (cur.screen !== 'lesson' || !L) return;
+  const q = L.qs[L.i];
+  if (/^[1-4]$/.test(e.key) && q.type === 'mc' && !L.answered && +e.key <= q.choices.length) { selectChoice(+e.key - 1); e.preventDefault(); }
+  else if (q.type === 'num' && /^[0-9]$/.test(e.key)) { const b = $(`[data-d="${e.key}"]`); if (b) b.click(); }
+  else if (q.type === 'num' && e.key === 'Backspace') { const b = $('[data-d=del]'); if (b) b.click(); }
+  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'mc' ? $('[data-act=check]:not([disabled])') : $('[data-d=ok]')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
+});
+function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }
+
 function boot() {
+  applyCalm();
   if (S.time.day !== today()) S.time = { day: today(), sec: 0 };
   if (BOOT.status !== 'fresh' && BOOT.status !== 'nostorage') save(); // writes migrated/normalized state (v1 copy kept separately)
   if (BOOT.status === 'nostorage') { saveFailed = true; }

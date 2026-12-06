@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lanternwood">
@@ -23,9 +23,9 @@
 <script>
 /*JS*/
 // background stars + fireflies
-(function(){const s=document.getElementById('bgstars');let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
+(function(){const s=document.getElementById('bgstars');const still=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(typeof S!=='undefined'&&S.settings.calm);let h='';for(let i=0;i<60;i++){const x=Math.random()*100,y=Math.random()*55,r=Math.random()*1.6+.4;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#fff" opacity="${(Math.random()*.6+.2).toFixed(2)}"><animate attributeName="opacity" values=".2;.9;.2" dur="${(2+Math.random()*4).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
 for(let i=0;i<14;i++){const x=Math.random()*100,y=60+Math.random()*38;h+=`<circle cx="${x}%" cy="${y}%" r="2.5" fill="#ffe08a"><animate attributeName="opacity" values="0;1;0" dur="${(3+Math.random()*4).toFixed(1)}s" begin="${(Math.random()*3).toFixed(1)}s" repeatCount="indefinite"/></circle>`;}
-s.innerHTML=h;})();
+s.innerHTML=still?h.replace(/<animate[^>]*\/>/g,''):h;})();
 boot();
 </script>
 </body>

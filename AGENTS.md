@@ -38,7 +38,8 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 
 - Primary key `lanternwood_save_v1` (the name is kept for rollback compatibility). The schema version is in `state.v` (currently **2**, `SCHEMA_VERSION` in `core.js`).
 - Other keys: `lanternwood_save_lastgood` (previous write), `lanternwood_save_premigration_v1` (untouched v1 copy), `lanternwood_lesson_v1` (unfinished lesson), `lanternwood_save_preimport` (undo for import/reset), `lanternwood_corrupt_<time>` (unreadable saves; never delete automatically).
-- To change the schema: bump `SCHEMA_VERSION`, add `MIGRATIONS[n]` (n → n+1), extend `normalize`, and add tests that migrate **every** fixture in `tests/fixtures/` with zero issues. Old builds must still open the new save (rollback). If that's impossible, say so in the PR and CHANGELOG.
+- **Additive, optional fields don't bump the version.** Give them defaults in `freshState` and validate them in `normalize`; older builds drop them, so a rollback loses only the new data. Phase 2's `skills`, `daily`, `assignment`, `seenTeach`, `trackingSince`, extra `stats` counters and new `settings` work this way.
+- For a breaking change: bump `SCHEMA_VERSION`, add `MIGRATIONS[n]` (n → n+1), extend `normalize`, and add tests that migrate **every** fixture in `tests/fixtures/` with zero issues. Old builds must still open the new save (rollback). If that's impossible, say so in the PR and CHANGELOG.
 - `normalize(..., {strict:true})` is used for imports: any issue rejects the import. Loading the device's own save is lenient.
 - All saving goes through `save()` → `Store.save()` (validate → keep last good → write → read back). Don't write `localStorage` directly.
 

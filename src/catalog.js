@@ -1,11 +1,11 @@
 // ---------- CATALOG: subjects, prizes, trophies (no DOM; shared by app and tests) ----------
 const SUBJECTS = [
-  { key: 'reading', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
-  { key: 'math', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
-  { key: 'science', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
-  { key: 'art', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
-  { key: 'health', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
-  { key: 'history', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
+  { key: 'reading', region: 'Reading Grove', name: 'Reading', emoji: '📖', tint: '#e9839b33', color: '#e9839b', levels: READING },
+  { key: 'math', region: 'Crystal Caverns', name: 'Math', emoji: '🔢', tint: '#4f9fa033', color: '#4f9fa0', levels: MATH },
+  { key: 'science', region: 'Science Hollow', name: 'Science', emoji: '🔬', tint: '#5f8f5a33', color: '#5f8f5a', levels: SCIENCE },
+  { key: 'art', region: 'Rainbow Gardens', name: 'Art', emoji: '🎨', tint: '#8b55c933', color: '#8b55c9', levels: ART },
+  { key: 'health', region: 'Wellness Meadow', name: 'Health', emoji: '🍎', tint: '#f4b94244', color: '#e6a02e', levels: HEALTH },
+  { key: 'history', region: 'Time Tower', name: 'History', emoji: '🏛️', tint: '#c0743a33', color: '#c0743a', levels: HISTORY },
 ];
 const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
 const PASS = 8, QCOUNT = 10;

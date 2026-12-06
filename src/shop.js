@@ -46,6 +46,7 @@ HANDLERS.games = t => {
   const id = t.dataset.game; if (!id) return;
   const g = GAMES.find(x => x.id === id);
   if (!S.owned.games.includes(id)) { shopTab = 'games'; toast(`Buy ${g.name} in the Prize Shop first!`); return go('shop'); }
+  if (gameLimitUp()) { SFX.bad(); modal(`<div class="bigemoji">🌙</div><h3>Games are resting until tomorrow</h3><p style="font-size:20px">Your tickets are safe! You can still do lessons and visit the shop.</p><button class="btn" data-m="ok">OK</button>`); return; }
   if (S.tickets < 1) { SFX.bad(); modal(`<div class="bigemoji">🎟️</div><h3>You need a ticket!</h3><p style="font-size:20px">Finish a lesson to earn a game ticket.</p><button class="btn" data-m="ok" >OK</button>`); return; }
   if (!spendTicket(S)) return; save(); go('play', { id });
 };
@@ -148,16 +149,36 @@ SCREENS.parent = () => {
   const hist = h.slice(0, 60).map(x => { const d = new Date(x.t); return `<div>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — ${SUBJ[x.subj].emoji} ${SUBJ[x.subj].name} L${x.lvl}: <b>${x.score}/10</b> ${x.score >= PASS ? '✅' : ''} (+${x.coins}🪙)</div>`; }).join('') || '<div>No lessons yet.</div>';
   const coverage = st.capped ? `<p style="font-size:14px;color:var(--ink2)">ⓘ All-time totals before version ${APP_VERSION} were rebuilt from the 300 most recent saved lessons; any earlier lessons were not recorded, so true totals are at least this high.</p>` : st.reconstructed ? `<p style="font-size:14px;color:var(--ink2)">ⓘ Totals from before version ${APP_VERSION} were rebuilt from saved lesson history.</p>` : '';
   const rc = recoveryCopy(); const qk = quarantinedKeys();
+  const wk = weekSummary(S), maxMin = Math.max(1, ...wk.days.map(d => Math.round((d.learn + d.play) / 60)));
+  const bars = wk.days.map(d => { const l = Math.round(d.learn / 60), p = Math.round(d.play / 60); return `<div class="wkday"><div class="wkbars" title="${l} min learning, ${p} min games"><i class="wl" style="height:${Math.round(100 * l / maxMin)}%"></i><i class="wp" style="height:${Math.round(100 * p / maxMin)}%"></i></div><small>${d.date.toLocaleDateString([], { weekday: 'short' })}</small><small>${l}+${p}m</small></div>`; }).join('');
+  const now = Date.now();
+  const skillRows = Object.entries(S.skills).map(([id, k]) => ({ id, k, info: skillInfo(id), st: skillStatus(k, now) })).filter(x => x.info).sort((a, b) => b.k.last - a.k.last);
+  const ST = { mastered: '⭐ Mastered', review: '🔁 Review due', practice: '💪 Needs practice', learning: '🌱 Learning', new: 'New' };
+  const skillTable = skillRows.length ? `<table class="ptable"><tr><th>Skill</th><th>Status</th><th>Answered</th><th>Right first try (no hint)</th><th>Hints</th><th>Last practiced</th><th>Next review</th><th></th></tr>${skillRows.map(x => `<tr><td>${esc(x.info.name)}</td><td>${ST[x.st]}</td><td>${x.k.n}</td><td>${pct(x.k.ok, x.k.n)}</td><td>${x.k.hinted}</td><td>${x.k.last ? new Date(x.k.last).toLocaleDateString() : '–'}</td><td>${x.k.mastered && x.k.due ? new Date(x.k.due).toLocaleDateString() : '–'}</td><td>${x.st === 'review' ? `<button class="btn small ghost" data-skillok="${x.id}">Mark reviewed</button>` : ''}</td></tr>`).join('')}</table>` : '<p>No skill data yet. It builds up as she finishes lessons.</p>';
+  const mastered = skillRows.filter(x => x.k.mastered).length;
+  const rec = recommendation(S);
+  const asg = S.assignment;
+  const asgSel = `<select id="asgsubj" aria-label="Subject">${SUBJECTS.map(s => `<option value="${s.key}" ${asg && asg.subj === s.key ? 'selected' : ''}>${s.emoji} ${s.name}</option>`).join('')}</select> <select id="asglvl" aria-label="Level">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${asg && asg.lvl === i + 1 ? 'selected' : ''}>Level ${i + 1}</option>`).join('')}</select>`;
   return topbar('⚙️ Grown-ups<small>Progress & settings</small>', 'home') + `
   <div class="ppanel"><h3>Today</h3><div class="row" style="font-size:18px;gap:24px"><span>📚 Lessons today: <b>${todayL.length}</b></span><span>⏱️ Minutes today: <b>${mins}</b>${S.settings.limit ? ` of ${S.settings.limit}` : ''}</span><span>✅ All-time lessons: <b>${st.lessons}</b></span><span>🎯 All-time accuracy: <b>${pct(st.correct, st.questions)}</b></span><span>🪙 Coins earned: <b>${S.totalCoins}</b></span></div>${coverage}</div>
+  <div class="ppanel"><h3>This week</h3><div class="row" style="font-size:17px;gap:22px"><span>📚 Learning: <b>${wk.learnMin} min</b></span><span>🎮 Games: <b>${wk.playMin} min</b></span><span>🛍️ Shop, pet & village: <b>${wk.otherMin} min</b></span><span>✅ Lessons: <b>${wk.lessons}</b></span><span>🎯 Right first try: <b>${pct(wk.first, wk.q)}</b></span><span>💡 Hints used: <b>${wk.hinted}</b></span></div>
+    <div class="wk" aria-label="Minutes per day: learning and games">${bars}</div><p style="font-size:13px;color:var(--ink2)"><i class="key wl"></i> learning <i class="key wp"></i> games · Time and first-try tracking started ${new Date(S.trackingSince).toLocaleDateString()}; earlier days show no data.</p></div>
+  <div class="ppanel"><h3>Skills & practice</h3><div class="row" style="font-size:17px;gap:22px"><span>🏮 Lanterns lit: <b>${lanternsLit(S)} / 60</b></span><span>⭐ Skills mastered: <b>${mastered}</b></span><span>🎯 All-time right first try: <b>${pct(S.stats.firstOk, S.stats.firstQ)}</b></span></div>
+    <p style="font-size:15px">${rec ? `Pip suggests: <b>${esc(rec.label)}</b>. ${esc(rec.why)}.` : 'No practice suggestions right now.'} Mastered = 8 of the last 10 answers right on the first try without a hint. Reviews come ${S.settings.reviewDays.join(', ')} days after mastering. Levels never re-lock.</p>${skillTable}</div>
+  <div class="ppanel"><h3>Today's focus</h3><p style="font-size:15px;margin-top:0">Pick a lesson for Pip to suggest first on the home screen (until she finishes it each day).</p><div class="row">${asgSel}<button class="btn small" data-p="asgset">📌 Set focus</button>${asg ? `<button class="btn small ghost" data-p="asgclear">Clear focus</button><span>Now: ${SUBJ[asg.subj].emoji} ${SUBJ[asg.subj].name} level ${asg.lvl}${asg.doneDay === today() ? ' ✅ done today' : ''}</span>` : ''}</div></div>
   <div class="ppanel"><h3>Subjects</h3><table class="ptable"><tr><th>Subject</th><th>Unlocked up to</th><th>Lessons</th><th>Accuracy</th><th>Best score, levels 1–10</th></tr>${rows}</table><p style="font-size:14px;color:var(--ink2)">Change "Unlocked up to" to skip ahead or move her back. A level unlocks automatically after 8/10 on the level before it.</p></div>
   <div class="ppanel"><h3>Settings</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));font-size:17px">
     <label>Child's name<br><input type="text" id="cname" value="${esc(S.name)}" maxlength="16"></label>
     <label>Daily time limit<br><select id="limit">${LIMIT_CHOICES.concat(LIMIT_CHOICES.includes(S.settings.limit) ? [] : [S.settings.limit]).map(m => `<option value="${m}" ${S.settings.limit === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label>
     <label>Read-aloud speed<br><select id="rate">${[[0.75, 'Slow'], [0.9, 'Normal'], [1.05, 'Quick']].map(([v, n]) => `<option value="${v}" ${S.settings.rate == v ? 'selected' : ''}>${n}</option>`).join('')}</select> <button class="btn small ghost" data-p="testvoice">🔊 Test</button></label>
-    <div>Music, sounds & voice<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
+    <label>Daily game limit<br><select id="glimit">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${S.settings.gameLimit === m ? 'selected' : ''}>${m ? m + ' minutes of games' : 'No separate game limit'}</option>`).join('')}</select></label>
+    <label>Pip's teaching intros<br><select id="teachmode"><option value="first" ${S.settings.teach === 'first' ? 'selected' : ''}>First time only</option><option value="always" ${S.settings.teach === 'always' ? 'selected' : ''}>Every time</option><option value="off" ${S.settings.teach === 'off' ? 'selected' : ''}>Off (button on the level page)</option></select></label>
+    <label>Practice & review suggestions<br><select id="review">${[['on:1,3,7', 'On: review after 1, 3, 7 days'], ['on:2,5,14', 'On: review after 2, 5, 14 days'], ['on:1,2,4', 'On: review after 1, 2, 4 days'], ['off', 'Off']].map(([v, n]) => `<option value="${v}" ${(S.settings.reviewOn ? 'on:' + S.settings.reviewDays.join(',') : 'off') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Mini-games<br><select id="relaxed"><option value="0" ${!S.settings.relaxedGames ? 'selected' : ''}>Timed (best scores)</option><option value="1" ${S.settings.relaxedGames ? 'selected' : ''}>Relaxed, no timer (no best scores)</option></select></label>
+    <div>Music, sounds, voice & calm mode<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
   <div class="ppanel"><h3>Rewards</h3><div class="row"><span style="font-size:18px">Coins: <b>${S.coins}</b> · Tickets: <b>${S.tickets}</b></span><button class="btn small ghost" data-p="c+50">+50 🪙</button><button class="btn small ghost" data-p="c-50">−50 🪙</button><button class="btn small ghost" data-p="t+1">+1 🎟️</button><button class="btn small ghost" data-p="t-1">−1 🎟️</button><button class="btn small ghost" data-p="time0">Reset today's timer</button></div></div>
+  <div class="ppanel"><h3>Report</h3><div class="row"><button class="btn small" data-p="report">📄 Printable progress report</button><button class="btn small ghost" data-p="csv">⬇️ Download report (CSV)</button></div></div>
   <div class="ppanel"><h3>Recent lessons</h3><div class="hist">${hist}</div></div>
   <div class="ppanel"><h3>Backup & move progress</h3><p style="font-size:15px;margin-top:0">Progress is saved on this device only. Keep a backup file somewhere safe (Files, email, cloud drive). Backups never include the PIN.</p>
   <div class="row"><button class="btn small" data-p="download">⬇️ Download backup file</button><button class="btn small ghost" data-p="backup">📋 Copy backup code</button></div>
@@ -186,8 +207,20 @@ function previewImport(text) {
   });
 }
 HANDLERS.parent = t => {
+  if (t.dataset.skillok) { const k = S.skills[t.dataset.skillok]; if (k) { const days = S.settings.reviewDays; k.stage = Math.min(k.stage + 1, days.length); k.due = Date.now() + (k.stage < days.length ? days[k.stage] : days[days.length - 1] * 3) * DAY_MS; save(); render(); } return; }
   const p = t.dataset.p; if (!p) return;
-  if (p === 'savesettings') { const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16); S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value; save(); toast('Saved ✓'); return render(); }
+  if (p === 'savesettings') {
+    const n = document.getElementById('cname').value.trim(); if (n) S.name = n.slice(0, 16);
+    S.settings.limit = +document.getElementById('limit').value; S.settings.rate = +document.getElementById('rate').value;
+    S.settings.gameLimit = +document.getElementById('glimit').value; S.settings.teach = document.getElementById('teachmode').value;
+    const rv = document.getElementById('review').value; S.settings.reviewOn = rv !== 'off'; if (rv !== 'off') S.settings.reviewDays = rv.slice(3).split(',').map(Number);
+    S.settings.relaxedGames = document.getElementById('relaxed').value === '1';
+    save(); toast('Saved ✓'); return render();
+  }
+  if (p === 'asgset') { S.assignment = { subj: document.getElementById('asgsubj').value, lvl: +document.getElementById('asglvl').value, set: Date.now(), doneDay: null }; save(); toast('Focus set ✓'); return render(); }
+  if (p === 'asgclear') { S.assignment = null; save(); return render(); }
+  if (p === 'report') return go('report');
+  if (p === 'csv') { downloadText(`lanternwood-report-${today()}.csv`, reportCSV(S), 'text/csv'); return; }
   if (p === 'kidsettings') { parentAuth = false; return go('settings'); }
   if (p === 'testvoice') { S.settings.rate = +document.getElementById('rate').value; return speak(`Hi ${S.name}! Which word rhymes with cat?`); }
   if (p === 'c+50') addCoins(50); if (p === 'c-50') S.coins = Math.max(0, S.coins - 50);
@@ -211,3 +244,18 @@ document.addEventListener('change', e => {
     f.text().then(previewImport, () => toast('That file could not be read.'));
   }
 });
+
+// ---------- GROWN-UPS: PRINTABLE REPORT ----------
+SCREENS.report = () => {
+  const wk = weekSummary(S), now = Date.now();
+  const skills = Object.entries(S.skills).map(([id, k]) => ({ k, info: skillInfo(id), st: skillStatus(k, now) })).filter(x => x.info);
+  return `<div class="report"><div class="row noprint" style="justify-content:space-between"><button class="btn ghost" data-go="parent">⬅️ Back</button><button class="btn" data-p="print">🖨️ Print or save as PDF</button></div>
+  <h1>${esc(S.name)}'s learning report</h1><p>${new Date().toLocaleDateString()} · Lanternwood ${APP_VERSION}</p>
+  <h2>Past 7 days</h2><p>Learning ${wk.learnMin} min · Games ${wk.playMin} min · Other ${wk.otherMin} min · Lessons ${wk.lessons} · Right first try ${pct(wk.first, wk.q)} · Hints ${wk.hinted}</p>
+  <table class="ptable"><tr><th>Day</th><th>Learning</th><th>Games</th><th>Lessons</th><th>Right first try</th></tr>${wk.days.map(d => `<tr><td>${d.date.toLocaleDateString()}</td><td>${Math.round(d.learn / 60)} min</td><td>${Math.round(d.play / 60)} min</td><td>${d.lessons}</td><td>${pct(d.first, d.q)}</td></tr>`).join('')}</table>
+  <h2>Progress</h2><p>Lanterns lit ${lanternsLit(S)} of 60 · All-time lessons ${S.stats.lessons} · All-time accuracy ${pct(S.stats.correct, S.stats.questions)}</p>
+  <table class="ptable"><tr><th>Subject</th><th>Unlocked</th><th>Lessons</th><th>Accuracy</th></tr>${SUBJECTS.map(s => { const b = S.stats.bySubj[s.key]; return `<tr><td>${s.name}</td><td>Level ${S.prog[s.key].unlocked}</td><td>${b.lessons}</td><td>${pct(b.correct, b.questions)}</td></tr>`; }).join('')}</table>
+  <h2>Skills</h2>${skills.length ? `<table class="ptable"><tr><th>Skill</th><th>Status</th><th>Answered</th><th>Right first try</th><th>Hints</th></tr>${skills.map(x => `<tr><td>${esc(x.info.name)}</td><td>${x.st}</td><td>${x.k.n}</td><td>${pct(x.k.ok, x.k.n)}</td><td>${x.k.hinted}</td></tr>`).join('')}</table>` : '<p>No skill data yet.</p>'}
+  <p style="font-size:12px">Time and first-try tracking since ${new Date(S.trackingSince).toLocaleDateString()}. Everything in this report is stored only on this device.</p></div>`;
+};
+HANDLERS.report = t => { if (t.dataset.p === 'print') { try { window.print(); } catch (e) { toast('Printing is not available here. Use the CSV download instead.'); } } };

@@ -20,17 +20,18 @@ function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 
 
 function emptyStats() {
   const bySubj = {}; SUBJECT_KEYS.forEach(k => bySubj[k] = { lessons: 0, questions: 0, correct: 0, passed: 0 });
-  return { lessons: 0, questions: 0, correct: 0, passed: 0, perfect: 0, bySubj, reconstructed: false, since: Date.now() };
+  return { lessons: 0, questions: 0, correct: 0, passed: 0, perfect: 0, hinted: 0, firstOk: 0, firstQ: 0, bySubj, reconstructed: false, capped: false, since: Date.now() };
 }
 function freshState() {
   const prog = {}; SUBJECT_KEYS.forEach(k => prog[k] = { unlocked: 1, best: {} });
   return {
     v: SCHEMA_VERSION, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
-    stats: emptyStats(), rewarded: [],
+    stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
-    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '' },
+    settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
+      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -116,7 +117,7 @@ function normalize(input, { strict = false } = {}) {
   else if (!isObj(st)) { note('stats invalid'); s.stats = statsFromHistory(s.history); }
   else {
     const n = (v, l) => int(v, 0, 1e8, 0, `stats.${l}`);
-    s.stats = { lessons: n(st.lessons, 'lessons'), questions: n(st.questions, 'questions'), correct: n(st.correct, 'correct'), passed: n(st.passed, 'passed'), perfect: n(st.perfect, 'perfect'), bySubj: {}, reconstructed: bool(st.reconstructed, false, 'stats.reconstructed'), capped: bool(st.capped, false, 'stats.capped'), since: num(st.since, 0, 1e14, Date.now(), 'stats.since') };
+    s.stats = { lessons: n(st.lessons, 'lessons'), questions: n(st.questions, 'questions'), correct: n(st.correct, 'correct'), passed: n(st.passed, 'passed'), perfect: n(st.perfect, 'perfect'), hinted: n(st.hinted, 'hinted'), firstOk: n(st.firstOk, 'firstOk'), firstQ: n(st.firstQ, 'firstQ'), bySubj: {}, reconstructed: bool(st.reconstructed, false, 'stats.reconstructed'), capped: bool(st.capped, false, 'stats.capped'), since: num(st.since, 0, 1e14, Date.now(), 'stats.since') };
     if (s.stats.correct > s.stats.questions) { note('stats.correct > questions'); s.stats.correct = s.stats.questions; }
     for (const k of SUBJECT_KEYS) { const b = isObj(st.bySubj) ? st.bySubj[k] : undefined; const bb = isObj(b) ? b : {}; s.stats.bySubj[k] = { lessons: n(bb.lessons, k), questions: n(bb.questions, k), correct: n(bb.correct, k), passed: n(bb.passed, k) }; if (s.stats.bySubj[k].correct > s.stats.bySubj[k].questions) { note(`stats.${k} correct > questions`); s.stats.bySubj[k].correct = s.stats.bySubj[k].questions; } }
   }
@@ -161,7 +162,41 @@ function normalize(input, { strict = false } = {}) {
     lessonMusic: ['normal', 'quiet', 'off'].includes(t.lessonMusic) ? t.lessonMusic : (t.lessonMusic !== undefined && note('settings.lessonMusic invalid'), D.lessonMusic),
     gameMusic: bool(t.gameMusic, D.gameMusic, 'settings.gameMusic'), sfx: bool(t.sfx, D.sfx, 'settings.sfx'), sfxVol: num(t.sfxVol, 0, 1, D.sfxVol, 'settings.sfxVol'),
     autoRead: bool(t.autoRead, D.autoRead, 'settings.autoRead'), voice: str(t.voice, 120, '', 'settings.voice'),
+    teach: ['first', 'always', 'off'].includes(t.teach) ? t.teach : (t.teach !== undefined && note('settings.teach invalid'), D.teach),
+    reviewOn: bool(t.reviewOn, D.reviewOn, 'settings.reviewOn'),
+    reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
+    gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),
+    calm: bool(t.calm, D.calm, 'settings.calm'), relaxedGames: bool(t.relaxedGames, D.relaxedGames, 'settings.relaxedGames'),
   };
+  // Phase 2 additions (optional): skills, daily log, assignment, teaching intros seen
+  s.skills = {};
+  if (input.skills !== undefined && !isObj(input.skills)) note('skills invalid');
+  const sk = ownKeys(input.skills);
+  if (sk.length > 400) note('too many skills');
+  for (const id of sk.slice(0, 400)) {
+    const k = input.skills[id];
+    if (!/^[a-z]+\.[A-Za-z0-9]+$/.test(id) || id.length > 40 || !isObj(k)) { note('skill invalid'); continue; }
+    const ki = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : (note(`skills.${id} invalid`), 0);
+    const recent = typeof k.recent === 'string' && /^[01h]{0,10}$/.test(k.recent) ? k.recent : (note(`skills.${id}.recent invalid`), '');
+    s.skills[id] = { n: ki(k.n, 1e7), ok: ki(k.ok, 1e7), hinted: ki(k.hinted, 1e7), recent, last: ki(k.last, 1e14), mastered: ki(k.mastered, 1e14), stage: ki(k.stage, 10), due: ki(k.due, 1e14) };
+    if (s.skills[id].ok > s.skills[id].n) { note(`skills.${id} ok > n`); s.skills[id].ok = s.skills[id].n; }
+  }
+  s.daily = {};
+  if (input.daily !== undefined && !isObj(input.daily)) note('daily invalid');
+  const dk = ownKeys(input.daily);
+  if (dk.length > 400) note('daily too long');
+  for (const day of dk.slice(-400)) {
+    const d = input.daily[day];
+    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(day) || !isObj(d)) { note('daily entry invalid'); continue; }
+    const out = {}; for (const f of ['learn', 'play', 'other', 'lessons', 'q', 'first', 'hinted']) { const v = d[f] === undefined ? 0 : d[f]; out[f] = Number.isInteger(v) && v >= 0 && v <= 1e6 ? v : (note(`daily.${f} invalid`), 0); }
+    s.daily[day] = out;
+  }
+  const as = input.assignment;
+  s.assignment = (as === null || as === undefined) ? null : (isObj(as) && SUBJECT_KEYS.includes(as.subj) && Number.isInteger(as.lvl) && as.lvl >= 1 && as.lvl <= 10
+    ? { subj: as.subj, lvl: as.lvl, set: num(as.set, 0, 1e14, Date.now(), 'assignment.set'), doneDay: typeof as.doneDay === 'string' && as.doneDay.length <= 12 ? as.doneDay : null }
+    : (note('assignment invalid'), null));
+  s.seenTeach = input.seenTeach === undefined ? [] : (Array.isArray(input.seenTeach) && input.seenTeach.length <= 100 && input.seenTeach.every(x => typeof x === 'string' && x.length <= 40) ? input.seenTeach.slice() : (note('seenTeach invalid'), []));
+  s.trackingSince = num(input.trackingSince, 0, 1e14, Date.now(), 'trackingSince');
   const tm = isObj(input.time) ? input.time : {};
   s.time = { day: typeof tm.day === 'string' && tm.day.length <= 12 ? tm.day : today(), sec: int(tm.sec, 0, 200000, 0, 'time.sec') };
   s.updated = num(input.updated, 0, 1e14, Date.now(), 'updated');

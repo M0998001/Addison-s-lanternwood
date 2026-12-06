@@ -249,3 +249,39 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 .choice[disabled]{pointer-events:none}
 .choice.right:after{content:"✓";position:absolute;top:6px;right:10px;font-size:20px;color:var(--good)}
 .choice.wrong:after{content:"✗";position:absolute;top:6px;right:10px;font-size:20px;color:var(--bad)}
+
+/* ---------- Phase 2: suggestions, region art, teaching, hints ---------- */
+.suggest{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:14px 18px}
+.suggest .se{font-size:40px}.suggest .stext{flex:1;display:flex;flex-direction:column;font-size:19px}.suggest small{color:var(--ink2);font-size:15px}
+.subj.hasart{padding-top:0}.subj .sart{display:block;width:calc(100% + 32px);margin:0 -16px 6px;height:110px;object-fit:cover;border-radius:var(--r) var(--r) 0 0}
+.subj.hasart .se{font-size:30px;margin-top:-34px;background:var(--paper);border-radius:50%;width:48px;height:48px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2);position:relative;z-index:1}
+.regionbanner{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow);max-height:220px}
+.regionbanner img{display:block;width:100%;height:220px;object-fit:cover}.regionbanner span{position:absolute;left:16px;bottom:12px;color:#fff;font-weight:600;font-size:26px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.teachhead{display:flex;align-items:center;gap:14px}
+.teachhead .art{width:clamp(110px,18vw,170px);height:clamp(110px,18vw,170px);flex:none;object-fit:contain;border-radius:22px}
+.teachhead .art svg{width:100%;height:100%}
+.teachhead .bubble{flex:1;background:#fff;border-radius:20px;padding:14px 18px;font-size:clamp(19px,2.8vw,24px);line-height:1.4;border:3px solid #f0dfbf}
+.teacheq{text-align:center;font-size:clamp(30px,5vw,44px);font-weight:700;margin:8px 0}
+.qbox.done{border-style:solid;border-color:var(--good);color:var(--good)}
+.lframe{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;border-radius:18px;padding:10px 12px;border:3px dashed #e8d3ae}
+.lrow{display:flex;gap:3px;align-items:flex-end}.lgap{width:12px}
+.ml{display:inline-flex;flex-direction:column;align-items:center;width:clamp(24px,4.4vw,34px);transition:transform .15s}
+.ml svg{width:100%;height:auto}.ml .mln{font-size:13px;font-weight:700;min-height:16px;color:var(--ink)}
+.ml.empty svg path{stroke-dasharray:3 3;fill:transparent}.ml.gone{opacity:.45}.ml.gone:after{content:"✗";margin-top:-38px;font-size:18px;color:var(--bad);font-weight:700}
+.ml.counted svg path{filter:drop-shadow(0 0 5px #ffd45e)}.ml.reading{transform:translateY(-6px) scale(1.18)}
+.hintcard{margin-top:12px;background:#fffbea;border:3px solid var(--amber2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hinttext{font-size:clamp(17px,2.4vw,21px);text-align:center}
+.wk{display:flex;gap:10px;align-items:flex-end;margin:12px 0 4px;min-height:110px}
+.wkday{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;flex:1}
+.wkbars{display:flex;gap:3px;align-items:flex-end;height:80px}.wkbars i{display:block;width:12px;border-radius:4px 4px 0 0;min-height:2px}
+.wl{background:var(--teal)}.wp{background:var(--rose)}.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+.report{background:#fff;color:#222;border-radius:18px;padding:22px;max-width:900px;margin:0 auto}
+.report h1{margin:6px 0}.report h2{margin:18px 0 6px;font-size:20px}
+@media print{body{background:#fff}#bgstars,.noprint,.savewarn,.updbar,.toast{display:none!important}.report{box-shadow:none;padding:0}}
+/* Calm mode and reduced motion: no decorative movement */
+body.calm *, body.calm *:before, body.calm *:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+:focus-visible{outline:4px solid var(--amber);outline-offset:3px}
+.qtext:focus,#ttext:focus{outline:none}
+.pipimg{object-fit:contain}.hero img.mascot{width:96px;height:96px}@media (max-width:560px){.hero img.mascot{width:70px;height:70px}}
+@media (max-width:560px){.teachhead{flex-wrap:wrap;justify-content:space-between}.teachhead .art{width:96px;height:96px}.teachhead .bubble{order:3;flex-basis:100%;font-size:18px}}

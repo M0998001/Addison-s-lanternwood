@@ -25,6 +25,7 @@ def site(tmp_path_factory):
     d = tmp_path_factory.mktemp('site')
     for name in ['index.html', 'sw.js', 'manifest.webmanifest']: shutil.copy(ROOT / name, d / name)
     shutil.copytree(ROOT / 'icons', d / 'icons')
+    if (ROOT / 'art').exists(): shutil.copytree(ROOT / 'art', d / 'art')
     httpd = serve(d)
     yield {'dir': d, 'url': f'http://localhost:{httpd.server_address[1]}/'}
     httpd.shutdown()

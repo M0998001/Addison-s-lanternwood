@@ -50,27 +50,27 @@ const THINGS = [['apples', '🍎'], ['shells', '🐚'], ['stickers', '⭐'], ['a
 
 function addQ(maxSum, opts = {}) {
   const a = R.int(opts.minA || 0, maxSum), b = R.int(opts.minB || 0, maxSum - a);
-  const ans = a + b;
-  if (opts.num) return NUM(`${a} + ${b} = ?`, ans, { say: `What is ${a} plus ${b}?` });
-  return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} plus ${b}?` });
+  const ans = a + b, t = { skill: ans <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } };
+  if (opts.num) return NUM(`${a} + ${b} = ?`, ans, { say: `What is ${a} plus ${b}?`, ...t });
+  return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} plus ${b}?`, ...t });
 }
 function subQ(max, opts = {}) {
   const a = R.int(opts.minA || 1, max), b = R.int(0, a);
-  const ans = a - b;
-  if (opts.num) return NUM(`${a} − ${b} = ?`, ans, { say: `What is ${a} minus ${b}?` });
-  return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?` });
+  const ans = a - b, t = { skill: a <= 10 ? 'math.sub10' : 'math.sub20', hint: { kind: 'sub', a, b } };
+  if (opts.num) return NUM(`${a} − ${b} = ?`, ans, { say: `What is ${a} minus ${b}?`, ...t });
+  return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?`, ...t });
 }
 function wordAdd(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(1, Math.floor(max * 0.6)), b = R.int(1, max - a);
   const p = `${n} has ${a} ${t}. ${n} gets ${b} more. How many ${t} now?`;
-  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '' });
+  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
 }
 function wordSub(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(3, max), b = R.int(1, a - 1);
   const v = R.pick(['gives away', 'eats', 'loses', 'shares']);
   const verb = (t === 'cookies' || t === 'apples' || t === 'berries') ? v : R.pick(['gives away', 'loses', 'shares']);
   const p = `${n} has ${a} ${t}. ${n} ${verb} ${b}. How many ${t} are left?`;
-  return MC(p, a - b, nearNums(a - b, 5, 0, 3), { style: 'num', visual: `<div class="bigemoji">${e}</div>` });
+  return MC(p, a - b, nearNums(a - b, 5, 0, 3), { style: 'num', visual: `<div class="bigemoji">${e}</div>`, ...(a <= 20 ? { skill: a <= 10 ? 'math.sub10' : 'math.sub20', hint: { kind: 'sub', a, b } } : {}) });
 }
 
 const MATH = [
@@ -84,16 +84,16 @@ const MATH = [
   ]},
   { title: 'Adding & Taking Away', desc: 'Add and subtract within 10', gens: () => [
     W(() => addQ(10), 3), W(() => subQ(10), 3),
-    W(() => { const a = R.int(1, 5), b = R.int(1, 5), e = R.pick(COUNT_EMOJI); return MC(`${a} + ${b} = ?`, a + b, nearNums(a + b, 5, 1, 2), { style: 'num', visual: `<div class="twogroups">${emojiGroup(a, e)}<b class="op">+</b>${emojiGroup(b, e)}</div>`, say: `What is ${a} plus ${b}?` }); }, 2),
+    W(() => { const a = R.int(1, 5), b = R.int(1, 5), e = R.pick(COUNT_EMOJI); return MC(`${a} + ${b} = ?`, a + b, nearNums(a + b, 5, 1, 2), { style: 'num', visual: `<div class="twogroups">${emojiGroup(a, e)}<b class="op">+</b>${emojiGroup(b, e)}</div>`, say: `What is ${a} plus ${b}?`, skill: 'math.add10', hint: { kind: 'add', a, b } }); }, 2),
     W(() => wordAdd(10)), W(() => wordSub(10)),
-    W(() => { const t = 10, a = R.int(0, 10); return MC(`${a} + ? = 10`, t - a, nearNums(t - a, 5, 0, 2), { style: 'num', say: `${a} plus what number makes 10?` }); }),
+    W(() => { const t = 10, a = R.int(0, 10); return MC(`${a} + ? = 10`, t - a, nearNums(t - a, 5, 0, 2), { style: 'num', say: `${a} plus what number makes 10?`, skill: 'math.missing', hint: { kind: 'missing', a, total: t } }); }),
   ]},
   { title: 'Number Friends to 20', desc: 'Add & subtract within 20, missing numbers', gens: () => [
     W(() => addQ(20, { minA: 3 }), 2), W(() => subQ(20, { minA: 8 }), 2),
     W(() => addQ(20, { minA: 5, num: true })), W(() => subQ(20, { minA: 10, num: true })),
-    W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?` }); }, 2),
+    W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?`, skill: 'math.missing', hint: { kind: 'missing', a, total: s } }); }, 2),
     W(() => wordAdd(20)), W(() => wordSub(20)),
-    W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?` }); }),
+    W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?`, skill: 'math.add20', hint: { kind: 'add', a: 10, b: d } }); }),
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
     W(() => { const t = R.int(1, 9), o = R.int(0, 9); return MC('What number do the blocks show?', t * 10 + o, [o * 10 + t, t * 10 + o + 10, t + o].filter(x => x !== t * 10 + o), { style: 'num', visual: tenBlocks(t, o), explain: `Each long rod is 10. ${t} tens and ${o} ones make ${t * 10 + o}.` }); }, 3),
@@ -145,3 +145,39 @@ const MATH = [
     W(() => { const a = R.int(2, 10), b = R.int(2, 10); return NUM(`${a} × ${b} = ?`, a * b, { say: `What is ${a} times ${b}?` }); }),
   ]},
 ];
+
+// ---------- Teaching visuals (Phase 2 pilot: adding & taking away) ----------
+// Lanterns laid out in rows of ten, split into fives (like a ten frame) so she can see 5s and 10s.
+function miniLantern(fill, cls, i) {
+  return `<span class="ml ${cls}" data-i="${i}"><svg viewBox="0 0 28 36" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="4" stroke="#7a5c3e" stroke-width="1.5"/><rect x="9" y="3" width="10" height="3" rx="1" fill="#4a3d5c"/><path d="M5 10 Q14 3 23 10 Q27 19 23 28 Q14 34 5 28 Q1 19 5 10Z" fill="${fill}" stroke="#4a3d5c" stroke-width="1.5"/><rect x="10" y="29" width="8" height="3" rx="1" fill="#4a3d5c"/></svg><b class="mln"></b></span>`;
+}
+// kind 'add': a gold + b purple. 'sub': a lanterns, the last b are blown out. 'missing': a gold + empty spots up to total.
+function lanternFrame(hint) {
+  const items = [];
+  if (hint.kind === 'add') { for (let i = 0; i < hint.a; i++) items.push(['#f4b942', 'gold']); for (let i = 0; i < hint.b; i++) items.push(['#9b72cf', 'purple']); }
+  else if (hint.kind === 'sub') { for (let i = 0; i < hint.a; i++) items.push(i < hint.a - hint.b ? ['#f4b942', 'gold'] : ['#d8d2e0', 'gone']); }
+  else { for (let i = 0; i < hint.total; i++) items.push(i < hint.a ? ['#f4b942', 'gold'] : ['transparent', 'empty']); }
+  let html = '<div class="lframe" aria-hidden="true">';
+  for (let r = 0; r < items.length; r += 10) {
+    html += '<div class="lrow">' + items.slice(r, r + 10).map(([f, c], j) => (j === 5 ? '<span class="lgap"></span>' : '') + miniLantern(f, c, r + j + 1)).join('') + '</div>';
+  }
+  return html + '</div>';
+}
+function hintText(h) {
+  if (h.kind === 'add') { const big = Math.max(h.a, h.b), small = Math.min(h.a, h.b); return h.a + h.b > 10 ? `${h.a} gold and ${h.b} purple. Start at the bigger number, ${big}, and count on ${small} more!` : `Count all the lanterns: ${h.a} gold and ${h.b} purple.`; }
+  if (h.kind === 'sub') return `Start with ${h.a} lanterns. ${h.b} blew out. Count the ones still glowing.`;
+  return `You have ${h.a} lanterns. How many more to make ${h.total}? Count the empty spots.`;
+}
+// A practice question just like q (same kind and size), for "Try one like it". Never counts toward the score.
+function similarQ(q, tries = 0) {
+  const h = q.hint, big = /20$/.test(q.skill || '') || (h.total || h.a + (h.b || 0)) > 10, max = big ? 20 : 10;
+  let nq;
+  if (h.kind === 'add') { const a = R.int(big ? 4 : 1, max - 2), b = R.int(1, max - a); nq = { a, b, ans: a + b, p: `${a} + ${b} = ?`, say: `What is ${a} plus ${b}?` }; }
+  else if (h.kind === 'sub') { const a = R.int(big ? 11 : 3, max), b = R.int(1, a - 1); nq = { a, b, ans: a - b, p: `${a} − ${b} = ?`, say: `What is ${a} minus ${b}?` }; }
+  else { const total = R.int(big ? 11 : 5, max), a = R.int(1, total - 1); nq = { a, total, ans: total - a, p: `${a} + ? = ${total}`, say: `${a} plus what number makes ${total}?` }; }
+  const hint = h.kind === 'missing' ? { kind: 'missing', a: nq.a, total: nq.total } : { kind: h.kind, a: nq.a, b: nq.b };
+  const out = MC(nq.p, nq.ans, nearNums(nq.ans, 5, 0, 2), { style: 'num', say: nq.say, skill: q.skill, hint, n: 3 });
+  out.practice = true;
+  if ((out.prompt === q.prompt) && tries < 5) return similarQ(q, tries + 1);
+  return out;
+}

@@ -12,7 +12,7 @@ A cozy, personal learning game for Addison (1st grade, ages 6–8). Lessons come
 ## Core loop
 
 1. Pick a **subject** (6), then a **level** (lantern 1–10).
-2. Play a **lesson**: 10 questions, one attempt each. Wrong answers show the correct answer, plus an explanation where one exists. 🔊 reads any question aloud.
+2. Play a **lesson**: 10 questions, one attempt each. Tap an answer to select it (changeable), then **✔ Check**; after feedback, **Next ➜**. Wrong answers show the correct answer, plus an explanation where one exists. 🔊 reads the question; **🔊 Read the answers** reads each choice in turn, except where hearing them would give the answer away (sight-word recognition, letter matching, decoding, spelling, homophones, "tap the color/shape").
 3. **Results**: coins, 1 game ticket, and the next lantern unlocks at 8/10.
 4. Spend coins in the **Prize Shop**; spend tickets to play **mini-games**.
 
@@ -23,7 +23,7 @@ Lessons are generated fresh each time. Reading and math are fully generated; sci
 | Rule | Value |
 |---|---|
 | Questions per lesson | 10 |
-| Pass mark (unlocks next level) | 8/10 |
+| Pass mark (unlocks next level) | 8/10 (first checked answer counts) |
 | Levels per subject | 10; levels never relock |
 | Best score per level | Kept (never lowered) |
 | Parent override | Grown-ups can set "Unlocked up to" per subject |

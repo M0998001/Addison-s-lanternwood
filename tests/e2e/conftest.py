@@ -59,16 +59,16 @@ class App:
     def screen(self): return self.js('cur.screen')
     def q(self): return self.js('L && ({t:L.qs[L.i].type,a:L.qs[L.i].answer,c:(L.qs[L.i].choices||[]).map(c=>c.value),i:L.i,p:L.qs[L.i].prompt})')
     def answer(self, right=True, wait=True):
+        """Pick a choice, tap Check (or type and tap ✔), then tap Next unless wait=False."""
         q = self.q(); pg = self.page
         if q['t'] == 'mc':
             k = q['c'].index(q['a']) if right else [j for j, v in enumerate(q['c']) if v != q['a']][0]
-            pg.click(f'[data-ch="{k}"]')
+            pg.click(f'[data-ch="{k}"]'); pg.click('[data-act=check]')
         else:
             for d in (q['a'] if right else str(int(q['a']) + 1)): pg.click(f'[data-d="{d}"]')
             pg.click('[data-d=ok]')
         if wait:
-            if right: pg.wait_for_timeout(1250)
-            else: pg.click('[data-act=next]'); pg.wait_for_timeout(150)
+            pg.click('[data-act=next]'); pg.wait_for_timeout(120)
     def lesson(self, subj, lvl, right=10):
         self.js(f"startLesson('{subj}',{lvl})"); self.page.wait_for_timeout(150)
         for i in range(10): self.answer(i < right)

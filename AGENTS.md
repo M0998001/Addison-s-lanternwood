@@ -56,6 +56,7 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 
 ## Questions
 
+- Answers are select → Check → Next; nothing auto-advances. Mark question types whose choices must not be read aloud with `noRead(...)` (see the end of `reading.js` and `art.js`); `choiceSpeech` (or a choice's `say`, set via `MC(..., {sayChoice})`) is what the read-aloud button says. A unit test checks that readable answers never sound identical.
 - Every question must pass `validQuestion` (2–4 distinct choices, exactly one correct, no broken text). `buildLesson` always returns exactly 10 or throws `LESSON_INCOMPLETE`. The seeded test builds 1,000 lessons per level.
 - Factual accuracy is not checked by tests. Have a knowledgeable adult review content changes.
 

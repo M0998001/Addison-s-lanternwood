@@ -54,3 +54,36 @@ test('generator failure or empty pool throws a recoverable error, never a short 
   const tiny = [G.W(() => G.MC('Only one?', 'a', ['b']))];
   assert.throws(() => G.buildLesson(tiny, 10), e => e.code === 'LESSON_INCOMPLETE' && /Only 1 of 10/.test(e.message));
 });
+
+test('every readable multiple-choice answer has something to say out loud', () => {
+  for (const s of G.SUBJECTS) s.levels.forEach((lv, i) => {
+    for (let k = 0; k < 40; k++) {
+      G.R.seed(k * 31 + i);
+      for (const q of G.buildLesson(lv.gens())) {
+        if (q.type !== 'mc' || q.readChoices === false) continue;
+        const said = q.choices.map(G.choiceSpeech);
+        for (const t of said) assert.ok(t && !/[<>]|&[a-z#0-9]+;/.test(t), `${s.key} L${i + 1}: "${t}" :: ${q.prompt}`);
+        assert.strictEqual(new Set(said).size, said.length, `${s.key} L${i + 1} answers sound the same: ${said} :: ${q.prompt}`);
+      }
+    }
+  });
+  G.R.seed();
+});
+
+test('choice speech: emoji, symbols, swatches and patterns', () => {
+  assert.strictEqual(G.choiceSpeech({ value: '🐱 cat', label: '<span class="ce">🐱</span><span class="cw">cat</span>' }), 'cat');
+  assert.strictEqual(G.choiceSpeech({ value: '<', label: '&lt;' }), 'less than');
+  assert.strictEqual(G.choiceSpeech({ value: '?', label: '?' }), 'question mark');
+  assert.strictEqual(G.choiceSpeech({ value: 'red', label: '<svg></svg>' }), 'red');
+  assert.strictEqual(G.choiceSpeech({ value: 'x', label: '&quot;I&#39;m sorry&quot;' }), '"I\'m sorry"');
+});
+
+test('answers are not read aloud where audio gives them away', () => {
+  for (const [subj, lvl, re] of [['reading', 1, /Find the word you hear/], ['reading', 4, /spelled right/]]) {
+    let found = false;
+    for (let k = 0; k < 200 && !found; k++) { G.R.seed(k); for (const q of G.buildLesson(G.SUBJECTS.find(s => s.key === subj).levels[lvl - 1].gens())) if (re.test(q.prompt)) { assert.strictEqual(q.readChoices, false, q.prompt); found = true; } }
+    assert.ok(found, `no "${re}" question seen`);
+  }
+  G.R.seed(5); assert.strictEqual(G.MC('2+2', 4, [3, 5]).readChoices, true);
+  G.R.seed();
+});

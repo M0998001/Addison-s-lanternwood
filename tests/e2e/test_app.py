@@ -56,21 +56,17 @@ def test_rapid_taps_and_navigation_never_skip_or_double_reward(make_app):
     a.js("startLesson('math',1)"); a.page.wait_for_timeout(150)
     q = a.q()
     if q['t'] == 'mc':
-        k = q['c'].index(q['a']); a.page.dblclick(f'[data-ch="{k}"]'); a.page.click(f'[data-ch="{k}"]')
+        k = q['c'].index(q['a']); a.page.dblclick(f'[data-ch="{k}"]'); a.page.click('[data-act=check]')
     else:
         for d in q['a']: a.page.click(f'[data-d="{d}"]')
         a.page.click('[data-d=ok]'); a.page.click('[data-d=ok]')
-    a.page.wait_for_timeout(1500)
-    assert a.js('L.i') == 1, 'one answer = one step'
-    # answer then leave before auto-advance: the late timer must not act on the next screen
+    for _ in range(4): a.js("document.querySelector('[data-act=next]') && document.querySelector('[data-act=next]').click()")
+    assert a.js('L.i') == 1, 'one answer = one step, however many taps'
+    # answer then leave before tapping Next: nothing late acts on the next screen
     a.answer(True, wait=False); a.js("go('home')"); a.page.wait_for_timeout(1500)
     assert a.screen() == 'home'
-    # wrong answer: hammering Next advances exactly once
-    a.js("startLesson('math',1)"); a.page.wait_for_timeout(100); a.answer(False, wait=False)
-    for _ in range(4): a.js("document.querySelector('[data-act=next]') && document.querySelector('[data-act=next]').click()")
-    assert a.js('L.i') == 1
-    # finish, then try to finish the same lesson again
-    for i in range(9): a.answer(True)
+    a.js("startLesson('math',1)"); a.page.wait_for_timeout(100)
+    for i in range(10): a.answer(i > 0)
     a.page.wait_for_timeout(300)
     coins = a.js('S.coins')
     a.js("L = {id: S.rewarded[S.rewarded.length-1], subj:'math', lvl:1, qs:[], i:10, marks:Array(10).fill(true)}; finishLesson()")
@@ -79,6 +75,58 @@ def test_rapid_taps_and_navigation_never_skip_or_double_reward(make_app):
     a.js("startLesson('art',1)"); a.page.click('[data-act=quit]'); a.js("go('home')")
     assert a.js("document.querySelectorAll('.modal').length") == 0
     assert a.errors == []
+
+def mc_lesson(a, subj='science', lvl=1):
+    """Start a lesson whose current question is multiple choice with readable answers."""
+    for _ in range(20):
+        a.js(f"startLesson('{subj}',{lvl})"); a.page.wait_for_timeout(80)
+        if a.js("L.qs[0].type === 'mc' && L.qs[0].readChoices !== false"): return
+    raise AssertionError('no multiple-choice question found')
+
+def test_tapping_an_answer_only_selects_it_until_check(make_app):
+    a = make_app().open(); mc_lesson(a)
+    q = a.q(); right = q['c'].index(q['a']); wrong = [j for j, v in enumerate(q['c']) if v != q['a']][0]
+    assert a.page.is_disabled('[data-act=check]'), 'Check waits for a choice'
+    a.page.click(f'[data-ch="{wrong}"]')
+    assert a.js('L.answered') is False and a.js('L.marks.length') == 0
+    assert a.js(f"document.querySelector('[data-ch=\"{wrong}\"]').classList.contains('sel')")
+    a.page.click(f'[data-ch="{right}"]')   # change of mind
+    assert a.js('L.sel') == right and a.js("document.querySelectorAll('.choice.sel').length") == 1
+    a.page.click('[data-act=check]')
+    assert a.js('L.marks[0]') is True
+    a.page.wait_for_timeout(2500)
+    assert a.js('L.i') == 0, 'a right answer no longer moves on by itself'
+    assert a.js("document.querySelectorAll('[data-act=check]').length") == 0
+    assert a.page.is_disabled(f'[data-ch="{wrong}"]') and a.js('L.marks[0]') is True, 'no changing after Check'
+    a.page.click('[data-act=next]'); assert a.js('L.i') == 1
+    assert a.errors == []
+
+def test_read_the_answers_button_reads_each_choice_in_turn(make_app):
+    a = make_app().open(); mc_lesson(a)
+    a.js("window.__said = []; const orig = window.speechSynthesis.speak.bind(window.speechSynthesis); window.speechSynthesis.speak = u => { window.__said.push(u.text); return orig(u); }; 0")
+    n = a.js('L.qs[0].choices.length')
+    seen = []
+    a.page.click('[data-act=readans]')
+    for _ in range(80):
+        k = a.js("[...document.querySelectorAll('.choice')].findIndex(b => b.classList.contains('reading'))")
+        if k >= 0 and (not seen or seen[-1] != k): seen.append(k)
+        if len(seen) == n and k == -1: break
+        a.page.wait_for_timeout(150)
+    assert seen == list(range(n)), seen
+    said = a.js('window.__said')
+    assert len(said) == n and all(s.strip('? ').strip() for s in said), said
+    assert said == a.js("L.qs[0].choices.map((c, k, all) => (k === all.length - 1 && k > 0 ? 'or, ' : '') + choiceSpeech(c) + '?')")
+    assert a.js('L.answered') is False, 'reading the answers does not pick one'
+    # leaving mid-read stops it
+    a.page.click('[data-act=readans]'); a.page.wait_for_timeout(200); a.js("go('home')"); a.page.wait_for_timeout(2500)
+    assert a.js("document.querySelectorAll('.reading').length") == 0 and a.errors == []
+
+def test_read_answers_is_off_where_it_would_give_the_answer_away(make_app):
+    a = make_app().open()
+    a.js("startLesson('reading',1); L.qs[0] = sightQ(0); render()")
+    assert a.page.is_disabled('.readans') and 'yourself' in a.page.inner_text('.readans')
+    a.js("L.qs[0] = spellPicQ(TEAM_PICS); render()"); assert a.page.is_disabled('.readans')
+    a.js("L.qs[0] = rhymeQ(); render()"); assert not a.page.is_disabled('.readans')
 
 def expire_limit(a, minutes=15):
     a.js(f"S.settings.limit={minutes}; S.time={{day:today(),sec:{minutes}*60+5}}; save(); go('home')")

@@ -2,7 +2,11 @@
 
 ## 1.1.0 — Phase 1: reliability, saves, privacy and tests
 
-Implements handoff items P0-01 to P0-03 and P1-04 to P1-10. Gameplay, prices and rewards are unchanged.
+Implements handoff items P0-01 to P0-03 and P1-04 to P1-10, plus two owner-requested lesson changes. Prices and rewards are unchanged.
+
+### Owner-requested lesson changes
+- **Pick, then check:** tapping an answer only selects it (she can change her mind); **✔ Check** grades it. After any answer, right or wrong, **Next ➜** moves on; nothing advances on its own. The number pad keeps its ✔ and also gets Next.
+- **🔊 Read the answers:** reads each choice in turn and lights it up while it's spoken. It's turned off ("Read these yourself") on questions where hearing the choices would give the answer away or they sound alike: find-the-word-you-hear sight words, matching letters, word-to-picture decoding, spelling choices, plurals, past tense, homophones, and "tap the ___ color/shape".
 
 ### Fixed
 - **P0-01** A grown-up can always reach the PIN screen and dashboard when the daily limit is used up. Typing the PIN slowly is no longer interrupted. The rest screen lifts after midnight or when the limit is changed. PIN entry resets when you leave the screen. Five wrong PINs pause entry for 30 seconds.

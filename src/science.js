@@ -29,8 +29,15 @@ const SCIENCE = [
   { title: 'Light, Sound & Stuff', desc: 'Shadows, vibrations, materials', gens: () => [W(() => factQ(LIGHT_SOUND), 5), W(() => groupOfQ(MATERIALS, (it, nm) => `Is ${an(nm)} hard, soft, or bendy?`, { n: 3 }), 3), W(() => factQ(SKYFACTS), 1), W(() => factQ(WEATHER), 1)] },
   { title: 'Solid, Liquid, Gas', desc: 'States of matter, melting, freezing', gens: () => [W(() => groupOfQ(STATES, (it, nm) => `Is ${nm} a solid, liquid, or gas?`, { n: 3 }), 4), W(() => factQ(MATTER), 4), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Animal Groups & Habitats', desc: 'Mammals, birds, reptiles; where animals live', gens: () => [W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 3), W(() => factQ(GROUP_FACTS), 3), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 4)] },
-  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 5), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1)] },
+  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 4), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1), W(cycleQ, 2)] },
   { title: 'Our Earth', desc: 'Land, water, rocks, soil, erosion', gens: () => [W(() => factQ(EARTH), 7), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 2), W(() => factQ(MATTER), 1)] },
   { title: 'Pushes, Pulls & Magnets', desc: 'Forces, gravity, friction, magnets', gens: () => [W(() => factQ(FORCES), 7), W(() => factQ(EARTH), 1), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Junior Scientist', desc: 'Fossils, traits, climate and a bit of everything', gens: () => [W(() => factQ(ADV), 5), W(() => factQ(FORCES), 1), W(() => factQ(LIFECYCLE), 1), W(() => factQ(EARTH), 1), W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 1), W(() => factQ(FOODCHAIN), 1)] },
 ];
+
+// Put a life cycle in order (tap-to-build).
+const CYCLES = { butterfly: ['🥚 egg', '🐛 caterpillar', '🛌 chrysalis', '🦋 butterfly'], frog: ['🥚 eggs', '〰️ tadpole', '🐸 froglet', '🐸 frog'], plant: ['🌰 seed', '🌱 sprout', '🌿 young plant', '🌻 flowering plant'], chicken: ['🥚 egg', '🐣 chick', '🐔 chicken'] };
+function cycleQ() {
+  const k = R.pick(Object.keys(CYCLES)), steps = CYCLES[k];
+  return ORDER(`Put the ${k}'s life cycle in order, from first to last.`, steps.map(s => s.replace(/^\S+\s+/, '')), { sep: ' → ', explain: `A ${k} grows like this: ${steps.map(s => s.replace(/^\S+\s+/, '')).join(', then ')}.` });
+}

@@ -18,11 +18,13 @@ A cozy, personal learning game for Addison (1st grade, ages 6–8). Lessons come
 
 Lessons are generated fresh each time. Reading and math are fully generated; science, art, health and history draw from shuffled banks and generators. Each level falls back to questions from easier levels of the same subject only if it can't make 10 of its own.
 
-## Teaching, hints and practice (1.2 pilot: math levels 2–3)
+## Teaching, hints and practice
 
-- **Pip's intro** before the first lesson of a taught level: hello → worked examples with lanterns counted aloud → two guided tries (help until right) → "Let's light your lantern!". Skip/replay anytime. Teaching never gives or takes coins.
-- **💡 Hint** shows the problem as lanterns (gold + purple for adding; blown-out lanterns for taking away; empty spots for missing numbers) with "Count with me". Using a hint marks that answer as *assisted*.
-- **🔁 Try one like it** after a wrong answer: a similar practice question that doesn't count.
+- **Pip's intro** before the first lesson of every level: hello and a short lesson (tips in `LEVEL_TIPS`, `src/explain.js`) → a worked example from that level's own questions → two guided tries (wrong picks are crossed out until she finds it) → "Let's light your lantern!". Math levels 2–3 use the lantern-counting intros instead. Reading 6 adds the storybook "Pip and the Lost Light"; Health 5 adds "Breathe with Pip". Skip/replay anytime. Teaching never gives or takes coins.
+- **💡 Hint:** math adding/taking-away shows the problem as lanterns with "Count with me"; any other question with 3+ answers takes one wrong answer away. Using a hint marks that answer as *assisted*. Grown-ups can turn hints off.
+- **Explanations:** every wrong answer shows and says why the right answer is right.
+- **🔁 Try one like it** after a wrong answer: a practice question from the same question maker that doesn't count.
+- **Activity types:** multiple choice, number pad, tap-to-build tiles (words, sentences, life cycles, routines, timelines, number order), set-the-clock, number-line hops.
 - **Mastery:** 8 of the last 10 first-try answers right without a hint. Reviews 1, 3, 7 days later, then about every 3 weeks. Low recent accuracy → "needs practice". The level unlock rule (8/10) is unchanged and levels never re-lock.
 
 ## Progression
@@ -68,7 +70,7 @@ The handoff's proposed economy (bonuses for first mastery, improvement and revie
 | Lantern Words | Reading | Tap floating lanterns: rhymes, starting letters, sight words (difficulty follows reading level) |
 | Firefly Sums | Math | Tap expressions equal to the target (multiplication from math level 8) |
 | Critter Sort | Science | Sort into habitats, living/nonliving, states of matter, animal groups (unlocks with level) |
-| Paint Studio | Art | Free painting with colors, stamps and eraser; save up to 6 pictures (3-minute session) |
+| Paint Studio | Art | Brush, fill, stamps, eraser, coloring pages, undo/redo; save up to 12 pictures and download them (3-minute session) |
 | Picnic Catch | Health | Catch everyday foods or one food group |
 | Time Lanterns | History | Long ago vs today, community helpers, American symbols |
 
@@ -94,10 +96,10 @@ Timed games run 45–60 seconds. Clocks pause while the app is in the background
 | 9 | Main idea, inference, homophones | Times tables, division, rounding | Forces & magnets | Rainbow order, patterns | Kindness | Native peoples & early America |
 | 10 | Context clues, multiple meanings | Area, perimeter, two-step problems | Fossils, traits, climate | Elements of art | Healthy choices, body systems | World history & timelines |
 
-This map is an approximation. Have a knowledgeable adult review it before claiming alignment with any standard (handoff item P2-03).
+The level-by-level map with standards codes is in [CURRICULUM.md](CURRICULUM.md). It is an approximation; have a knowledgeable adult review it before claiming alignment with any standard (handoff item P2-03).
 
 ## Settings
 
 - **Child Settings (no PIN):** music on/off, song, volume, music in lessons, game music, sound effects, auto read-aloud, voice, speed.
 - **Child Settings** also has **Calm mode** (no bouncing, sparkles or confetti).
-- **Grown-ups (PIN):** name, daily time limit (everything), separate daily game limit, teaching intros, practice/review suggestions and intervals, timed or relaxed mini-games, Today's focus, levels, coins and tickets, week view, skills, report/CSV, history, backups, PIN, reset.
+- **Grown-ups (PIN):** name, daily time limit (everything), separate daily game limit, read-the-answers (all / smart), hints on/off, teaching intros, practice/review suggestions and intervals, timed or relaxed mini-games, Today's focus, levels, coins and tickets, week view, skills, report/CSV, history, backups, PIN, reset.

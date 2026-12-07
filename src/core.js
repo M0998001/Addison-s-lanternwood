@@ -13,7 +13,7 @@ const KEYS = {
 const HISTORY_MAX = 300;
 const REWARDED_MAX = 50;
 const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
-const GALLERY_MAX = 6;
+const GALLERY_MAX = 12;
 const GALLERY_ITEM_MAX = 400000;
 
 function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -31,7 +31,7 @@ function freshState() {
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
-      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false },
+      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -167,6 +167,8 @@ function normalize(input, { strict = false } = {}) {
     reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
     gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),
     calm: bool(t.calm, D.calm, 'settings.calm'), relaxedGames: bool(t.relaxedGames, D.relaxedGames, 'settings.relaxedGames'),
+    readAnswers: ['all', 'smart'].includes(t.readAnswers) ? t.readAnswers : (t.readAnswers !== undefined && note('settings.readAnswers invalid'), D.readAnswers),
+    gameVoice: bool(t.gameVoice, D.gameVoice, 'settings.gameVoice'), hints: bool(t.hints, D.hints, 'settings.hints'),
   };
   // Phase 2 additions (optional): skills, daily log, assignment, teaching intros seen
   s.skills = {};

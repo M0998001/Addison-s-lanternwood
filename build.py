@@ -9,11 +9,11 @@ whenever anything the app ships changes, and builds are reproducible.
 """
 import hashlib, json, pathlib, sys
 
-APP_VERSION = '1.2.0'
+APP_VERSION = '1.3.0'
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 ART = ROOT / 'art'  # optional illustrations (webp), picked up automatically
-JS = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js',
+JS = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js',
       'catalog.js', 'core.js', 'skills.js', 'app.js', 'teach.js', 'music.js', 'shop.js', 'settings.js', 'games.js']
 STATIC = ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
 

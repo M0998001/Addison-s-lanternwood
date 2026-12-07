@@ -54,5 +54,20 @@ const HISTORY = [
   { title: 'Inventors', desc: 'People who changed how we live', gens: () => [W(inventQ, 7), W(() => factQ(INVFACTS), 2), W(thenNowQ, 1)] },
   { title: 'Famous Americans', desc: 'Leaders, explorers and heroes', gens: () => [W(famousQ, 8), W(() => factQ(SYMBOLS), 2)] },
   { title: 'First Peoples & Early America', desc: 'Native nations, Pilgrims, 1776', gens: () => [W(() => factQ(EARLY), 8), W(() => timelineQ(2), 2)] },
-  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 3), W(famousQ, 1), W(inventQ, 1)] },
+  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 2), W(() => timelineOrderQ(3), 2), W(famousQ, 1), W(inventQ, 1)] },
 ];
+
+// Explanations
+thenNowQ = withWhy(thenNowQ, q => `Today we use a ${stripTags(q.answer).replace(/^\S+\s+/, '')}. Long ago, people didn't have one.`);
+dayQ = withWhy(dayQ, () => `The days go: ${DAYS.join(', ')}.`);
+monthQ = withWhy(monthQ, () => `The months go: ${MONTHS.join(', ')}.`);
+contQ = withWhy(contQ, q => /Ocean/.test(q.answer) ? `The 5 oceans are the ${OCEANS.join(', ')} Oceans.` : `The 7 continents are ${CONTINENTS.join(', ')}.`);
+inventQ = withWhy(inventQ, q => { const f = INVENT.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0][0].toUpperCase() + f[0].slice(1)} invented ${f[1]}.` : ''; });
+famousQ = withWhy(famousQ, q => { const f = FAMOUS.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0]} ${f[1]}.` : ''; });
+
+// Put events in time order (tap-to-build timeline).
+function timelineOrderQ(n = 3) {
+  const evs = R.sample(EVENTS, n).sort((a, b) => a[1] - b[1]);
+  const yr = y => y < -100000 ? 'millions of years ago' : y < 0 ? `about ${-y} B.C.` : `in ${y}`;
+  return ORDER('Put these in order, from long ago to closer to now.', evs.map(e => e[0]), { sep: ' → ', explain: evs.map(e => `${e[0]} ${yr(e[1])}.`).join(' ') });
+}

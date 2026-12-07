@@ -65,13 +65,20 @@ class App:
         if q['t'] == 'mc':
             k = q['c'].index(q['a']) if right else [j for j, v in enumerate(q['c']) if v != q['a']][0]
             pg.click(f'[data-ch="{k}"]'); pg.click('[data-act=check]')
+        elif q['t'] == 'order':
+            order = self.js("(r) => { const q = L.qs[L.i], used = []; return r ? q.answer.split('|').map(w => { const k = q.tiles.findIndex((t, j) => t === w && !used.includes(j)); used.push(k); return k; }) : q.tiles.map((_, k) => k); }", right)
+            for k in order: pg.click(f'[data-tile="{k}"]')
+            pg.click('[data-act=check]')
+        elif q['t'] == 'clock':
+            if right: self.js("L.clock = L.qs[L.i].answer; 0")
+            pg.click('[data-act=check]')
         else:
             for d in (q['a'] if right else str(int(q['a']) + 1)): pg.click(f'[data-d="{d}"]')
             pg.click('[data-d=ok]')
         if wait:
             pg.click('[data-act=next]'); pg.wait_for_timeout(120)
     def lesson(self, subj, lvl, right=10):
-        self.js(f"startLesson('{subj}',{lvl})"); self.page.wait_for_timeout(150)
+        self.js(f"startLesson('{subj}',{lvl},{{skipTeach:true}})"); self.page.wait_for_timeout(150)
         for i in range(10): self.answer(i < right)
         self.page.wait_for_timeout(300)
     def third_party(self):

@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="lanternwood-version" content="1.2.0 (d160bd4c5c)"><style>
+<meta name="lanternwood-version" content="1.3.0 (803e80972d)"><style>
 :root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
@@ -301,6 +301,41 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .qtext:focus,#ttext:focus{outline:none}
 .pipimg{object-fit:contain}.hero img.mascot{width:96px;height:96px}@media (max-width:560px){.hero img.mascot{width:70px;height:70px}}
 @media (max-width:560px){.teachhead{flex-wrap:wrap;justify-content:space-between}.teachhead .art{width:96px;height:96px}.teachhead .bubble{order:3;flex-basis:100%;font-size:18px}}
+.choice.gone{opacity:.35;text-decoration:line-through;filter:grayscale(1);pointer-events:none}
+/* Tap-to-build and set-the-clock */
+.buildslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:62px;padding:10px;border-radius:18px;background:rgba(255,255,255,.55);border:3px dashed var(--line,#c9bfe6);margin:10px 0}
+.buildslots.right{border:3px solid var(--good)}.buildslots.wrong{border:3px solid var(--bad)}
+.buildslots .slot{display:inline-block;min-width:54px;height:48px;border-radius:12px;background:rgba(0,0,0,.06)}
+.buildslots.letters .slot{min-width:46px}
+.buildslots .arrow{font-weight:800;color:var(--ink2,#6a5d8f)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.tile{font:inherit;font-size:20px;font-weight:700;padding:10px 16px;min-height:52px;border-radius:14px;border:2px solid #b9a9e6;background:#fff;color:var(--ink,#2e2552);box-shadow:0 3px 0 #b9a9e6;cursor:pointer}
+.tile.letter{font-size:30px;min-width:52px;text-transform:lowercase}
+.tile:disabled{opacity:.3;box-shadow:none}.tile.placed{background:#fff6dc;border-color:#f4b740;box-shadow:0 3px 0 #e0a52c}
+.tile.reading{outline:4px solid var(--amber,#f4b740)}
+.clockctl{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.clockctl .cgroup{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);padding:8px 12px;border-radius:16px}
+.clockctl .cgroup span{font-weight:700;color:var(--ink2,#6a5d8f)}.clockctl .cgroup b{font-size:26px;min-width:40px;text-align:center}
+.clockctl .btn.small{font-size:26px;min-width:52px;min-height:52px}
+.numline{width:100%;max-width:420px;height:auto}
+/* Paint Studio */
+.paintstack{position:relative;margin-top:8px}
+.paintstack canvas.lines{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply}
+.paintbar{gap:6px;flex-wrap:wrap}.paintbar [aria-pressed=true]{background:var(--amber,#f4b740);color:#2e2552}
+.galitem{padding:0;border:0;background:#fff;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}.galitem img{width:140px;display:block;border-radius:12px}
+.pagepick{display:flex;flex-direction:column;gap:8px}
+/* Storybook and calm breathing */
+.storypage{position:relative;margin:10px 0;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#2e2552}
+.storypage img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.storyfallback{display:flex;justify-content:center;padding:30px}.storyfallback svg{width:160px;height:160px}
+.storynum{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.qcard.teach .bubble.reading{font-size:21px;line-height:1.45}
+.breathe{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}
+.blantern{font-size:70px;line-height:1;transition:transform 4s ease-in-out,filter 4s ease-in-out;transform:scale(1)}
+.blantern.in{transform:scale(1.9);filter:drop-shadow(0 0 24px #ffd36b)}.blantern.out{transform:scale(1)}
+.blantern.calm{transition:filter 4s ease-in-out}.blantern.in.calm{transform:none}
+.bword{font-size:24px;font-weight:800;min-height:34px}
+.buildslots{position:relative}.buildslots.right:after{content:"✓";position:absolute;top:4px;right:10px;font-size:22px;color:var(--good)}.buildslots.wrong:after{content:"✗";position:absolute;top:4px;right:10px;font-size:22px;color:var(--bad)}
 
 </style>
 </head>
@@ -308,7 +343,7 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
-const APP_VERSION = '1.2.0', BUILD_ID = 'd160bd4c5c', ART_FILES = ["pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science"];
+const APP_VERSION = '1.3.0', BUILD_ID = '803e80972d', ART_FILES = ["coloring_cottage", "coloring_garden", "coloring_pip", "pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science", "story_1", "story_2", "story_3", "story_4"];
 // ---------- Utilities ----------
 // Random source is swappable so tests can run seeded, reproducible lessons.
 function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -343,6 +378,8 @@ function MC(prompt, correct, wrongs, opts = {}) {
 }
 // Optional teaching data: skill id (for mastery tracking) and hint (for the 💡 Hint button)
 function tagFields(opts) { const t = {}; if (opts.skill) t.skill = opts.skill; if (opts.hint) t.hint = opts.hint; return t; }
+// Adds an explanation to a generator's questions when it has none: withWhy(gen, q => 'why…')
+const withWhy = (f, why) => (...a) => { const q = f(...a); if (q && !q.explain) q.explain = why(q, stripTags(q.prompt)); return q; };
 // Marks a question type whose choices must NOT be read aloud: hearing them would give the answer away
 // (e.g. "find the word you hear") or the choices sound the same (spelling choices, homophones).
 const noRead = f => (...a) => { const q = f(...a); if (q) q.readChoices = false; return q; };
@@ -359,6 +396,19 @@ function choiceSpeech(c) {
 function NUM(prompt, answer, opts = {}) {
   return { type: 'num', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', answer: String(answer), explain: opts.explain || '', ...tagFields(opts) };
 }
+// Tap-to-build: tap tiles in the right order (letters → word, words → sentence, steps → routine).
+function ORDER(prompt, items, opts = {}) {
+  items = items.map(String); let idx = items.map((_, k) => k);
+  for (let t = 0; t < 20; t++) { idx = R.shuffle(idx); if (idx.some((v, k) => items[v] !== items[k])) break; }
+  return { type: 'order', prompt, say: opts.say || stripTags(prompt), visual: opts.visual || '', tiles: idx.map(k => items[k]), answer: items.join('|'), sep: opts.sep === undefined ? ' ' : opts.sep, style: opts.style || 'word', explain: opts.explain || '', ...tagFields(opts) };
+}
+// Set-the-clock: turn the hands with − / + buttons. step is how far the minute hand moves per tap.
+function CLOCK(prompt, h, m, opts = {}) {
+  const step = opts.step || 30; let sh, sm;
+  do { sh = R.int(1, 12); sm = R.int(0, 60 / step - 1) * step; } while (sh === h && sm === m);
+  return { type: 'clock', prompt, say: opts.say || stripTags(prompt), visual: '', answer: fmtTime(h, m), start: fmtTime(sh, sm), step, explain: opts.explain || '', ...tagFields(opts) };
+}
+function fmtTime(h, m) { return `${h}:${String(m).padStart(2, '0')}`; }
 function stripTags(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 // Near-number distractors
@@ -377,7 +427,8 @@ function nearNums(ans, count = 3, min = 0, spread = 3) {
 // Generic fact bank question: [prompt, correct, [wrongs], emoji?]
 function fromFact(f, extra = {}) {
   const [prompt, correct, wrongs, emoji] = f;
-  return MC(prompt, correct, R.shuffle(wrongs), Object.assign({ visual: emoji ? `<div class="bigemoji">${emoji}</div>` : '' }, extra));
+  const q = MC(prompt, correct, R.shuffle(wrongs), Object.assign({ visual: emoji ? `<div class="bigemoji">${emoji}</div>` : '', explain: typeof factWhy === 'function' ? factWhy(prompt) : '' }, extra));
+  q.fromFact = true; return q;
 }
 
 // Classification generator: groups = {name: [items...]}; ask "Which one is a ___?"
@@ -387,7 +438,9 @@ function classifyQ(groups, askFmt, opts = {}) {
   const correct = R.pick(groups[g]);
   const pool = names.filter(n => n !== g).flatMap(n => groups[n]);
   const wrongs = R.sample(pool, 3);
-  const q = MC(askFmt(g), correct, wrongs, Object.assign({ style: 'emoji', label: v => labelItem(v) }, opts));
+  const nm = String(correct).replace(/^\S+\s+/, m => /\p{Extended_Pictographic}/u.test(m) ? '' : m);
+  const why = opts.why ? opts.why(nm, g) : `${nm[0].toUpperCase() + nm.slice(1)} is ${/^(a|an) /.test(g) ? '' : (/^[aeiou]/.test(g) ? 'an ' : 'a ')}${g}. ${typeof GROUP_WHY === 'object' && GROUP_WHY[g] ? GROUP_WHY[g] : ''}`.trim();
+  const q = MC(askFmt(g), correct, wrongs, Object.assign({ style: 'emoji', label: v => labelItem(v), explain: why }, opts));
   return q;
 }
 // Items may be "🍎 apple" — show emoji big with word
@@ -404,7 +457,9 @@ function groupOfQ(groups, itemFmt, opts = {}) {
   const wrongs = R.others(names, g, 3);
   const m = String(item).match(/^(\S+)\s+(.+)$/);
   const vis = m ? `<div class="bigemoji">${m[1]}</div><div class="caption">${esc(m[2])}</div>` : '';
-  return MC(itemFmt(item, m ? m[2] : item), g, wrongs, Object.assign({ visual: vis }, opts));
+  const nm = m ? m[2] : String(item);
+  const why = `${nm[0].toUpperCase() + nm.slice(1)}: ${g}. ${typeof GROUP_WHY === 'object' && GROUP_WHY[g] ? GROUP_WHY[g] : ''}`.trim();
+  return MC(itemFmt(item, nm), g, wrongs, Object.assign({ visual: vis, explain: why }, opts));
 }
 
 // A question is valid when it can be answered exactly one way. Returns null when valid, else a reason.
@@ -415,6 +470,17 @@ function validQuestion(q) {
   const text = q.prompt + ' ' + (q.say || '') + ' ' + q.answer;
   if (/\bundefined\b|\bNaN\b|\bnull\b|\[object/.test(text)) return 'broken text';
   if (q.type === 'num') return /^\d{1,4}$/.test(q.answer) ? null : 'numeric answer not a whole number';
+  if (q.type === 'order') {
+    if (!Array.isArray(q.tiles) || q.tiles.length < 2 || q.tiles.length > 8 || q.tiles.some(t => typeof t !== 'string' || !t || /\bundefined\b|\bNaN\b/.test(t))) return 'bad tiles';
+    const parts = q.answer.split('|');
+    if (parts.slice().sort().join('|') !== q.tiles.slice().sort().join('|')) return 'tiles do not make the answer';
+    return q.tiles.join('|') === q.answer ? 'tiles already in order' : null;
+  }
+  if (q.type === 'clock') {
+    const ok = t => /^(1[0-2]|[1-9]):[0-5]\d$/.test(t) && +t.split(':')[1] % q.step === 0;
+    if (![5, 15, 30].includes(q.step) || !ok(q.answer) || !ok(q.start) || q.start === q.answer) return 'bad clock';
+    return null;
+  }
   if (q.type !== 'mc') return 'unknown type';
   if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 4) return 'needs 2-4 choices';
   const vals = q.choices.map(c => c && c.value), labels = q.choices.map(c => c && c.label);
@@ -432,24 +498,43 @@ const lessonKey = q => q.prompt + '|' + q.visual + '|' + q.answer;
 // subject, used only if the level's own pool runs dry. Throws if n questions still cannot be made.
 function buildLesson(gens, n = 10, fallbacks = []) {
   const qs = []; const keys = new Set(); const rejected = [];
-  const fill = (pool, tries) => {
+  const fill = (pool, tries, poolIdx) => {
     const total = pool.reduce((s, g) => s + (g.w || 1), 0);
     for (let guard = 0; qs.length < n && guard < tries; guard++) {
       let r = R.rand() * total, gen = pool[0];
       for (const g of pool) { r -= (g.w || 1); if (r <= 0) { gen = g; break; } }
+      const gi = pool.indexOf(gen);
       let q; try { q = gen.f(); } catch (e) { rejected.push('generator error: ' + e.message); continue; }
       if (!q) continue;
       const bad = validQuestion(q); if (bad) { rejected.push(bad); continue; }
+      if (!q.explain && typeof mathExplain === 'function') q.explain = mathExplain(q);
       const key = lessonKey(q); if (keys.has(key)) continue;
+      q.gi = gi; q.pool = poolIdx; // which generator made it, for "Try one like it"
       keys.add(key); qs.push(q);
     }
   };
-  fill(gens, 600);
-  for (const fb of fallbacks) { if (qs.length >= n) break; fill(fb, 300); }
+  fill(gens, 600, 0);
+  fallbacks.forEach((fb, k) => { if (qs.length < n) fill(fb, 300, k + 1); });
   if (qs.length < n) { const err = new Error(`Only ${qs.length} of ${n} questions could be made`); err.code = 'LESSON_INCOMPLETE'; err.rejected = rejected.slice(0, 10); throw err; }
   return qs;
 }
 const W = (f, w = 1) => ({ f, w });
+
+// "Try one like it": a fresh question from the same generator as q (different from q), as multiple choice.
+function likeQ(q, gens) {
+  const g = gens && gens[q.gi];
+  for (let t = 0; g && t < 40; t++) {
+    let p; try { p = g.f(); } catch (e) { continue; }
+    if (!p || (p.type !== 'mc' && p.type !== 'num')) continue;
+    if (p.type === 'num') p = Object.assign(MC(p.prompt, +p.answer, nearNums(+p.answer, 5, 0, 3), { style: 'num', say: p.say, visual: p.visual, explain: p.explain, skill: p.skill, hint: p.hint }), { gi: q.gi });
+    if (validQuestion(p) !== null || (p.prompt === q.prompt && p.answer === q.answer && p.visual === q.visual)) continue;
+    if (!p.explain && typeof mathExplain === 'function') p.explain = mathExplain(p);
+    p.practice = true; return p;
+  }
+  return null;
+}
+// 💡 Hint for any multiple-choice question: rules out one wrong answer (needs 3+ choices).
+function hintRemoves(q) { const wrong = q.choices.map((c, k) => k).filter(k => q.choices[k].value !== q.answer); return q.choices.length >= 3 ? R.pick(wrong) : -1; }
 
 // ---------- MATH ----------
 const COUNT_EMOJI = ['🍎','⭐','🐞','🌸','🐟','🍓','🦋','🍄','🐸','🌙','🎈','🐢','🍪','🐝','🌼'];
@@ -470,7 +555,6 @@ function clockSVG(h, m) {
   <line x1="60" y1="60" x2="${60 + 40 * Math.sin(ma * Math.PI / 180)}" y2="${60 - 40 * Math.cos(ma * Math.PI / 180)}" stroke="#d0644b" stroke-width="3" stroke-linecap="round"/>
   <circle cx="60" cy="60" r="3.5" fill="#2d2440"/></svg>`;
 }
-const fmtTime = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
 const COINS = { penny: { v: 1, c: '#c47a45', r: 17, t: '1¢' }, nickel: { v: 5, c: '#b9bcc2', r: 20, t: '5¢' }, dime: { v: 10, c: '#d3d6db', r: 15, t: '10¢' }, quarter: { v: 25, c: '#c9ccd2', r: 23, t: '25¢' } };
 function coinRow(list) {
   return '<div class="coins">' + list.map(k => { const c = COINS[k]; return `<svg width="${(c.r * 2 + 4) * 1.9}" height="${(c.r * 2 + 4) * 1.9}" viewBox="0 0 ${c.r * 2 + 4} ${c.r * 2 + 4}"><circle cx="${c.r + 2}" cy="${c.r + 2}" r="${c.r}" fill="${c.c}" stroke="#6b5b4b" stroke-width="2"/><text x="${c.r + 2}" y="${c.r + 7}" text-anchor="middle" font-size="${c.r * 0.7}" font-weight="700" fill="#3b2f2a" font-family="sans-serif">${c.t}</text></svg>`; }).join('') + '</div>';
@@ -514,9 +598,9 @@ function subQ(max, opts = {}) {
   return MC(`${a} − ${b} = ?`, ans, nearNums(ans, 5, 0, 3), { style: 'num', say: `What is ${a} minus ${b}?`, ...t });
 }
 function wordAdd(max) {
-  const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(1, Math.floor(max * 0.6)), b = R.int(1, max - a);
+  const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(2, Math.floor(max * 0.6)), b = R.int(1, max - a);
   const p = `${n} has ${a} ${t}. ${n} gets ${b} more. How many ${t} now?`;
-  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
+  return MC(p, a + b, nearNums(a + b, 5, 0, 3), { style: 'num', explain: `${n} had ${a} and got ${b} more: ${a} + ${b} = ${a + b}.`, visual: max <= 20 ? `<div class="bigemoji">${e}</div>` : '', ...(a + b <= 20 ? { skill: a + b <= 10 ? 'math.add10' : 'math.add20', hint: { kind: 'add', a, b } } : {}) });
 }
 function wordSub(max) {
   const n = R.pick(NAMES), [t, e] = R.pick(THINGS), a = R.int(3, max), b = R.int(1, a - 1);
@@ -528,12 +612,13 @@ function wordSub(max) {
 
 const MATH = [
   { title: 'Counting Lanterns', desc: 'Count, compare and order numbers to 20', gens: () => [
-    W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num' }); }, 3),
-    W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num' }); }),
-    W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num' }); }),
-    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2 }); }, 2),
-    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2 }); }),
-    W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
+    W(() => { const n = R.int(3, 15), e = R.pick(COUNT_EMOJI); return MC('How many do you see?', n, nearNums(n, 5, 1, 2), { visual: emojiGroup(n, e), style: 'num', explain: `Touch each one as you count: there are ${n}.` }); }, 3),
+    W(() => { const n = R.int(1, 19); return MC(`What number comes right after ${n}?`, n + 1, [n - 1, n + 2, n], { style: 'num', explain: `Count up: ${n}, ${n + 1}. After means one more.` }); }),
+    W(() => { const n = R.int(2, 20); return MC(`What number comes right before ${n}?`, n - 1, [n + 1, n - 2, n], { style: 'num', explain: `Count up: ${n - 1}, ${n}. Before means one less.` }); }),
+    W(() => orderNumsQ(0, 20, 3)),
+    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is bigger?', Math.max(a, b), [Math.min(a, b)], { style: 'num', n: 2, explain: `${Math.max(a, b)} comes later when you count, so it is bigger.` }); }, 2),
+    W(() => { const a = R.int(0, 20); let b = R.int(0, 20); while (b === a) b = R.int(0, 20); return MC('Which number is smaller?', Math.min(a, b), [Math.max(a, b)], { style: 'num', n: 2, explain: `${Math.min(a, b)} comes first when you count, so it is smaller.` }); }),
+    W(() => { const n = R.int(1, 5), m = n + R.int(1, 4), e1 = R.pick(COUNT_EMOJI); return MC('Which group has MORE?', 'B', ['A'], { n: 2, explain: `Group B has ${m} and group A has ${n}. ${m} is more.`, visual: `<div class="twogroups"><div><b>A</b>${emojiGroup(n, e1)}</div><div><b>B</b>${emojiGroup(m, e1)}</div></div>` }); }),
   ]},
   { title: 'Adding & Taking Away', desc: 'Add and subtract within 10', gens: () => [
     W(() => addQ(10), 3), W(() => subQ(10), 3),
@@ -545,43 +630,45 @@ const MATH = [
     W(() => addQ(20, { minA: 3 }), 2), W(() => subQ(20, { minA: 8 }), 2),
     W(() => addQ(20, { minA: 5, num: true })), W(() => subQ(20, { minA: 10, num: true })),
     W(() => { const s = R.int(6, 20), a = R.int(1, s - 1); return MC(`${a} + ? = ${s}`, s - a, nearNums(s - a, 5, 0, 2), { style: 'num', say: `${a} plus what number equals ${s}?`, skill: 'math.missing', hint: { kind: 'missing', a, total: s } }); }, 2),
-    W(() => wordAdd(20)), W(() => wordSub(20)),
+    W(() => wordAdd(20)), W(() => wordSub(20)), W(() => numberLineQ(20), 2),
     W(() => { const d = R.int(1, 9); return MC(`10 + ${d} = ?`, 10 + d, [d, 10 + d + 1, 10 + d - 1], { style: 'num', say: `What is 10 plus ${d}?`, skill: 'math.add20', hint: { kind: 'add', a: 10, b: d } }); }),
   ]},
   { title: 'Tens & Ones', desc: 'Place value to 120, skip counting', gens: () => [
     W(() => { const t = R.int(1, 9), o = R.int(0, 9); return MC('What number do the blocks show?', t * 10 + o, [o * 10 + t, t * 10 + o + 10, t + o].filter(x => x !== t * 10 + o), { style: 'num', visual: tenBlocks(t, o), explain: `Each long rod is 10. ${t} tens and ${o} ones make ${t * 10 + o}.` }); }, 3),
-    W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num' }); }, 2),
-    W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?` }); }, 2),
+    W(() => { const n = R.int(11, 99), t = Math.floor(n / 10), o = n % 10; return MC(`How many TENS are in ${n}?`, t, [o, t + 1, n].filter(x => x !== t), { style: 'num', explain: `In ${n}, the ${t} is in the tens place: ${t} tens and ${o} ones.` }); }, 2),
+    W(() => { const by = R.pick([2, 5, 10]), s = by * R.int(1, 6); const seq = [s, s + by, s + 2 * by]; return MC(`What comes next? ${seq.join(', ')}, ___`, s + 3 * by, [s + 3 * by + 1, s + 2 * by + 1, s + 4 * by], { style: 'num', say: `Skip counting: ${seq.join(', ')}. What comes next?`, explain: `Each number is ${by} more: ${s + 2 * by} + ${by} = ${s + 3 * by}.` }); }, 2),
     W(() => { const a = R.int(20, 120); let b = R.int(20, 120); while (b === a) b = R.int(20, 120); const sym = a > b ? '>' : '<'; return MC(`${a} ___ ${b}`, sym, [sym === '>' ? '<' : '>', '='], { n: 3, say: `Which sign goes between ${a} and ${b}? Greater than, less than, or equal?`, explain: 'The open mouth eats the bigger number!' }); }, 2),
-    W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num' }); }),
+    W(() => orderNumsQ(20, 120, 4)),
+    W(() => { const n = R.int(10, 110); const t = R.pick([10, 1]); const ans = n + t; return MC(`What is ${t === 10 ? 'ten' : 'one'} more than ${n}?`, ans, [n + (t === 10 ? 1 : 10), n - t, n + t + 1], { style: 'num', explain: t === 10 ? `Ten more makes the tens digit go up by one: ${ans}.` : `One more is the next number: ${ans}.` }); }),
   ]},
   { title: 'Clocks & Bigger Sums', desc: 'Add within 100, tell time to the half hour', gens: () => [
     W(() => { const a = R.int(1, 8) * 10 + R.int(0, 9), b = R.int(1, 9); const ans = a + b; if (a % 10 + b >= 10) return null; return MC(`${a} + ${b} = ?`, ans, nearNums(ans, 5, 0, 10).concat([ans + 10, ans - 10]), { style: 'num', say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(1, 8) * 10 + R.int(0, 9), b = R.int(1, 9 - Math.floor(a / 10)) * 10; return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(3, 9) * 10, b = R.int(1, a / 10 - 1) * 10; return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.pick([0, 30]); const other = [fmtTime(h, m === 0 ? 30 : 0), fmtTime(h % 12 + 1, m), fmtTime(m === 30 ? (h % 12 + 1) : h, m === 30 ? 30 : 0)]; return MC('What time is it?', fmtTime(h, m), other.concat([fmtTime((h + 5) % 12 + 1, m)]), { visual: clockSVG(h, m), explain: 'The short hand shows the hour. The long hand shows the minutes.' }); }, 3),
-    W(() => wordAdd(50)),
+    W(() => wordAdd(50)), W(() => setClockQ(30), 2),
   ]},
   { title: 'Coins & Regrouping', desc: '2-digit add/subtract, money, even & odd', gens: () => [
     W(() => { const a = R.int(15, 69), b = R.int(12, 99 - a); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }, 2),
     W(() => { const a = R.int(30, 99), b = R.int(11, a - 5); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a - b + 1, a - b - 1].filter(x => x >= 0), { style: 'num', say: `What is ${a} minus ${b}?` }); }, 2),
     W(() => { const kinds = Object.keys(COINS); const list = []; const n = R.int(2, 5); for (let i = 0; i < n; i++) list.push(R.pick(kinds)); list.sort((x, y) => COINS[y].v - COINS[x].v); const tot = list.reduce((s, k) => s + COINS[k].v, 0); return MC('How much money is this?', tot + '¢', nearNums(tot, 5, 1, 6).map(x => x + '¢'), { visual: coinRow(list), explain: 'Penny 1¢, nickel 5¢, dime 10¢, quarter 25¢. Count the big ones first!' }); }, 3),
-    W(() => { const k = R.pick(Object.keys(COINS)); return MC('What is this coin worth?', COINS[k].v + '¢', Object.keys(COINS).filter(x => x !== k).map(x => COINS[x].v + '¢'), { visual: coinRow([k]).replace(COINS[k].t, '?'), say: `This is a ${k}. How much is it worth?`, prompt2: k }); }),
+    W(() => { const k = R.pick(Object.keys(COINS)); return MC('What is this coin worth?', COINS[k].v + '¢', Object.keys(COINS).filter(x => x !== k).map(x => COINS[x].v + '¢'), { visual: coinRow([k]).replace(COINS[k].t, '?'), say: `This is a ${k}. How much is it worth?`, explain: `A ${k} is worth ${COINS[k].v}¢. Penny 1¢, nickel 5¢, dime 10¢, quarter 25¢.` }); }),
     W(() => { const n = R.int(2, 50); return MC(`Is ${n} even or odd?`, n % 2 ? 'odd' : 'even', [n % 2 ? 'even' : 'odd'], { n: 2, explain: 'Even numbers end in 0, 2, 4, 6, or 8.' }); }, 2),
   ]},
   { title: 'Hundreds Hill', desc: 'Place value to 1000, time to 5 minutes', gens: () => [
-    W(() => { const n = R.int(100, 999); const d = R.pick(['hundreds', 'tens', 'ones']); const ds = String(n); const v = d === 'hundreds' ? ds[0] : d === 'tens' ? ds[1] : ds[2]; return MC(`In ${n}, which digit is in the ${d.toUpperCase()} place?`, v, ds.split('').concat(['0', '5']), { style: 'num' }); }, 2),
-    W(() => { const h = R.int(1, 9), t = R.int(0, 9), o = R.int(0, 9); const n = h * 100 + t * 10 + o; return MC(`${h} hundreds + ${t} tens + ${o} ones = ?`, n, [h * 100 + o * 10 + t, t * 100 + h * 10 + o, n + 100].filter(x => x !== n), { style: 'num' }); }, 2),
+    W(() => { const n = R.int(100, 999); const d = R.pick(['hundreds', 'tens', 'ones']); const ds = String(n); const v = d === 'hundreds' ? ds[0] : d === 'tens' ? ds[1] : ds[2]; return MC(`In ${n}, which digit is in the ${d.toUpperCase()} place?`, v, ds.split('').concat(['0', '5']), { style: 'num', explain: `From the left: ${ds[0]} hundreds, ${ds[1]} tens, ${ds[2]} ones.` }); }, 2),
+    W(() => { const h = R.int(1, 9), t = R.int(0, 9), o = R.int(0, 9); const n = h * 100 + t * 10 + o; return MC(`${h} hundreds + ${t} tens + ${o} ones = ?`, n, [h * 100 + o * 10 + t, t * 100 + h * 10 + o, n + 100].filter(x => x !== n), { style: 'num', explain: `${h * 100} + ${t * 10} + ${o} = ${n}.` }); }, 2),
     W(() => { const a = R.int(100, 800), b = R.int(10, 199); return NUM(`${a} + ${b} = ?`, a + b, { say: `What is ${a} plus ${b}?` }); }),
     W(() => { const a = R.int(200, 900), b = R.pick([100, 10, 200, 50]); return MC(`${a} − ${b} = ?`, a - b, [a - b + 10, a - b - 10, a + b, a - b + 100], { style: 'num', say: `What is ${a} minus ${b}?` }); }),
     W(() => { const h = R.int(1, 12), m = R.int(0, 11) * 5; return MC('What time is it?', fmtTime(h, m), [fmtTime(h, (m + 15) % 60), fmtTime(h % 12 + 1, m), fmtTime(m / 5 || 12, h * 5 % 60)], { visual: clockSVG(h, m), explain: 'Count by 5s for each number the long hand passes.' }); }, 3),
-    W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num' }); }),
+    W(() => setClockQ(5), 2), W(() => orderNumsQ(100, 999, 3)),
+    W(() => { const s = R.int(1, 5) * 100; return MC(`What comes next? ${s}, ${s + 100}, ${s + 200}, ___`, s + 300, [s + 210, s + 400, s + 30], { style: 'num', explain: `Each number is 100 more: ${s + 200} + 100 = ${s + 300}.` }); }),
   ]},
   { title: 'Groups & Parts', desc: 'Begin multiplying; halves, thirds, fourths', gens: () => [
     W(() => { const r = R.int(2, 5), c = R.int(2, 5), e = R.pick(COUNT_EMOJI); return MC(`${r} rows of ${c}. How many in all?`, r * c, nearNums(r * c, 5, 2, 3).concat([r + c]), { style: 'num', visual: arraySVG(r, c, e), explain: `${r} groups of ${c} is ${r} × ${c} = ${r * c}.` }); }, 3),
     W(() => { const a = R.pick([2, 5, 10]), b = R.int(1, 10); return MC(`${a} × ${b} = ?`, a * b, nearNums(a * b, 5, 0, a > 2 ? 5 : 2).concat([a + b]), { style: 'num', say: `What is ${a} times ${b}?` }); }, 3),
     W(() => { const p = R.pick([2, 3, 4]), s = R.int(1, p - 1) || 1; const names = { 2: 'half', 3: 'third', 4: 'fourth' }; const correct = `${s}/${p}`; return MC('What part is colored?', correct, [`${p - s}/${p}`, `${s}/${p + 1}`, `1/${s + p}`, `${p}/${s}`].filter(x => x !== correct), { visual: fractionSVG(p, s, R.pick(['rect', 'circle'])), say: 'What fraction of the shape is colored?', explain: `There are ${p} equal parts and ${s} ${s > 1 ? 'are' : 'is'} colored: ${s}/${p}.` }); }, 2),
-    W(() => { const p = R.pick([2, 3, 4]); const nm = { 2: 'halves', 3: 'thirds', 4: 'fourths' }; return MC(`A pizza is cut into ${nm[p]}. How many equal pieces?`, p, [2, 3, 4, 6].filter(x => x !== p), { style: 'num', visual: '<div class="bigemoji">🍕</div>' }); }),
+    W(() => { const p = R.pick([2, 3, 4]); const nm = { 2: 'halves', 3: 'thirds', 4: 'fourths' }; return MC(`A pizza is cut into ${nm[p]}. How many equal pieces?`, p, [2, 3, 4, 6].filter(x => x !== p), { style: 'num', visual: '<div class="bigemoji">🍕</div>', explain: `Halves means 2 equal parts, thirds means 3, fourths means 4.` }); }),
   ]},
   { title: 'Times Tables', desc: 'Multiply & divide within 100, rounding', gens: () => [
     W(() => { const a = R.int(2, 10), b = R.int(2, 10); return NUM(`${a} × ${b} = ?`, a * b, { say: `What is ${a} times ${b}?` }); }, 3),
@@ -635,6 +722,48 @@ function similarQ(q, tries = 0) {
   return out;
 }
 
+// ---------- Explanations for math questions that don't carry their own ----------
+// Shown after a wrong answer (and used by tests to make sure every question explains itself).
+function mathExplain(q) {
+  const p = stripTags(q.prompt), h = q.hint; let m;
+  if (h && h.kind === 'add' && !/^\d+ \+ \d+ = \?$/.test(p)) return `${h.a} and ${h.b} more make ${h.a + h.b}.`;
+  if (h && h.kind === 'sub' && !/^\d+ − \d+ = \?$/.test(p)) return `${h.a} take away ${h.b} leaves ${h.a - h.b}.`;
+  if ((m = /^(\d+) \+ (\d+) = \?$/.exec(p))) {
+    const a = +m[1], b = +m[2], s = a + b;
+    if (a >= 10 && b >= 10) return `Add the tens: ${a - a % 10} + ${b - b % 10} = ${a - a % 10 + b - b % 10}. Add the ones: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. Together that's ${s}.`;
+    return `${a} + ${b} = ${s}. Start at ${Math.max(a, b)} and count on ${Math.min(a, b)}.`;
+  }
+  if ((m = /^(\d+) − (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2], d = a - b; return b <= 10 ? `Start at ${a} and count back ${b}: ${d}. Check: ${d} + ${b} = ${a}.` : `${a} − ${b} = ${d}. Check: ${d} + ${b} = ${a}.`; }
+  if ((m = /^(\d+) \+ \? = (\d+)$/.exec(p))) { const a = +m[1], s = +m[2]; return `${s} − ${a} = ${s - a}, so ${a} + ${s - a} = ${s}.`; }
+  if ((m = /^(\d+) × (\d+) = \?$/.exec(p))) { const a = +m[1], b = +m[2]; return `${a} × ${b} means ${a} groups of ${b}, which makes ${a * b}.`; }
+  if ((m = /^(\d+) ÷ (\d+) = \?$/.exec(p))) { const n = +m[1], d = +m[2]; return `${n} ÷ ${d} = ${n / d}, because ${d} × ${n / d} = ${n}.`; }
+  return '';
+}
+
+// ---- New activity types ----
+// A number line from lo to hi with the start marked (the jump itself is left for her to do).
+function numberLineSVG(lo, hi, start) {
+  const n = hi - lo, W = 340, x = v => 14 + (v - lo) * (W - 28) / n;
+  let t = '';
+  for (let v = lo; v <= hi; v++) t += `<line x1="${x(v)}" y1="34" x2="${x(v)}" y2="${v % 5 === 0 ? 46 : 42}" stroke="#4b3f72" stroke-width="2"/>${v % 5 === 0 || v === start ? `<text x="${x(v)}" y="62" font-size="12" text-anchor="middle" fill="#4b3f72" font-weight="${v === start ? 800 : 500}">${v}</text>` : ''}`;
+  return `<svg class="numline" viewBox="0 0 ${W} 70" role="img" aria-label="Number line from ${lo} to ${hi}, starting at ${start}"><line x1="10" y1="38" x2="${W - 10}" y2="38" stroke="#4b3f72" stroke-width="3"/>${t}<circle cx="${x(start)}" cy="38" r="8" fill="#f4b740" stroke="#7a4b00" stroke-width="2"/><text x="${x(start)}" y="22" font-size="16" text-anchor="middle">🦉</text></svg>`;
+}
+function numberLineQ(max = 20) {
+  const fwd = R.chance(0.5), j = R.int(2, 5), s = fwd ? R.int(0, max - j) : R.int(j, max), end = fwd ? s + j : s - j;
+  const path = []; for (let k = 1; k <= j; k++) path.push(fwd ? s + k : s - k);
+  return MC(`Pip starts at ${s} and hops ${fwd ? 'forward' : 'back'} ${j}. Where does Pip land?`, end, nearNums(end, 5, 0, 2), { style: 'num', visual: numberLineSVG(0, max, s), skill: fwd ? 'math.add20' : 'math.sub20', explain: `Hop ${fwd ? 'forward' : 'back'} one at a time: ${path.join(', ')}. Pip lands on ${end}.` });
+}
+function orderNumsQ(lo, hi, n = 4) {
+  const nums = R.sample(Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), n).sort((a, b) => a - b);
+  const up = R.chance(0.7), seq = up ? nums : nums.slice().reverse();
+  return ORDER(`Put the numbers in order from ${up ? 'smallest to biggest' : 'biggest to smallest'}.`, seq, { style: 'num', sep: ', ', explain: `${seq.join(', ')}. ${up ? 'Smaller numbers come first when we count.' : 'Start with the biggest number.'}` });
+}
+function setClockQ(step) {
+  const h = R.int(1, 12), m = R.int(0, 60 / step - 1) * step;
+  const words = m === 0 ? `${h} o'clock` : m === 30 && step === 30 ? `half past ${h}` : fmtTime(h, m);
+  return CLOCK(`Set the clock to <b>${fmtTime(h, m)}</b>.`, h, m, { step, say: `Set the clock to ${words}.`, explain: m === 0 ? `Short hand on the ${h}, long hand straight up on the 12.` : `Short hand just past the ${h}, long hand on the ${m / 5}: count by 5s to ${m}.` });
+}
+
 // ---------- READING ----------
 const BEGIN = {
   b: ['🐝 bee', '🐻 bear', '🍌 banana', '🚌 bus', '🦋 butterfly'], c: ['🐱 cat', '🎂 cake', '🚗 car', '🐮 cow'], d: ['🐶 dog', '🦆 duck', '🥁 drum', '🦌 deer'],
@@ -662,14 +791,14 @@ function sightQ(listIdx) {
   const w = R.pick(list);
   // distractors: similar first letter or length
   const sim = pool.filter(x => x !== w && (x[0] === w[0] || Math.abs(x.length - w.length) <= 0)).concat(R.sample(pool, 6));
-  return MC('Find the word you hear. 🔊', w, R.shuffle([...new Set(sim)]).filter(x => x !== w), { say: `Find the word: ${w}.`, style: 'word', autoSay: true });
+  return MC('Find the word you hear. 🔊', w, R.shuffle([...new Set(sim)]).filter(x => x !== w), { say: `Find the word: ${w}.`, style: 'word', autoSay: true, explain: `This word is "${w}". It is spelled ${w.split('').join('-')}.` });
 }
 function beginSoundQ() {
   const letters = Object.keys(BEGIN);
   const L = R.pick(letters);
   const correct = R.pick(BEGIN[L]);
   const wrongs = R.sample(letters.filter(x => x !== L && !(L === 'c' && x === 'k') && !(L === 'k' && x === 'c')).map(x => R.pick(BEGIN[x])), 3);
-  return MC(`Which one starts with <span class="hl">${L.toUpperCase()} ${L}</span>?`, correct, wrongs, { style: 'emoji', label: labelItem, say: `Which picture starts with the letter ${L.toUpperCase()}?` });
+  return MC(`Which one starts with <span class="hl">${L.toUpperCase()} ${L}</span>?`, correct, wrongs, { style: 'emoji', label: labelItem, say: `Which picture starts with the letter ${L.toUpperCase()}?`, explain: `${correct.split(' ').slice(1).join(' ')} starts with ${L}. Say it slowly and listen to the first sound.` });
 }
 function letterForPicQ() {
   const letters = Object.keys(BEGIN);
@@ -681,12 +810,12 @@ function caseQ() {
   const L = R.pick('abdefghjmnqrty'.split(''));
   const confuse = { b: 'dpq', d: 'bpq', p: 'bdq', q: 'bdp', m: 'nwh', n: 'mhu' };
   const pool = (confuse[L] || '').split('').concat(R.sample('abcdefghijklmnopqrstuvwxyz'.split('').filter(x => x !== L), 4));
-  return MC(`Find the small letter for <span class="hl">${L.toUpperCase()}</span>`, L, pool, { style: 'num', say: `Find the lowercase letter that matches capital ${L.toUpperCase()}.` });
+  return MC(`Find the small letter for <span class="hl">${L.toUpperCase()}</span>`, L, pool, { style: 'num', say: `Find the lowercase letter that matches capital ${L.toUpperCase()}.`, explain: `Big ${L.toUpperCase()} and small ${L} are the same letter.` });
 }
 function picWordQ(list, mutate) {
   const item = R.pick(list); const [e, w] = item.split(' ');
   let wrongs = mutate(w);
-  return MC('Which word matches the picture?', w, R.shuffle(wrongs), { visual: `<div class="bigemoji">${e}</div>`, style: 'word', say: 'Which word matches the picture?' });
+  return MC('Which word matches the picture?', w, R.shuffle(wrongs), { visual: `<div class="bigemoji">${e}</div>`, style: 'word', say: 'Which word matches the picture?', explain: `The picture is a ${w}. Sound it out: ${w.split('').join('-')}.` });
 }
 function vowelSwaps(w) { const out = []; for (let i = 0; i < w.length; i++) if (VOWELS.includes(w[i])) for (const v of VOWELS) if (v !== w[i]) out.push(w.slice(0, i) + v + w.slice(i + 1)); return R.shuffle(out); }
 function consSwaps(w) { const c = 'bcdfghlmnprstw'; const out = []; out.push(R.pick(c) + w.slice(1)); out.push(w.slice(0, -1) + R.pick(c)); return out; }
@@ -694,13 +823,13 @@ function missingVowelQ() {
   const item = R.pick(CVC); const [e, w] = item.split(' ');
   const i = [...w].findIndex(ch => VOWELS.includes(ch));
   const shown = w.slice(0, i) + '_' + w.slice(i + 1);
-  return MC(`<span class="spell">${shown}</span>`, w[i], VOWELS.filter(v => v !== w[i]), { visual: `<div class="bigemoji">${e}</div>`, say: `This is a ${w}. What letter is missing?`, style: 'num', prompt: 'missing' });
+  return MC(`<span class="spell">${shown}</span>`, w[i], VOWELS.filter(v => v !== w[i]), { visual: `<div class="bigemoji">${e}</div>`, say: `This is a ${w}. What letter is missing?`, style: 'num', explain: `${w} is spelled ${w.split('').join('-')}. The missing letter is ${w[i]}.` });
 }
 function rhymeQ() {
   const fams = Object.keys(FAMILIES); const f = R.pick(fams);
   const [a, b] = R.sample(FAMILIES[f], 2);
   const wrongs = R.sample(fams.filter(x => x !== f).map(x => R.pick(FAMILIES[x])), 3);
-  return MC(`Which word rhymes with <span class="hl">${a}</span>?`, b, wrongs, { say: `Which word rhymes with ${a}?` });
+  return MC(`Which word rhymes with <span class="hl">${a}</span>?`, b, wrongs, { say: `Which word rhymes with ${a}?`, explain: `${a} and ${b} both end with the same sound: -${f}.` });
 }
 const DIGRAPH_PICS = { sh: ['🚢 ship', '🐚 shell', '👟 shoe', '🐑 sheep', '🦈 shark'], ch: ['🐥 chick', '🧀 cheese', '🪑 chair', '🍒 cherry', '🍫 chocolate'], th: ['👍 thumb', '🤔 think', '🧵 thread'], wh: ['🐋 whale', '🛞 wheel', '🌾 wheat'],
   st: ['⭐ star', '🛑 stop', '🍓 strawberry'], tr: ['🌳 tree', '🚂 train', '🚚 truck'], sn: ['🐍 snake', '🐌 snail', '☃️ snowman'], cl: ['🕰️ clock', '☁️ cloud', '🤡 clown'], fr: ['🐸 frog', '🍟 fries'], dr: ['🥁 drum', '🐉 dragon'], pl: ['✈️ plane', '🪴 plant'], sp: ['🕷️ spider', '🥄 spoon'], br: ['🍞 bread', '🧹 broom', '🌉 bridge'], cr: ['🦀 crab', '👑 crown', '🖍️ crayon'], gr: ['🍇 grapes', '🦗 grasshopper'] };
@@ -714,34 +843,34 @@ const SILENT_E = [['cap', 'cape'], ['tap', 'tape'], ['kit', 'kite'], ['hop', 'ho
 function silentEQ() { const [a, b] = R.pick(SILENT_E); return MC(`Add a magic <span class="hl">e</span> to <b>${a}</b>. What new word do you get?`, b, [a + 'ee', a.replace(/[aeiou]/, v => v + v), b.replace(/[aeiou]/, v => R.pick(VOWELS.filter(x => x !== v)))], { say: `Add a magic e to the end of ${a}. What new word do you get?`, explain: `${a} + e = ${b}. The magic e makes the vowel say its name!` }); }
 const TEAM_PICS = [['🌧️ rain', ['rane', 'ran', 'rian']], ['🌳 tree', ['tre', 'trea', 'trie']], ['⛵ boat', ['bote', 'bot', 'boet']], ['🐑 sheep', ['sheap', 'shep', 'shipe']], ['🚂 train', ['trane', 'tran', 'treen']], ['🐐 goat', ['gote', 'got', 'geat']], ['🐝 bee', ['be', 'bea', 'bie']], ['🐌 snail', ['snale', 'snal', 'sneel']], ['🧼 soap', ['sope', 'sop', 'saop']], ['🦶 feet', ['fete', 'fet', 'feat']], ['🍃 leaf', ['leef', 'lef', 'laef']], ['🧥 coat', ['cote', 'cot', 'ceat']], ['🍑 peach', ['peech', 'pech', 'paech']], ['📬 mail', ['male', 'mal', 'meel']], ['🎨 paint', ['pant', 'paynt', 'peent']], ['👸 queen', ['quean', 'quen', 'qeen']], ['🛣️ road', ['rode', 'rod', 'raod']], ['🦭 seal', ['seel', 'sel', 'sael']]];
 const RCTRL_PICS = [['🚗 car', ['cur', 'cor', 'cer']], ['⭐ star', ['ster', 'stor', 'stur']], ['🐦 bird', ['burd', 'berd', 'bard']], ['🍴 fork', ['ferk', 'fark', 'furk']], ['🌽 corn', ['curn', 'carn', 'cern']], ['👕 shirt', ['shurt', 'shert', 'shart']], ['🐢 turtle', ['tertle', 'tirtle', 'tortle']], ['🐴 horse', ['hurse', 'harse', 'herse']], ['👛 purse', ['perse', 'pirse', 'parse']], ['👧 girl', ['gurl', 'gerl', 'garl']], ['🦈 shark', ['sherk', 'shork', 'shirk']], ['⛈️ storm', ['sturm', 'starm', 'stirm']], ['🌿 fern', ['furn', 'farn', 'firn']], ['🎸 guitar', ['guiter', 'guitur', 'guitor']]];
-function spellPicQ(bank) { const [item, wrongs] = R.pick(bank); const [e, w] = item.split(' '); return MC('Which word is spelled right for the picture?', w, wrongs, { visual: `<div class="bigemoji">${e}</div>`, say: `This is a ${w}. Which word is spelled right?` }); }
+function spellPicQ(bank) { const [item, wrongs] = R.pick(bank); const [e, w] = item.split(' '); return MC('Which word is spelled right for the picture?', w, wrongs, { visual: `<div class="bigemoji">${e}</div>`, say: `This is a ${w}. Which word is spelled right?` , explain: `${w} is spelled ${w.split('').join('-')}.` }); }
 
 const FILL = [['The ___ can fly in the sky.', 'bird', ['fish', 'rock', 'cup']], ['I wear a ___ on my head.', 'hat', ['shoe', 'sock', 'cake']], ['The fish swims in the ___.', 'water', ['tree', 'bed', 'sky']], ['A cow says ___.', 'moo', ['quack', 'woof', 'oink']], ['I sleep in my ___.', 'bed', ['sink', 'car', 'box']], ['The sun is ___ and yellow.', 'hot', ['cold', 'wet', 'sad']], ['We read a ___ at night.', 'book', ['shoe', 'fork', 'ball']], ['I drink ___ from a cup.', 'milk', ['sand', 'socks', 'rocks']], ['The frog can ___ high.', 'jump', ['read', 'sing', 'cook']], ['Ice is very ___.', 'cold', ['hot', 'soft', 'loud']], ['I brush my ___ every day.', 'teeth', ['shoes', 'cars', 'kites']], ['A duck says ___.', 'quack', ['moo', 'neigh', 'meow']], ['We see the ___ at night.', 'moon', ['sun', 'rain', 'lunch']], ['My dog likes to ___ a ball.', 'chase', ['bake', 'read', 'paint']], ['I use a ___ to eat soup.', 'spoon', ['comb', 'sock', 'brush']], ['The ___ grows in the garden.', 'flower', ['car', 'phone', 'chair']], ['A bee makes ___.', 'honey', ['milk', 'eggs', 'wool']], ['Put on your ___ when it rains.', 'raincoat', ['swimsuit', 'crown', 'sunglasses']], ['The baby is ___. She needs a nap.', 'sleepy', ['purple', 'tall', 'noisy']], ['We ___ the birthday cake.', 'ate', ['wore', 'drove', 'read']], ['The snow is soft and ___.', 'white', ['green', 'loud', 'hot']], ['A cat has four ___.', 'legs', ['wings', 'wheels', 'fins']]];
-function fillQ() { const [s, a, w] = R.pick(FILL); return MC(s.replace('___', '<span class="blank">____</span>'), a, w, { say: s.replace('___', 'blank') + ' Which word fits?' }); }
+function fillQ() { const [s, a, w] = R.pick(FILL); return MC(s.replace('___', '<span class="blank">____</span>'), a, w, { say: s.replace('___', 'blank') + ' Which word fits?', explain: `"${s.replace('___', a)}" makes sense.` }); }
 const COMPOUND = [['sun', 'flower', '🌻'], ['rain', 'bow', '🌈'], ['star', 'fish', '⭐'], ['cup', 'cake', '🧁'], ['foot', 'ball', '🏈'], ['snow', 'man', '☃️'], ['pan', 'cake', '🥞'], ['butter', 'fly', '🦋'], ['tooth', 'brush', '🪥'], ['pop', 'corn', '🍿'], ['back', 'pack', '🎒'], ['lady', 'bug', '🐞'], ['mail', 'box', '📬'], ['sail', 'boat', '⛵'], ['bath', 'tub', '🛁'], ['sea', 'shell', '🐚'], ['fire', 'fly', '✨'], ['bed', 'room', '🛏️']];
-function compoundQ() { const [a, b, e] = R.pick(COMPOUND); const others = R.sample(COMPOUND.filter(x => x[0] !== a), 3); return MC(`${a} + ${b} = ?`, a + b, [a + others[0][1], others[1][0] + b, b + a], { visual: `<div class="bigemoji">${e}</div>`, say: `Put ${a} and ${b} together. What word do they make?` }); }
+function compoundQ() { const [a, b, e] = R.pick(COMPOUND); const others = R.sample(COMPOUND.filter(x => x[0] !== a), 3); return MC(`${a} + ${b} = ?`, a + b, [a + others[0][1], others[1][0] + b, b + a], { visual: `<div class="bigemoji">${e}</div>`, say: `Put ${a} and ${b} together. What word do they make?` , explain: `${a} + ${b} makes ${a + b}: two small words join to make one bigger word.` }); }
 const PLURALS = [['cat', 'cats', ['cates', 'caties']], ['fox', 'foxes', ['foxs', 'foxies']], ['bus', 'buses', ['buss', 'busies']], ['box', 'boxes', ['boxs', 'boxies']], ['dish', 'dishes', ['dishs', 'dishies']], ['bench', 'benches', ['benchs', 'benchies']], ['dog', 'dogs', ['doges', 'dogies']], ['wish', 'wishes', ['wishs', 'wishies']], ['frog', 'frogs', ['froges', 'frogies']], ['brush', 'brushes', ['brushs', 'brushies']], ['lunch', 'lunches', ['lunchs', 'lunchies']], ['kite', 'kites', ['kitees', 'kiteses']]];
 const IRREG = [['baby', 'babies', ['babys', 'babyes']], ['mouse', 'mice', ['mouses', 'mices']], ['child', 'children', ['childs', 'childes']], ['foot', 'feet', ['foots', 'feets']], ['tooth', 'teeth', ['tooths', 'teeths']], ['sheep', 'sheep', ['sheeps', 'sheepes']], ['leaf', 'leaves', ['leafs', 'leafes']], ['man', 'men', ['mans', 'manes']], ['goose', 'geese', ['gooses', 'geeses']], ['puppy', 'puppies', ['puppys', 'puppyes']], ['knife', 'knives', ['knifes', 'knifs']], ['woman', 'women', ['womans', 'womens']]];
-function pluralQ(bank) { const [s, p, w] = R.pick(bank); return MC(`One ${s}, two <span class="blank">____</span>`, p, w.concat([s]), { say: `One ${s}, two what?` }); }
+function pluralQ(bank) { const [s, p, w] = R.pick(bank); return MC(`One ${s}, two <span class="blank">____</span>`, p, w.concat([s]), { say: `One ${s}, two what?`, explain: pluralRule(s, p) }); }
 
 const ANTONYMS = [['hot', 'cold'], ['big', 'small'], ['up', 'down'], ['happy', 'sad'], ['fast', 'slow'], ['day', 'night'], ['wet', 'dry'], ['open', 'closed'], ['full', 'empty'], ['loud', 'quiet'], ['hard', 'soft'], ['light', 'dark'], ['tall', 'short'], ['in', 'out'], ['push', 'pull'], ['win', 'lose'], ['first', 'last'], ['early', 'late'], ['old', 'young'], ['clean', 'dirty']];
 const SYNONYMS = [['big', 'large'], ['small', 'tiny'], ['happy', 'glad'], ['fast', 'quick'], ['start', 'begin'], ['shut', 'close'], ['yell', 'shout'], ['smart', 'clever'], ['jump', 'leap'], ['talk', 'speak'], ['scared', 'afraid'], ['angry', 'mad'], ['gift', 'present'], ['pretty', 'beautiful'], ['end', 'finish'], ['easy', 'simple'], ['look', 'see'], ['sad', 'unhappy'], ['stone', 'rock'], ['grin', 'smile']];
-function pairQ(bank, kind) { const pr = R.pick(bank); const flip = R.chance(0.5); const a = flip ? pr[1] : pr[0], b = flip ? pr[0] : pr[1]; const wrongs = R.sample(bank.filter(x => x !== pr).flat(), 6).filter(x => x !== a && x !== b); if (kind === 'opp') wrongs.unshift(SYNONYMS.find(s => s.includes(a))?.find(x => x !== a) || R.pick(wrongs)); return MC(kind === 'opp' ? `What is the OPPOSITE of <span class="hl">${a}</span>?` : `Which word means the SAME as <span class="hl">${a}</span>?`, b, wrongs, { say: kind === 'opp' ? `What is the opposite of ${a}?` : `Which word means the same as ${a}?` }); }
+function pairQ(bank, kind) { const pr = R.pick(bank); const flip = R.chance(0.5); const a = flip ? pr[1] : pr[0], b = flip ? pr[0] : pr[1]; const wrongs = R.sample(bank.filter(x => x !== pr).flat(), 6).filter(x => x !== a && x !== b); if (kind === 'opp') wrongs.unshift(SYNONYMS.find(s => s.includes(a))?.find(x => x !== a) || R.pick(wrongs)); return MC(kind === 'opp' ? `What is the OPPOSITE of <span class="hl">${a}</span>?` : `Which word means the SAME as <span class="hl">${a}</span>?`, b, wrongs, { say: kind === 'opp' ? `What is the opposite of ${a}?` : `Which word means the same as ${a}?`, explain: kind === 'opp' ? `${a} and ${b} are opposites.` : `${a} and ${b} mean almost the same thing.` }); }
 
 const SYLL = [['🐱 cat', 1], ['🐶 dog', 1], ['🌳 tree', 1], ['☀️ sun', 1], ['🍎 apple', 2], ['🐰 rabbit', 2], ['🐯 tiger', 2], ['✏️ pencil', 2], ['🌸 flower', 2], ['🍕 pizza', 2], ['🤖 robot', 2], ['🍌 banana', 3], ['🦋 butterfly', 3], ['🐘 elephant', 3], ['🦘 kangaroo', 3], ['🐙 octopus', 3], ['🦖 dinosaur', 3], ['☂️ umbrella', 3], ['💻 computer', 3], ['🍉 watermelon', 4], ['🐊 alligator', 4], ['🐛 caterpillar', 4], ['🚁 helicopter', 4]];
-function syllQ() { const [item, n] = R.pick(SYLL); const [e, w] = item.split(' '); return MC(`How many syllables (claps) in <span class="hl">${w}</span>?`, n, [1, 2, 3, 4].filter(x => x !== n), { visual: `<div class="bigemoji">${e}</div>`, style: 'num', say: `Clap it out: ${w}. How many syllables?` }); }
+function syllQ() { const [item, n] = R.pick(SYLL); const [e, w] = item.split(' '); return MC(`How many syllables (claps) in <span class="hl">${w}</span>?`, n, [1, 2, 3, 4].filter(x => x !== n), { visual: `<div class="bigemoji">${e}</div>`, style: 'num', say: `Clap it out: ${w}. How many syllables?` , explain: `Clap it: ${w} has ${n} beat${n > 1 ? 's' : ''}. Each beat is a syllable.` }); }
 const CONTRACT = [['do not', "don't"], ['can not', "can't"], ['I am', "I'm"], ['it is', "it's"], ['we are', "we're"], ['they are', "they're"], ['you are', "you're"], ['is not', "isn't"], ['she is', "she's"], ['he will', "he'll"], ['I will', "I'll"], ['we have', "we've"], ['did not', "didn't"], ['was not', "wasn't"], ['let us', "let's"], ['I have', "I've"]];
 function contractQ() { const [a, b] = R.pick(CONTRACT); const wrongs = R.sample(CONTRACT.filter(x => x[1] !== b), 3).map(x => x[1]); return MC(`<b>${a}</b> = ?`, b, wrongs, { say: `What is the short way to say: ${a}?`, explain: `${a} squeezes into ${b}. The apostrophe takes the place of missing letters.` }); }
 const PAST = [['jump', 'jumped', ['jumpt', 'jumping']], ['play', 'played', ['plaid', 'playing']], ['hop', 'hopped', ['hoped', 'hopping']], ['run', 'ran', ['runned', 'running']], ['sit', 'sat', ['sitted', 'sitting']], ['eat', 'ate', ['eated', 'eating']], ['go', 'went', ['goed', 'going']], ['see', 'saw', ['seed', 'seeing']], ['swim', 'swam', ['swimmed', 'swimming']], ['sing', 'sang', ['singed', 'singing']], ['bake', 'baked', ['bakked', 'baking']], ['cry', 'cried', ['cryed', 'crying']], ['make', 'made', ['maked', 'making']], ['fly', 'flew', ['flied', 'flying']], ['write', 'wrote', ['writed', 'writing']]];
-function pastQ() { const [a, b, w] = R.pick(PAST); return MC(`Today I <b>${a}</b>. Yesterday I <span class="blank">____</span>.`, b, w.concat([a + 's']), { say: `Today I ${a}. Yesterday I what?` }); }
+function pastQ() { const [a, b, w] = R.pick(PAST); return MC(`Today I <b>${a}</b>. Yesterday I <span class="blank">____</span>.`, b, w.concat([a + 's']), { say: `Today I ${a}. Yesterday I what?`, explain: b === a + 'ed' || b === a + 'd' ? `For things that already happened, add -ed: ${a} → ${b}.` : `${a} changes in a special way when it already happened: ${b}.` }); }
 const AFFIX = [['unhappy', 'not happy'], ['unlock', 'open the lock'], ['unkind', 'not kind'], ['unsafe', 'not safe'], ['redo', 'do again'], ['reread', 'read again'], ['refill', 'fill again'], ['rebuild', 'build again'], ['helpful', 'full of help'], ['careless', 'without care'], ['fearless', 'without fear'], ['joyful', 'full of joy'], ['thankful', 'full of thanks'], ['colorful', 'full of color'], ['useless', 'without use'], ['preheat', 'heat before'], ['sleepless', 'without sleep'], ['untie', 'take the knot out']];
 function affixQ() { const [w, m] = R.pick(AFFIX); const wrongs = R.sample(AFFIX.filter(x => x[0] !== w), 3).map(x => x[1]); return MC(`What does <span class="hl">${w}</span> mean?`, m, wrongs, { say: `What does the word ${w} mean?`, explain: 'un = not, re = again, ful = full of, less = without, pre = before.' }); }
 const POS = { 'a NOUN (person, place, or thing)': ['dog', 'school', 'teacher', 'apple', 'park', 'pencil', 'mom', 'castle', 'river', 'shoe'], 'a VERB (action word)': ['run', 'jump', 'swim', 'eat', 'sing', 'climb', 'write', 'laugh', 'throw', 'dance'], 'an ADJECTIVE (describing word)': ['fluffy', 'tall', 'green', 'happy', 'loud', 'shiny', 'tiny', 'soft', 'brave', 'cold'] };
-function posQ() { return classifyQ(POS, g => `Which word is ${g}?`, { style: 'word', label: esc }); }
+function posQ() { return classifyQ(POS, g => `Which word is ${g}?`, { style: 'word', label: esc, why: (it, g) => `"${it}" is ${g}.` }); }
 const PUNCT = [['Where is my hat', '?'], ['I like to read books', '.'], ['Watch out for that bee', '!'], ['Can we go to the park', '?'], ['The sky is blue', '.'], ['Wow, what a big cake', '!'], ['What time is it', '?'], ['My cat sleeps on the bed', '.'], ['Hooray, we won', '!'], ['Do you like apples', '?'], ['We went to the store', '.'], ['Help, the bath is overflowing', '!'], ['Who wants to play tag', '?'], ['Dad made pancakes', '.']];
 function punctQ() { const [s, p] = R.pick(PUNCT); return MC(`${s}<span class="blank">__</span>`, p, ['.', '?', '!'].filter(x => x !== p), { n: 3, style: 'num', say: `${s}. Which mark goes at the end? Period, question mark, or exclamation point?`, explain: '. tells something. ? asks something. ! shows strong feeling.' }); }
 const HOMO = [['I have ___ cats.', 'two', ['to', 'too']], ['We walked ___ the store.', 'to', ['two', 'too']], ['I want to come ___.', 'too', ['to', 'two']], ['Put the box over ___.', 'there', ['their', "they're"]], ['___ dog is very fluffy.', 'Their', ['There', "They're"]], ['Can you ___ the bell ring?', 'hear', ['here']], ['Come over ___ and sit.', 'here', ['hear']], ['The wind ___ my hat away.', 'blew', ['blue']], ['The sky is ___.', 'blue', ['blew']], ['I ___ the answer!', 'know', ['no']], ['___ is my other sock?', 'Where', ['Wear']], ['I will ___ my red coat.', 'wear', ['where']], ['I have ___ crayons.', 'four', ['for']], ['This gift is ___ you.', 'for', ['four']], ['I ___ my name on the paper.', 'write', ['right']], ['Turn ___ at the big tree.', 'right', ['write']], ['Our team ___ the game!', 'won', ['one']], ['We bake bread with ___.', 'flour', ['flower']]];
-function homoQ() { const [s, a, w] = R.pick(HOMO); return MC(s.replace('___', '<span class="blank">____</span>'), a, w, { n: w.length + 1, say: s.replace('___', 'blank') + ' Which word is spelled right here?' }); }
+function homoQ() { const [s, a, w] = R.pick(HOMO); return MC(s.replace('___', '<span class="blank">____</span>'), a, w, { n: w.length + 1, say: s.replace('___', 'blank') + ' Which word is spelled right here?', explain: HOMO_MEANING[a.toLowerCase()] || '' }); }
 function abcQ(sameFirst) {
   const pool = SIGHT.flat().filter(w => w.length > 2 && w !== 'I');
   let words;
@@ -770,7 +899,7 @@ function storyQ(level) {
       () => MC(`Who has a ${pet}?`, n, R.others(NAMES, n, 3)),
       () => MC(`What does the ${pet} like to do?`, act, R.others(ACTS, act, 3)),
     ];
-    const q = R.pick(qs)(); q.visual = `<div class="story">${pe} ${text}</div>`; q.say = text + ' ' + q.say; return q;
+    const q = R.pick(qs)(); q.visual = `<div class="story">${pe} ${text}</div>`; q.say = text + ' ' + q.say; if (!q.explain) q.explain = evidence(text, q.answer); return q;
   }
   if (level <= 8) {
     const happy = R.chance(0.5);
@@ -782,7 +911,7 @@ function storyQ(level) {
       () => happy ? MC(`How did ${n} feel?`, 'happy', ['sad', 'angry', 'sleepy'], { explain: 'Clapping and smiling show happy feelings.' }) : MC(`What did ${n} do?`, 'helped the ' + pet, ['ate lunch', 'went to sleep', 'read a book']),
       () => MC('What happened FIRST in the story?', `We learn ${n} has a ${pet}.`, [happy ? `The ${pet} found a ${fd}.` : `The ${pet} got stuck.`, happy ? `${n} clapped.` : `${n} helped.`], { n: 3 }),
     ];
-    const q = R.pick(qs)(); q.visual = `<div class="story">${pe} ${text}</div>`; q.say = text + ' ' + q.say; return q;
+    const q = R.pick(qs)(); q.visual = `<div class="story">${pe} ${text}</div>`; q.say = text + ' ' + q.say; if (!q.explain) q.explain = evidence(text, q.answer); return q;
   }
   // longer passages for 9-10 use passage bank below
   return passageQ();
@@ -802,22 +931,23 @@ function passageQ() {
   if (kind === 0) q = MC('What is this mostly about?', p.main, p.w, { explain: 'The main idea is what most sentences talk about.' });
   else if (kind === 1) q = MC('What is the best title?', p.title, p.tw);
   else { const [a, b, c] = R.pick(p.q); q = MC(a, b, c); }
+  if (!q.explain) q.explain = kind === 1 ? 'The best title tells what the whole story is about.' : evidence(p.t, q.answer);
   q.visual = `<div class="story">${p.t}</div>`; q.say = p.t + ' ' + stripTags(q.prompt); return q;
 }
 const INFER = [['Ben put on his coat, hat, and mittens before going out.', 'What is the weather like?', 'cold', ['hot', 'sunny and warm', 'rainy and hot']], ['Lily\'s kite got stuck in a tree. Her lip shook and tears filled her eyes.', 'How did Lily feel?', 'sad', ['happy', 'silly', 'sleepy']], ['Max yawned and rubbed his eyes. The moon was out.', 'What will Max do next?', 'go to bed', ['eat breakfast', 'go to school', 'play soccer']], ['Ava heard thunder. She hid under her blanket and held her bear tight.', 'How did Ava feel?', 'scared', ['bored', 'proud', 'hungry']], ['The ground was wet and there were puddles everywhere.', 'What happened before?', 'it rained', ['it snowed hot', 'a fire', 'it was windy']], ['Sam\'s tummy growled. He looked at the clock. It was noon.', 'What does Sam want?', 'lunch', ['a nap', 'a bath', 'a book']], ['Zoe jumped up and down and shouted, "We won!"', 'How did Zoe feel?', 'excited', ['sad', 'tired', 'scared']], ['There were balloons, a cake with candles, and wrapped gifts.', 'What kind of event is this?', 'a birthday party', ['a doctor visit', 'a math test', 'a bedtime']], ['Owen saw muddy paw prints on the floor and a wet dog by the door.', 'What made the paw prints?', 'the wet dog', ['Owen', 'a bird', 'the rain']], ['Nora packed a towel, sunscreen, and a shovel and pail.', 'Where is Nora going?', 'the beach', ['the library', 'the dentist', 'the snowy hill']]];
-function inferQ() { const [t, q, a, w] = R.pick(INFER); return MC(q, a, w, { visual: `<div class="story">${t}</div>`, say: t + ' ' + q }); }
+function inferQ() { const [t, q, a, w] = R.pick(INFER); return MC(q, a, w, { visual: `<div class="story">${t}</div>`, say: t + ' ' + q, explain: INFER_WHY[a] || `Use the clues in the story: ${t}` }); }
 const CONTEXT = [['The giant was enormous, as big as a mountain.', 'enormous', 'very big', ['very small', 'very fast', 'very sad']], ['The kitten was timid and hid behind the couch.', 'timid', 'shy', ['loud', 'brave', 'hungry']], ['After the long race, Finn was exhausted and fell asleep.', 'exhausted', 'very tired', ['very happy', 'very cold', 'very fast']], ['The soup was scalding, so we waited for it to cool.', 'scalding', 'very hot', ['very cold', 'very salty', 'very green']], ['June was famished, so she ate two sandwiches.', 'famished', 'very hungry', ['very sleepy', 'very full', 'very silly']], ['The room was so dim that we needed a lamp.', 'dim', 'not bright', ['very loud', 'very big', 'very clean']], ['Theo was furious when his tower was knocked over.', 'furious', 'very angry', ['very calm', 'very glad', 'very tiny']], ['The puppy was frisky and would not stop jumping.', 'frisky', 'playful', ['sleepy', 'sick', 'quiet']], ['The old bridge was fragile, so we walked slowly.', 'fragile', 'easy to break', ['very strong', 'brand new', 'very long']], ['We were astonished to see a rainbow at night!', 'astonished', 'very surprised', ['bored', 'sleepy', 'angry']]];
 function contextQ() { const [s, w, a, x] = R.pick(CONTEXT); return MC(`What does <span class="hl">${w}</span> mean?`, a, x, { visual: `<div class="story">${s}</div>`, say: s + ` What does ${w} mean?`, explain: 'Look at the clue words in the sentence!' }); }
 const MULTI = [['The bat flew out of the cave.', 'bat', 'an animal', ['a stick for baseball', 'a tool for cooking']], ['She swung the bat and hit the ball.', 'bat', 'a stick for hitting', ['a flying animal', 'a kind of hat']], ['The dog\'s bark was loud.', 'bark', 'a dog sound', ['the skin of a tree', 'a kind of boat']], ['The tree\'s bark was rough.', 'bark', 'the outside of a tree', ['a dog sound', 'a loud song']], ['Please wave goodbye.', 'wave', 'move your hand', ['water in the ocean', 'a kind of hair']], ['A big wave hit the sand.', 'wave', 'moving ocean water', ['a hand movement', 'a kind of fish']], ['I can ring the bell.', 'ring', 'make a sound', ['jewelry for a finger', 'a circle shape']], ['Mom wears a gold ring.', 'ring', 'jewelry for a finger', ['a bell sound', 'a phone call']], ['Turn on the light.', 'light', 'a lamp\'s glow', ['not heavy', 'a pale color']], ['The feather is light.', 'light', 'not heavy', ['a lamp', 'very bright']], ['We go to the park.', 'park', 'a place to play', ['to stop a car', 'a kind of tree']], ['Dad will park the car.', 'park', 'stop and leave a car', ['a playground', 'a kind of game']]];
-function multiQ() { const [s, w, a, x] = R.pick(MULTI); return MC(`In this sentence, what does <span class="hl">${w}</span> mean?`, a, x, { n: 3, visual: `<div class="story">${s}</div>`, say: s + ` What does ${w} mean in this sentence?` }); }
+function multiQ() { const [s, w, a, x] = R.pick(MULTI); return MC(`In this sentence, what does <span class="hl">${w}</span> mean?`, a, x, { n: 3, visual: `<div class="story">${s}</div>`, say: s + ` What does ${w} mean in this sentence?` , explain: `Look at the other words in the sentence. Here, ${w} means ${a}.` }); }
 
 const READING = [
   { title: 'Letter Sounds', desc: 'Beginning sounds and letters', gens: () => [W(beginSoundQ, 3), W(letterForPicQ, 3), W(caseQ, 2), W(() => sightQ(0), 1)] },
-  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 3)] },
+  { title: 'Short Vowel Words', desc: 'CVC words, rhymes, first sight words', gens: () => [W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 2).concat(consSwaps(w))), 3), W(missingVowelQ, 2), W(rhymeQ, 2), W(() => sightQ(0), 2), W(() => buildWordQ(CVC), 2)] },
   { title: 'Blends & Digraphs', desc: 'sh, ch, th, wh, st, tr and more', gens: () => [W(digraphQ, 3), W(rhymeQ, 2), W(missingVowelQ, 1), W(() => sightQ(1), 3), W(() => picWordQ(CVC, w => vowelSwaps(w).slice(0, 3)), 1)] },
-  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 3), W(() => sightQ(2), 2), W(fillQ, 1)] },
-  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1)] },
-  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1)] },
+  { title: 'Magic E & Vowel Teams', desc: 'Long vowel sounds', gens: () => [W(silentEQ, 2), W(() => picWordQ(LONG_PICS, longSwaps), 2), W(() => spellPicQ(TEAM_PICS), 2), W(() => sightQ(2), 2), W(fillQ, 1), W(() => buildWordQ(TEAM_PICS), 2)] },
+  { title: 'Sentence Builders', desc: 'Fill-ins, compound words, plurals, tiny stories', gens: () => [W(fillQ, 3), W(compoundQ, 2), W(() => pluralQ(PLURALS), 2), W(() => storyQ(5), 2), W(() => sightQ(2), 1), W(() => sentenceQ(5), 2)] },
+  { title: 'Story Time', desc: 'Read short stories and answer questions', gens: () => [W(() => storyQ(6), 5), W(() => pairQ(ANTONYMS, 'opp'), 2), W(() => sightQ(3), 2), W(() => spellPicQ(TEAM_PICS), 1), W(() => sentenceQ(6), 2)] },
   { title: 'Word Builders', desc: 'Syllables, ar/or/ir, contractions, past tense', gens: () => [W(syllQ, 2), W(() => spellPicQ(RCTRL_PICS), 2), W(contractQ, 2), W(pastQ, 2), W(() => storyQ(7), 2)] },
   { title: 'Word Detectives', desc: 'Prefixes, suffixes, synonyms, nouns & verbs', gens: () => [W(affixQ, 2), W(() => pairQ(SYNONYMS, 'same'), 2), W(posQ, 2), W(() => pluralQ(IRREG), 2), W(() => abcQ(false), 1), W(() => storyQ(8), 1)] },
   { title: 'Deep Readers', desc: 'Main idea, clues, punctuation, homophones', gens: () => [W(passageQ, 3), W(inferQ, 3), W(punctQ, 1), W(homoQ, 2), W(() => sightQ(4), 1)] },
@@ -828,6 +958,47 @@ const READING = [
 // word-to-picture decoding) or where they sound alike (spelling choices, plurals, past tense, homophones).
 sightQ = noRead(sightQ); caseQ = noRead(caseQ); picWordQ = noRead(picWordQ); spellPicQ = noRead(spellPicQ);
 silentEQ = noRead(silentEQ); pluralQ = noRead(pluralQ); pastQ = noRead(pastQ); homoQ = noRead(homoQ);
+
+// Explanation helpers
+function pluralRule(s, p) {
+  if (p === s + 's') return `For most words, just add -s: ${s} → ${p}.`;
+  if (p === s + 'es') return `Words ending in s, x, sh or ch add -es: ${s} → ${p}.`;
+  if (/ies$/.test(p)) return `Words ending in a consonant and y change y to i and add -es: ${s} → ${p}.`;
+  if (/ves$/.test(p)) return `Some words ending in f change to -ves: ${s} → ${p}.`;
+  if (p === s) return `${s} stays the same: one ${s}, two ${p}.`;
+  return `${s} is a special word: one ${s}, two ${p}.`;
+}
+// Finds the sentence in a story that holds the answer, so she can see where it came from.
+function evidence(text, ans) {
+  const stop = new Set(['the', 'a', 'an', 'at', 'in', 'by', 'to', 'of', 'and', 'was', 'is', 'it', 'its', 'very', 'they', 'but']);
+  const words = String(ans).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stop.has(w));
+  const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+  const hit = sentences.find(s => words.some(w => s.toLowerCase().includes(w)));
+  return hit ? `The story says: "${hit.trim()}"` : 'Look back at the story to find the answer.';
+}
+const HOMO_MEANING = { two: '"two" is the number 2. "to" means toward. "too" means also.', to: '"to" means toward a place. "two" is the number 2. "too" means also.', too: '"too" means also. "to" means toward. "two" is the number 2.',
+  there: '"there" means a place. "their" means it belongs to them.', their: '"their" means it belongs to them. "there" means a place.', hear: 'You hear with your ear, and "hear" has "ear" in it! "here" means this place.',
+  here: '"here" means this place. You hear with your ear.', blew: '"blew" is what the wind did. "blue" is a color.', blue: '"blue" is a color. "blew" is what the wind did.',
+  know: '"know" means it\'s in your head. "no" is the opposite of yes.', where: '"where" asks about a place. "wear" means to put on clothes.', wear: '"wear" means to put on clothes. "where" asks about a place.',
+  four: '"four" is the number 4. "for" means it\'s meant for someone.', for: '"for" means it\'s meant for someone. "four" is the number 4.', write: 'You "write" with a pencil. "right" is a direction.',
+  right: '"right" is a direction (or correct). You "write" with a pencil.', won: '"won" means you got the win. "one" is the number 1.', flour: '"flour" is the powder for baking. A "flower" grows in a garden.' };
+const INFER_WHY = { cold: 'Coats, hats and mittens are what we wear when it is cold.', sad: 'A shaking lip and tears are clues that Lily feels sad.', 'go to bed': 'Yawning and the moon are clues that it is bedtime.',
+  scared: 'Hiding and holding her bear tight are clues that Ava is scared.', 'it rained': 'Wet ground and puddles are clues that it rained.', lunch: 'A growling tummy at noon means it is time for lunch.',
+  excited: 'Jumping and shouting "We won!" are clues that Zoe is excited.', 'a birthday party': 'Balloons, candles on a cake and gifts are clues for a birthday party.', 'the wet dog': 'Muddy paw prints and a wet dog by the door are clues that the dog made them.',
+  'the beach': 'A towel, sunscreen and a shovel and pail are things for the beach.' };
+
+// ---- Tap-to-build ----
+// Spell a picture word from letter tiles. Saying the word is fine: this practices spelling, not recognizing.
+function buildWordQ(bank) {
+  const item = R.pick(bank), [e, w] = (Array.isArray(item) ? item[0] : item).split(' ');
+  return ORDER('Build the word for the picture.', w.split(''), { sep: '', style: 'letters', visual: `<div class="bigemoji">${e}</div>`, say: `Build the word ${w}.`, explain: `${w} is spelled ${w.split('').join(', ')}.` });
+}
+// Put the words in order. Each sentence has one sensible order: a capital starts it and a period ends it.
+const SENTENCES = ['The cat is on the bed.', 'I can see a big dog.', 'We like to play.', 'My hat is red.', 'The sun is hot.', 'Pip can fly up high.', 'She has a pet fish.', 'He ran to the park.', 'I like to read books.', 'The frog can hop.', 'Mom made a cake.', 'We went to the store.', 'The bird sang a song.', 'I have two blue socks.', 'The bus is big and yellow.', 'Look at the little duck.'];
+function sentenceQ(maxWords = 6) {
+  const s = R.pick(SENTENCES.filter(x => x.split(' ').length <= maxWords));
+  return ORDER('Put the words in order to make a sentence.', s.split(' '), { say: 'Put the words in order to make a sentence.', explain: `${s} A sentence starts with a capital letter and ends with a period.` });
+}
 
 // ---------- SCIENCE ----------
 const LIVING = { 'living thing': ['🐶 dog', '🌳 tree', '🐟 fish', '🌻 flower', '🐦 bird', '🍄 mushroom', '🐛 caterpillar', '👧 girl', '🌵 cactus', '🐞 ladybug'], 'nonliving thing': ['🪨 rock', '🚗 car', '🧸 teddy bear', '✏️ pencil', '🪑 chair', '💧 water drop', '⚽ ball', '📱 phone', '🧱 brick', '🥄 spoon'] };
@@ -860,11 +1031,18 @@ const SCIENCE = [
   { title: 'Light, Sound & Stuff', desc: 'Shadows, vibrations, materials', gens: () => [W(() => factQ(LIGHT_SOUND), 5), W(() => groupOfQ(MATERIALS, (it, nm) => `Is ${an(nm)} hard, soft, or bendy?`, { n: 3 }), 3), W(() => factQ(SKYFACTS), 1), W(() => factQ(WEATHER), 1)] },
   { title: 'Solid, Liquid, Gas', desc: 'States of matter, melting, freezing', gens: () => [W(() => groupOfQ(STATES, (it, nm) => `Is ${nm} a solid, liquid, or gas?`, { n: 3 }), 4), W(() => factQ(MATTER), 4), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Animal Groups & Habitats', desc: 'Mammals, birds, reptiles; where animals live', gens: () => [W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 3), W(() => factQ(GROUP_FACTS), 3), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 4)] },
-  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 5), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1)] },
+  { title: 'Life Cycles & Food Chains', desc: 'How living things grow and eat', gens: () => [W(() => factQ(LIFECYCLE), 4), W(() => factQ(FOODCHAIN), 4), W(() => factQ(GROUP_FACTS), 1), W(cycleQ, 2)] },
   { title: 'Our Earth', desc: 'Land, water, rocks, soil, erosion', gens: () => [W(() => factQ(EARTH), 7), W(() => groupOfQ(HABITATS, (it, nm) => `Where does ${an(nm)} live?`), 2), W(() => factQ(MATTER), 1)] },
   { title: 'Pushes, Pulls & Magnets', desc: 'Forces, gravity, friction, magnets', gens: () => [W(() => factQ(FORCES), 7), W(() => factQ(EARTH), 1), W(() => factQ(LIGHT_SOUND), 2)] },
   { title: 'Junior Scientist', desc: 'Fossils, traits, climate and a bit of everything', gens: () => [W(() => factQ(ADV), 5), W(() => factQ(FORCES), 1), W(() => factQ(LIFECYCLE), 1), W(() => factQ(EARTH), 1), W(() => classifyQ(ANIMAL_GROUPS, g => `Which one is ${/^[aeiou]/.test(g) ? 'an' : 'a'} ${g.toUpperCase()}?`), 1), W(() => factQ(FOODCHAIN), 1)] },
 ];
+
+// Put a life cycle in order (tap-to-build).
+const CYCLES = { butterfly: ['🥚 egg', '🐛 caterpillar', '🛌 chrysalis', '🦋 butterfly'], frog: ['🥚 eggs', '〰️ tadpole', '🐸 froglet', '🐸 frog'], plant: ['🌰 seed', '🌱 sprout', '🌿 young plant', '🌻 flowering plant'], chicken: ['🥚 egg', '🐣 chick', '🐔 chicken'] };
+function cycleQ() {
+  const k = R.pick(Object.keys(CYCLES)), steps = CYCLES[k];
+  return ORDER(`Put the ${k}'s life cycle in order, from first to last.`, steps.map(s => s.replace(/^\S+\s+/, '')), { sep: ' → ', explain: `A ${k} grows like this: ${steps.map(s => s.replace(/^\S+\s+/, '')).join(', then ')}.` });
+}
 
 // ---------- ART ----------
 const PALETTE = { red: '#e3463c', orange: '#f28b2c', yellow: '#f6d03f', green: '#4caf5a', blue: '#3d7fd9', purple: '#8b55c9', pink: '#f28cc0', brown: '#8a5a36', black: '#222222', white: '#ffffff', gray: '#9a9a9a' };
@@ -946,6 +1124,23 @@ const ART = [
 // Hearing the choices would give the answer away for "tap the ___" questions
 findColorQ = noRead(findColorQ); findShapeQ = noRead(findShapeQ);
 
+// Explanations
+const mixWhy = { 'red+yellow': 'Red and yellow make orange.', 'blue+yellow': 'Blue and yellow make green.', 'red+blue': 'Red and blue make purple.', 'red+white': 'Adding white makes red lighter: pink.', 'black+white': 'Black and white make gray.' };
+colorNameQ = withWhy(colorNameQ, q => `This color is ${q.answer}.`);
+findColorQ = withWhy(findColorQ, q => `The ${q.answer} paint is the one that looks ${q.answer}.`);
+shapeNameQ = withWhy(shapeNameQ, q => ({ circle: 'A circle is perfectly round.', square: 'A square has 4 equal sides.', triangle: 'A triangle has 3 sides.', rectangle: 'A rectangle has 4 sides: 2 long and 2 short.', oval: 'An oval is like a stretched circle, like an egg.', star: 'A star has 5 points.', heart: 'A heart has two bumps on top and a point at the bottom.', diamond: 'A diamond looks like a square standing on its corner.', hexagon: 'A hexagon has 6 sides.', pentagon: 'A pentagon has 5 sides.', octagon: 'An octagon has 8 sides, like a stop sign.' }[q.answer] || `This shape is a ${q.answer}.`));
+findShapeQ = withWhy(findShapeQ, q => `Look for the ${q.answer}.`);
+sidesQ = withWhy(sidesQ, (q, p) => `Count the straight sides: ${p.replace(/^How many sides does an? /, '').replace(/ have\?$/, '')} has ${q.answer}.`);
+objColorQ = withWhy(objColorQ, (q, p) => `A ${p.replace(/^What color is an? /, '').replace(/ usually\?$/, '')} is usually ${q.answer}.`);
+mixQ = withWhy(mixQ, q => { const k = Object.keys(mixWhy).find(k => mixWhy[k].includes(q.answer)); return k ? mixWhy[k] : `Those colors mix to make ${q.answer}.`; });
+patternQ = withWhy(patternQ, () => 'Look at the part that repeats, then say the pattern out loud to find what comes next.');
+lineQ = withWhy(lineQ, q => ({ straight: 'A straight line doesn\'t bend.', zigzag: 'A zigzag line goes up and down in sharp points.', wavy: 'A wavy line goes up and down smoothly, like water.', curly: 'A curly line loops around and around.', dotted: 'A dotted line is made of dots.', dashed: 'A dashed line is made of short lines with gaps.' }[q.answer]));
+tintQ = withWhy(tintQ, q => /lighter|darker/.test(q.answer) ? 'White makes colors lighter. Black makes colors darker.' : `Mixing those makes ${q.answer}. White makes colors lighter; black makes them darker.`);
+symQ = withWhy(symQ, () => 'If you fold it down the middle, both halves match!');
+solidQ = withWhy(solidQ, q => ({ sphere: 'A sphere is round like a ball.', cube: 'A cube is a box with 6 square sides.', cone: 'A cone is round on one end and pointy on the other.', cylinder: 'A cylinder is like a can: round on the top and bottom.' }[q.answer]));
+textureQ = withWhy(textureQ, (q, p) => `A ${p.replace(/^How would an? /, '').replace(/ feel\? \(texture\)$/, '')} feels ${q.answer}.`);
+complQ = withWhy(complQ, () => 'Opposites on the color wheel: red–green, blue–orange, yellow–purple.');
+
 // ---------- HEALTH ----------
 const FOODS_HT = { 'everyday food': ['🍎 apple', '🥦 broccoli', '🥕 carrot', '🍌 banana', '🥚 egg', '🥛 milk', '🍓 strawberries', '🫐 blueberries', '🥗 salad', '🍠 sweet potato'], 'sometimes treat': ['🍭 lollipop', '🍩 donut', '🍬 candy', '🍰 cake', '🧁 cupcake', '🍫 candy bar', '🥤 soda', '🍟 fries'] };
 const FOOD_GROUPS = { 'fruit': ['🍎 apple', '🍌 banana', '🍇 grapes', '🍊 orange', '🍉 watermelon', '🍐 pear'], 'vegetable': ['🥦 broccoli', '🥕 carrot', '🌽 corn', '🥒 cucumber', '🫑 pepper', '🥬 lettuce'], 'grain': ['🍞 bread', '🍚 rice', '🥣 oatmeal', '🍝 pasta', '🥨 pretzel', '🫓 tortilla'], 'protein': ['🥚 egg', '🍗 chicken', '🐟 fish', '🫘 beans', '🥜 peanuts', '🥩 meat'], 'dairy': ['🥛 milk', '🧀 cheese', '🍦 frozen yogurt', '🥄 yogurt'] };
@@ -959,20 +1154,34 @@ const EXERCISE = [['How much should kids your age sleep each night?', 'about 10 
 const DENTAL_GERMS = [['How many times a day should you brush your teeth?', '2 times', ['0 times', '10 times', 'once a week']], ['How long should you brush your teeth?', '2 minutes', ['2 seconds', '2 hours', 'no time']], ['Who helps keep your teeth healthy with checkups?', 'a dentist', ['a mail carrier', 'a pilot', 'a chef']], ['Germs can make you…', 'sick', ['taller', 'invisible', 'faster']], ['Why shouldn\'t you share cups when you\'re sick?', 'germs can spread', ['cups are heavy', 'cups get sad', 'water tastes bad']], ['What helps your body fight germs?', 'sleep, healthy food, and washing', ['candy', 'staying up late', 'skipping baths']], ['Sugary snacks can cause…', 'cavities', ['stronger teeth', 'taller bones', 'better eyesight']]];
 const FIRE_SUN_WATER = [['If your clothes catch fire, you should…', 'stop, drop, and roll', ['run fast', 'jump up and down', 'hide']], ['What does a smoke alarm do?', 'beeps loudly when there\'s smoke', ['makes popcorn', 'plays music', 'turns on lights']], ['In a fire, you should stay low because…', 'smoke rises up', ['the floor is warm', 'it\'s faster', 'to find toys']], ['What protects your skin from sunburn?', '🧴 sunscreen', ['🧈 butter', '🧂 salt', '🍯 honey']], ['When should you swim?', 'only with a grown-up watching', ['alone at night', 'when no one is around', 'in a storm']], ['Matches and lighters are…', 'only for grown-ups', ['toys', 'snacks', 'for drawing']], ['If you hear thunder while swimming, you should…', 'get out of the water', ['swim deeper', 'splash more', 'stay in']], ['Hot stoves should…', 'not be touched', ['be hugged', 'be played with', 'be climbed']]];
 const KIND = [['A new kid is sitting alone at lunch. What could you do?', 'invite them to sit with you', ['ignore them', 'laugh at them', 'take their lunch']], ['You and a friend both want the same toy. What is fair?', 'take turns', ['grab it', 'cry and yell', 'break it']], ['If you bump into someone by accident, you say…', '"I\'m sorry, are you okay?"', ['"Ha ha!"', 'nothing', '"Move!"']], ['Someone is being mean to a classmate. You should…', 'tell a teacher', ['join in', 'cheer', 'record it']], ['A good friend…', 'listens and shares', ['always bosses others', 'tells secrets to hurt', 'never helps']], ['When someone gives you a gift, you say…', '"Thank you!"', ['"I don\'t want it"', 'nothing', '"Give me more"']], ['How can you show you are a good listener?', 'look at the speaker and wait your turn', ['talk over them', 'walk away', 'cover your ears']]];
-const CHOICES = [['Which snack gives you the most energy for playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['How full should half your plate be with fruits and veggies?', 'half the plate', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
+const CHOICES = [['Which snack is the best fuel before playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['About how much of your plate should be fruits and veggies?', 'about half', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
 
 const HEALTH = [
-  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 5)] },
+  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 4), W(() => routineQ(['washing your hands']), 1)] },
   { title: 'Food Groups', desc: 'Fruits, veggies, grains, protein, dairy', gens: () => [W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 5), W(() => classifyQ(FOOD_GROUPS, g => `Which one is a ${g.toUpperCase()}?`), 4), W(() => factQ(HYGIENE), 1)] },
   { title: 'My Amazing Body', desc: 'Body parts and what they do', gens: () => [W(() => factQ(BODY), 7), W(() => factQ(SENSES), 3)] },
-  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 8), W(() => factQ(HYGIENE), 2)] },
+  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 7), W(() => factQ(HYGIENE), 2), W(() => routineQ(['crossing the street']), 1)] },
   { title: 'Feelings', desc: 'Name feelings and calm down', gens: () => [W(feelingQ, 5), W(() => factQ(CALM), 5)] },
-  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 7), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
-  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 7), W(() => factQ(HYGIENE), 3)] },
+  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 6), W(() => routineQ(['getting ready for bed']), 1), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
+  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 6), W(() => factQ(HYGIENE), 3), W(() => routineQ(['brushing your teeth', 'washing your hands']), 1)] },
   { title: 'Fire, Sun & Water', desc: 'Fire safety, sunscreen, swimming', gens: () => [W(() => factQ(FIRE_SUN_WATER), 8), W(() => factQ(SAFETY), 2)] },
   { title: 'Kind Friends', desc: 'Kindness and solving problems', gens: () => [W(() => factQ(KIND), 7), W(() => factQ(CALM), 2), W(feelingQ, 1)] },
   { title: 'Health Hero', desc: 'Healthy choices and body systems', gens: () => [W(() => factQ(CHOICES), 3), W(() => factQ(BODY), 2), W(() => factQ(EXERCISE), 1), W(() => factQ(DENTAL_GERMS), 1), W(() => factQ(FIRE_SUN_WATER), 1), W(() => factQ(KIND), 1), W(() => factQ(SAFETY), 1)] },
 ];
+
+feelingQ = withWhy(feelingQ, q => `Look at the eyes and mouth. This face looks ${q.answer}.`);
+
+// Put a healthy routine in order (tap-to-build).
+const ROUTINES = {
+  'washing your hands': ['wet your hands', 'add soap', 'scrub for 20 seconds', 'rinse', 'dry'],
+  'crossing the street': ['stop at the curb', 'look left', 'look right', 'look left again', 'walk across'],
+  'brushing your teeth': ['put on toothpaste', 'brush for 2 minutes', 'spit', 'rinse your brush'],
+  'getting ready for bed': ['take a bath', 'put on pajamas', 'brush your teeth', 'read a story', 'lights out'],
+};
+function routineQ(keys) {
+  const k = R.pick(keys), steps = ROUTINES[k];
+  return ORDER(`Put the steps for ${k} in order.`, steps, { sep: ' → ', explain: `For ${k}: ${steps.join(', then ')}.` });
+}
 
 // ---------- HISTORY & SOCIAL STUDIES ----------
 const THEN_NOW = [['🕯️ candle', '💡 light bulb', 'light a room'], ['🐴 horse and wagon', '🚗 car', 'travel on roads'], ['☎️ old phone with a cord', '📱 cell phone', 'call a friend'], ['🪶 feather quill pen', '🖊️ ballpoint pen', 'write'], ['⛵ sailing ship', '✈️ airplane', 'cross the ocean'], ['🔥 fire in a fireplace', '🍳 stove', 'cook food'], ['📜 scroll', '📚 printed book', 'read stories'], ['🪣 bucket from a well', '🚰 faucet', 'get water'], ['📻 radio', '📺 TV', 'watch the news'], ['🧊 icebox', '🧊 refrigerator', 'keep food cold']].filter(x => x[0].split(' ')[0] !== x[1].split(' ')[0]);
@@ -1030,8 +1239,209 @@ const HISTORY = [
   { title: 'Inventors', desc: 'People who changed how we live', gens: () => [W(inventQ, 7), W(() => factQ(INVFACTS), 2), W(thenNowQ, 1)] },
   { title: 'Famous Americans', desc: 'Leaders, explorers and heroes', gens: () => [W(famousQ, 8), W(() => factQ(SYMBOLS), 2)] },
   { title: 'First Peoples & Early America', desc: 'Native nations, Pilgrims, 1776', gens: () => [W(() => factQ(EARLY), 8), W(() => timelineQ(2), 2)] },
-  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 3), W(famousQ, 1), W(inventQ, 1)] },
+  { title: 'World History & Timelines', desc: 'Pyramids, castles and what came first', gens: () => [W(() => factQ(WORLD), 5), W(() => timelineQ(3), 2), W(() => timelineOrderQ(3), 2), W(famousQ, 1), W(inventQ, 1)] },
 ];
+
+// Explanations
+thenNowQ = withWhy(thenNowQ, q => `Today we use a ${stripTags(q.answer).replace(/^\S+\s+/, '')}. Long ago, people didn't have one.`);
+dayQ = withWhy(dayQ, () => `The days go: ${DAYS.join(', ')}.`);
+monthQ = withWhy(monthQ, () => `The months go: ${MONTHS.join(', ')}.`);
+contQ = withWhy(contQ, q => /Ocean/.test(q.answer) ? `The 5 oceans are the ${OCEANS.join(', ')} Oceans.` : `The 7 continents are ${CONTINENTS.join(', ')}.`);
+inventQ = withWhy(inventQ, q => { const f = INVENT.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0][0].toUpperCase() + f[0].slice(1)} invented ${f[1]}.` : ''; });
+famousQ = withWhy(famousQ, q => { const f = FAMOUS.find(x => x[0] === q.answer || x[1] === q.answer); return f ? `${f[0]} ${f[1]}.` : ''; });
+
+// Put events in time order (tap-to-build timeline).
+function timelineOrderQ(n = 3) {
+  const evs = R.sample(EVENTS, n).sort((a, b) => a[1] - b[1]);
+  const yr = y => y < -100000 ? 'millions of years ago' : y < 0 ? `about ${-y} B.C.` : `in ${y}`;
+  return ORDER('Put these in order, from long ago to closer to now.', evs.map(e => e[0]), { sep: ' → ', explain: evs.map(e => `${e[0]} ${yr(e[1])}.`).join(' ') });
+}
+
+// ---------- EXPLANATIONS: the "why" shown after a wrong answer (no DOM) ----------
+// FACT_WHY is keyed by the question text in the fact banks; GROUP_WHY explains sorting categories.
+// A unit test checks that every fact question and every group has an explanation.
+const GROUP_WHY = {
+  'living thing': 'Living things grow, need food and water, and can make more of their kind.',
+  'nonliving thing': 'Nonliving things do not grow, eat, or breathe.',
+  'hard': 'Hard things keep their shape when you press them.', 'soft': 'Soft things squish when you press them.', 'bendy': 'Bendy things can bend and twist without breaking.',
+  'solid': 'A solid keeps its own shape.', 'liquid': 'A liquid flows and takes the shape of its container.', 'gas': 'A gas spreads out to fill the space it is in, like air.',
+  'mammal': 'Mammals have hair or fur and feed their babies milk.', 'bird': 'Birds have feathers, wings and beaks, and hatch from eggs.', 'fish': 'Fish live in water, breathe with gills and have fins.',
+  'reptile': 'Reptiles have dry, scaly skin.', 'insect': 'Insects have 6 legs and 3 body parts.', 'amphibian': 'Amphibians like frogs live in water when young and on land when grown.',
+  'ocean': 'It lives in the salty sea.', 'desert': 'It lives where it is very dry and sunny.', 'forest': 'It lives among lots of trees.', 'polar (icy)': 'It lives where it is icy and cold.', 'jungle': 'It lives in a hot, wet rainforest.',
+  'everyday food': 'Everyday foods help your body grow strong. Eat them lots!', 'sometimes treat': 'Treats are yummy for sometimes, like at a party.',
+  'fruit': 'Fruits grow from flowers and have seeds.', 'vegetable': 'Vegetables are plant parts like roots, stems and leaves.', 'grain': 'Grains come from plants like wheat, rice and oats.',
+  'protein': 'Protein foods help build strong muscles.', 'dairy': 'Dairy foods come from milk and help build strong bones.',
+  'need (must have to live)': 'A need is something you must have to live.', 'want (nice to have)': 'A want is nice to have, but you can live without it.',
+  'good (a thing you can buy)': 'A good is a thing you can hold and buy.', 'service (work someone does for you)': 'A service is work someone does for you.',
+  'a NOUN (person, place, or thing)': 'A noun names a person, place or thing.', 'a VERB (action word)': 'A verb is an action you can do.', 'an ADJECTIVE (describing word)': 'An adjective describes something.',
+};
+const FACT_WHY = {
+  // science: senses & bodies
+  'Which body part do you use to SMELL?': 'Your nose smells things.', 'Which body part do you use to HEAR?': 'Your ears hear sounds.', 'Which body part do you use to SEE?': 'Your eyes see.', 'Which body part do you use to TASTE?': 'Your tongue tastes food.',
+  'Which sense tells you a blanket feels soft?': 'You feel soft and bumpy things with touch.', 'Which sense tells you a cookie is sweet?': 'Sweet, salty and sour are tastes.', 'Which sense tells you a bell is ringing?': 'Ringing is a sound, so you hear it.', 'Which sense tells you the flowers smell nice?': 'You smell flowers with your nose.',
+  'What does a bird use to fly?': 'Birds flap their wings to fly.', 'What does a fish use to swim?': 'Fish move their fins to swim.', 'What covers a bird\'s body?': 'Birds are covered in feathers.', 'What covers a fish\'s body?': 'Fish are covered in smooth scales.',
+  'What does a turtle carry on its back?': 'A turtle\'s hard shell protects it.', 'What does an elephant use to grab food?': 'An elephant\'s long trunk works like a hand.', 'What does a duck have to help it paddle?': 'Webbed feet push water like paddles.', 'What keeps a polar bear warm?': 'Thick fur keeps polar bears warm in the ice and snow.',
+  // plants & animals
+  'Which part of a plant takes in water from the soil?': 'Roots grow in the soil and drink up water.', 'Which part of a plant makes food from sunlight?': 'Leaves use sunlight to make food for the plant.', 'Which part holds the plant up?': 'The stem holds the plant up, like a straw.',
+  'What do plants need to grow?': 'Plants need water, sunlight and air.', 'Where do new plants come from?': 'A seed has a tiny new plant inside.', 'Which part of a plant is often colorful to attract bees?': 'Bright flowers call bees to come visit.', 'An apple is the ___ of a tree.': 'A fruit holds the seeds. Apples have seeds inside!',
+  'Where does a bird live?': 'Birds build nests for their eggs.', 'Where do bees live?': 'Bees live together in a hive.', 'Where does a spider live?': 'Spiders spin webs.', 'Where does a rabbit live?': 'Rabbits dig burrows underground.', 'Where does a bear sleep in winter?': 'Bears sleep in a den all winter.', 'Where does a fish live?': 'Fish live in water.', 'Where does a beaver live?': 'Beavers build lodges from sticks and mud.',
+  'A baby cat is called a…': 'A baby cat is a kitten.', 'A baby dog is called a…': 'A baby dog is a puppy.', 'A baby cow is called a…': 'A baby cow is a calf.', 'A baby horse is called a…': 'A baby horse is a foal.', 'A baby bear is called a…': 'A baby bear is a cub.',
+  'A baby frog is called a…': 'A baby frog is a tadpole. It lives in water.', 'A baby kangaroo is called a…': 'A baby kangaroo is a joey. It rides in its mom\'s pouch.', 'A baby chicken is called a…': 'A baby chicken is a chick.', 'A baby goat is called a…': 'A baby goat is called a kid!',
+  // weather & sky
+  'What should you wear on a snowy day?': 'A warm coat keeps you cozy in the snow.', 'What do you need on a rainy day?': 'An umbrella keeps the rain off.', 'Which season is the coldest?': 'Winter is the coldest season.', 'Which season is the hottest?': 'Summer is the hottest season.',
+  'In which season do leaves change color and fall?': 'In fall, leaves turn colors and drop.', 'In which season do many flowers start to bloom?': 'In spring, flowers start to bloom.', 'What tool tells us how hot or cold it is?': 'A thermometer measures temperature.', 'What is it called when water falls from clouds?': 'Water drops falling from clouds are rain.',
+  'What do we call a big storm with spinning wind?': 'A tornado is a spinning wind storm.', 'What makes a rainbow?': 'Sunlight shining through raindrops makes a rainbow.',
+  'What shines in the sky during the day?': 'The sun shines in the day.', 'The sun is really a…': 'The sun is a star, the closest one to us!', 'Why does the moon seem to shine?': 'The moon has no light of its own. Sunlight bounces off it.', 'When can we usually see stars?': 'Stars are easiest to see in the dark night sky.',
+  'What do we live on?': 'We live on planet Earth.', 'Why do we have day and night?': 'Earth spins. When our side faces the sun, it is day.', 'Where does the sun rise?': 'The sun rises in the east and sets in the west.',
+  // light, sound, matter
+  'What makes a shadow?': 'A shadow forms when something blocks the light.', 'Sound is made when things…': 'Sounds come from things that vibrate, or shake back and forth.', 'Which one makes light?': 'A flashlight makes its own light. A mirror only bounces light.', 'What happens when you shine light on a mirror?': 'Mirrors bounce light back.',
+  'Which one can light pass through?': 'Light shines through clear glass.', 'A drum makes sound when you…': 'Hitting a drum makes it shake, and shaking makes sound.', 'Which is a LOUD sound?': 'A siren is loud so everyone can hear it.', 'In a dark room with no light, can you see colors?': 'We need light to see colors.',
+  'What happens to ice when it gets warm?': 'Warm ice melts into water.', 'What happens to water in the freezer?': 'Very cold water freezes into ice.', 'When water boils, it turns into…': 'Very hot water turns into steam, a gas.', 'A liquid takes the shape of its…': 'A liquid fills the shape of its container.',
+  'Which one keeps its own shape?': 'Solids keep their shape.', 'What happens to a puddle on a sunny day?': 'The sun warms the water and it evaporates into the air.', 'Melted chocolate cooling down becomes…': 'When melted chocolate cools, it turns solid again.',
+  // animal groups, life cycles, food chains
+  'Which animal group has feathers?': 'Only birds have feathers.', 'How many legs does an insect have?': 'All insects have 6 legs.', 'How many legs does a spider have?': 'Spiders have 8 legs.', 'Mammals have ___ and feed their babies milk.': 'Mammals have hair or fur.',
+  'Is a whale a fish or a mammal?': 'Whales breathe air and feed their babies milk, so they are mammals.', 'Is a spider an insect?': 'Insects have 6 legs. Spiders have 8, so they are not insects.', 'Amphibians like frogs live…': 'Amphibians start in water and later live on land too.', 'Which animals have dry, scaly skin?': 'Reptiles have dry, scaly skin.',
+  'What comes after the egg in a butterfly\'s life?': 'A caterpillar hatches from the egg.', 'A caterpillar makes a ___ before it becomes a butterfly.': 'The caterpillar rests in a chrysalis while it changes.', 'A tadpole grows up to be a…': 'Tadpoles grow legs and become frogs.', 'What does a seed grow into first?': 'A seed sprouts first, then grows into a plant.',
+  'What hatches from a chicken egg?': 'A chick hatches from a chicken egg.', 'Put in order: egg → caterpillar → chrysalis → ?': 'A butterfly comes out of the chrysalis.', 'Which animal changes from water-living to land-living?': 'A frog starts as a tadpole in water and grows up to hop on land.',
+  'Where do plants get their energy?': 'Plants use sunlight to make their food.', 'A rabbit eats ___.': 'Rabbits eat plants like grass and carrots.', 'An animal that eats only plants is a…': 'Herbivores eat plants.', 'An animal that eats other animals is a…': 'Carnivores eat other animals.',
+  'Which is an herbivore?': 'Cows eat grass, so they are herbivores.', 'Which is a carnivore?': 'Lions eat meat, so they are carnivores.', 'In the chain grass → grasshopper → frog, what eats the grasshopper?': 'The arrows show who gets eaten: the frog eats the grasshopper.',
+  // earth & forces
+  'What is the biggest body of water?': 'Oceans are the biggest bodies of water.', 'A river is…': 'A river is fresh water flowing across the land.', 'A glacier is a huge sheet of…': 'A glacier is a giant, slow river of ice.', 'Soil is made of tiny bits of rock and…': 'Soil is made of tiny rocks and old plants and animals.',
+  'Wind and water slowly wearing away rock is called…': 'Erosion is wind and water slowly wearing rock away.', 'Most of Earth is covered by…': 'Most of Earth is covered by oceans.', 'A very tall landform with a peak is a…': 'Mountains are very tall with a pointy top.', 'Hot melted rock from a volcano is called…': 'Melted rock coming out of a volcano is lava.', 'Which one is a rock?': 'Granite is a hard rock.',
+  'Opening a door toward you is a…': 'Moving something toward you is a pull.', 'Kicking a ball is a…': 'Moving something away from you is a push.', 'What pulls things down to the ground?': 'Gravity pulls everything down.', 'A magnet sticks to…': 'Magnets stick to some metals, like a steel paper clip.',
+  'Two magnet ends that are the SAME (N and N)…': 'Same ends push apart. Different ends pull together.', 'A ball rolls farther on a…': 'Smooth floors have less friction, so the ball keeps rolling.', 'To make a wagon go faster, you push it…': 'A harder push makes things go faster.', 'A ramp that is steeper makes a ball roll…': 'Steeper ramps make things roll faster.', 'The force that slows a sliding box is…': 'Friction rubs against moving things and slows them down.',
+  'A fossil is…': 'Fossils are the remains of very old living things, turned to stone.', 'Scientists who study dinosaurs and fossils are called…': 'Paleontologists dig up and study fossils.', 'Puppies often look like their parents because of…': 'Parents pass traits, like fur color, to their babies.', 'Weather is what the sky is like today. Climate is…': 'Climate is the usual weather in a place over many years.',
+  'Which animal changes its fur to white in winter?': 'The arctic fox turns white to hide in the snow.', 'Why do some birds fly south in winter?': 'Birds fly to warmer places to find food.', 'Animals that sleep all winter are…': 'Animals that sleep all winter are hibernating.', 'What do scientists use to look at tiny things?': 'A microscope makes tiny things look big.', 'What do scientists use to look at stars?': 'A telescope makes faraway stars look closer.',
+  // art
+  'What do you use to paint?': 'A paintbrush spreads paint.', 'A picture of a person\'s face is a…': 'A portrait shows a person.', 'A picture of mountains, trees, and sky is a…': 'A landscape shows the outdoors.', 'Art you can walk around, made of clay or stone, is a…': 'A sculpture is 3D art you can walk around.',
+  'A painting of fruit in a bowl is called a…': 'A still life shows things that don\'t move, like fruit.', 'What holds a painting while an artist works?': 'An easel holds the painting up.', 'What do you use to cut paper for a collage?': 'Scissors cut paper.', 'Art made by gluing paper scraps together is a…': 'A collage is made by gluing pieces together.',
+  'Art made from tiny tiles or pieces is a…': 'A mosaic is made of many tiny tiles.', 'Folding paper into shapes like cranes is called…': 'Origami is the art of folding paper.', 'Shaping clay into bowls and pots is called…': 'Pottery is shaping clay into bowls and pots.',
+  'Which art word means the path a pencil makes?': 'A line is the path a pencil makes.', 'How something feels (bumpy, smooth) is called…': 'Texture is how something feels.', 'A flat shape like a circle is 2D. A ball you can hold is…': 'Things you can hold are 3D. Artists call them forms.', 'In a picture, things far away look…': 'Faraway things look smaller.',
+  'The empty area around things in art is called…': 'Space is the area around and between things.', 'The part of a picture closest to you is the…': 'The foreground is the front of the picture.', 'The part of a picture that looks far away is the…': 'The background is the back of the picture.', 'A quick, simple drawing is a…': 'A sketch is a quick drawing.',
+  // health
+  'When should you wash your hands?': 'Washing before eating keeps germs out of your food.', 'How long should you scrub your hands with soap?': 'Scrub for about 20 seconds. That\'s singing "Happy Birthday" twice!', 'What kills germs on your hands best?': 'Soap and water wash germs away.', 'What should you do after using the toilet?': 'Always wash your hands after the toilet.',
+  'When you sneeze, cover with your…': 'Sneezing into your elbow keeps germs off your hands.', 'How often should you take a bath or shower?': 'Washing your body most days keeps you clean and healthy.', 'What do you use a tissue for?': 'Tissues catch germs when you blow your nose.',
+  'What does your heart do?': 'Your heart pumps blood all around your body.', 'What do your lungs help you do?': 'Your lungs breathe air in and out.', 'What helps you think and remember?': 'Your brain does your thinking.', 'What holds your body up and protects it?': 'Your bones are your skeleton.', 'What do muscles help you do?': 'Muscles help you move.',
+  'What do your teeth do?': 'Teeth chew your food.', 'Where does food go after you swallow it?': 'Food goes to your stomach.', 'Your skin protects your body from…': 'Skin keeps germs and dirt out.',
+  'What does a red light mean?': 'Red means stop.', 'What does a green light mean?': 'Green means go, but always look both ways first.', 'Before crossing the street, you should…': 'Look left, right and left again to check for cars.', 'What should you wear when riding a bike?': 'A helmet protects your head.', 'In the car, you should always wear a…': 'Seat belts keep you safe in the car.',
+  'Who is safe to ask for help if you are lost in a store?': 'A store worker or a parent with kids can help you find your grown-up.', 'When should you call 9-1-1?': '9-1-1 is only for real emergencies.', 'If someone you don\'t know offers you a ride, you should…': 'Never go with someone you don\'t know. Say no and tell a grown-up.', 'Where should you cross the street?': 'Crosswalks are the safe places to cross.',
+  'When you feel angry, a good thing to do is…': 'Deep breaths help your body calm down.', 'If you feel sad, you can…': 'Talking to someone you trust can help you feel better.', 'A friend is crying. What is kind to do?': 'Asking if they\'re okay shows you care.', 'When you feel worried, it can help to…': 'A grown-up you trust can help with worries.', 'Counting slowly to 10 can help you feel…': 'Counting slowly helps you feel calm.',
+  'How much should kids your age sleep each night?': 'Kids need about 10 to 11 hours of sleep to grow and learn.', 'What is the best drink to keep your body healthy?': 'Water is the best drink for your body.', 'How long should kids be active and moving each day?': 'Kids need about an hour of moving and playing each day.', 'Which one is exercise?': 'Riding a bike gets your body moving.',
+  'Exercise makes your heart…': 'Exercise makes your heart stronger.', 'Why do we need sleep?': 'Sleep helps your body rest and grow.', 'Before bed, it\'s good to…': 'Turning off screens helps your brain get ready for sleep.',
+  'How many times a day should you brush your teeth?': 'Brush in the morning and at night: 2 times.', 'How long should you brush your teeth?': 'Brush for 2 minutes to clean every tooth.', 'Who helps keep your teeth healthy with checkups?': 'Dentists check and clean teeth.', 'Germs can make you…': 'Some germs can make you sick.',
+  'Why shouldn\'t you share cups when you\'re sick?': 'Germs can spread to others from your cup.', 'What helps your body fight germs?': 'Sleep, healthy food and washing help you stay well.', 'Sugary snacks can cause…': 'Sugar left on teeth can make cavities. Brushing helps!',
+  'If your clothes catch fire, you should…': 'Stop, drop and roll puts out the flames.', 'What does a smoke alarm do?': 'Smoke alarms beep to warn you about smoke.', 'In a fire, you should stay low because…': 'Smoke rises, so the cleaner air is low near the floor.', 'What protects your skin from sunburn?': 'Sunscreen protects your skin from the sun.',
+  'When should you swim?': 'Always swim with a grown-up watching.', 'Matches and lighters are…': 'Matches and lighters are only for grown-ups.', 'If you hear thunder while swimming, you should…': 'Thunder means lightning, so get out of the water.', 'Hot stoves should…': 'Hot stoves can burn you, so don\'t touch.',
+  'A new kid is sitting alone at lunch. What could you do?': 'Inviting someone to join you is kind.', 'You and a friend both want the same toy. What is fair?': 'Taking turns is fair for everyone.', 'If you bump into someone by accident, you say…': 'Saying sorry and checking on them is kind.', 'Someone is being mean to a classmate. You should…': 'A teacher can help stop meanness.',
+  'A good friend…': 'Good friends listen and share.', 'When someone gives you a gift, you say…': 'Saying thank you shows you are grateful.', 'How can you show you are a good listener?': 'Good listeners look at the speaker and wait their turn.',
+  'Which snack is the best fuel before playing?': 'Fruit and cheese give you energy that lasts.', 'Which is the healthiest breakfast?': 'Oatmeal and fruit give you energy for the morning.', 'About how much of your plate should be fruits and veggies?': 'Fill about half your plate with fruits and veggies.', 'What\'s a healthy way to spend a sunny afternoon?': 'Playing outside keeps your body moving.', 'When your body feels thirsty, drink…': 'Water is the best drink when you\'re thirsty.',
+  // history & social studies
+  'Things that already happened are in the…': 'The past is what already happened.', 'Right now is called the…': 'The present is now.', 'Things that have not happened yet are in the…': 'The future hasn\'t happened yet.', 'History is the story of the…': 'History tells about the past.', 'Your grandparents were kids…': 'Your grandparents were kids long ago.', 'Which tells about the past?': 'An old diary tells about things that already happened.',
+  'How many days are in a week?': 'A week has 7 days.', 'How many months are in a year?': 'A year has 12 months.', 'Which is the FIRST month of the year?': 'January comes first.', 'Which is the LAST month of the year?': 'December comes last.', 'If today is Monday, tomorrow is…': 'Tuesday comes after Monday.', 'If today is Friday, yesterday was…': 'Thursday comes before Friday.',
+  'Saturday and Sunday are called the…': 'Saturday and Sunday are the weekend.', 'What do we use to keep track of days and months?': 'A calendar shows days and months.', 'Which month has Independence Day (July 4th)?': 'Independence Day is July 4th.', 'Which month has Thanksgiving in the U.S.?': 'Thanksgiving is in November.',
+  'Who puts out fires?': 'Firefighters put out fires.', 'Who brings letters to your house?': 'Mail carriers deliver letters.', 'Who helps you when you are sick?': 'Doctors help sick people get better.', 'Who grows food for us to eat?': 'Farmers grow food.', 'Who teaches kids at school?': 'Teachers teach.', 'Who keeps the community safe?': 'Police officers help keep people safe.',
+  'Who fixes cars?': 'Mechanics fix cars.', 'Who takes care of sick pets?': 'Veterinarians are animal doctors.', 'Who flies airplanes?': 'Pilots fly airplanes.', 'Who helps you find books?': 'Librarians help you find books.', 'Who cooks food at a restaurant?': 'Chefs cook in restaurants.', 'Who checks and cleans your teeth?': 'Dentists take care of teeth.',
+  'Why do we have rules?': 'Rules keep everyone safe and make things fair.', 'A rule at school is…': 'Raising your hand lets everyone take turns talking.', 'Laws are rules for a…': 'Laws are rules for everyone in a community or country.', 'Being a good citizen means…': 'Good citizens help others and follow rules.', 'Who leads a city?': 'A mayor leads a city.', 'Who leads the United States?': 'The President leads the United States.',
+  'A map key (legend) tells you…': 'The map key explains what the symbols mean.', 'A globe is a round model of…': 'A globe is a model of Earth.', 'On most maps, blue shows…': 'Blue on a map means water.', 'On a compass, N stands for…': 'N means north.', 'Which direction is UP on most maps?': 'North is at the top of most maps.', 'The sun rises in the…': 'The sun rises in the east.',
+  'A map of your bedroom would show…': 'A map shows where things are.', 'What tool shows directions?': 'A compass shows north, south, east and west.',
+  'How many continents are there?': 'There are 7 continents.', 'How many oceans are there?': 'There are 5 oceans.', 'Which is the biggest ocean?': 'The Pacific is the biggest ocean.', 'Which continent is the United States on?': 'The United States is in North America.', 'Which continent is covered in ice and has penguins?': 'Antarctica is icy and home to penguins.',
+  'Which continent is the biggest?': 'Asia is the biggest continent.', 'Kangaroos live on which continent?': 'Kangaroos live in Australia.', 'Which ocean is between the U.S. and Europe?': 'The Atlantic Ocean is between them.', 'A country is part of a…': 'Countries are on continents.', 'Our country is the…': 'Our country is the United States of America.',
+  'How many stars are on the U.S. flag?': 'The flag has 50 stars.', 'What do the 50 stars on the flag stand for?': 'Each star stands for one of the 50 states.', 'How many stripes are on the U.S. flag?': 'The flag has 13 stripes.', 'What do the 13 stripes stand for?': 'The stripes stand for the first 13 colonies.',
+  'What colors are on the U.S. flag?': 'The flag is red, white and blue.', 'What is the national bird of the U.S.?': 'The bald eagle is the national bird.', 'The Statue of Liberty holds up a…': 'She holds a torch up high.', 'Which country gave the Statue of Liberty to the U.S.?': 'France gave the Statue of Liberty as a gift.',
+  'What is special about the Liberty Bell?': 'The Liberty Bell has a famous crack.', 'Where does the President live and work?': 'The President lives and works in the White House.', 'What is the capital of the United States?': 'Washington, D.C. is the capital.', 'Mount Rushmore shows the faces of…': 'Mount Rushmore shows 4 presidents carved in stone.',
+  'When is Independence Day, our country\'s birthday?': 'Independence Day is July 4th.', 'The words we say to show loyalty to the flag are the…': 'We say the Pledge of Allegiance to the flag.',
+  'An inventor is someone who…': 'Inventors make new things.', 'Before light bulbs, people used…': 'People used candles and lamps before light bulbs.', 'The Wright brothers first flew in…': 'The Wright brothers flew in 1903.', 'Inventors often try, fail, and…': 'Inventors keep trying until it works.',
+  'Who were the first people to live in America?': 'Native Americans lived here first, long before anyone else.', 'What ship did the Pilgrims sail on?': 'The Pilgrims sailed on the Mayflower.', 'In what year did the Pilgrims land at Plymouth?': 'The Pilgrims landed in 1620.', 'Which Native American people helped the Pilgrims?': 'The Wampanoag helped the Pilgrims.',
+  'The Pilgrims and Wampanoag shared a harvest feast that we remember at…': 'We remember that feast at Thanksgiving.', 'Many Plains peoples lived in a cone-shaped home called a…': 'A tipi is a cone-shaped home that can be moved.', 'The Haudenosaunee (Iroquois) lived in long wooden homes called…': 'Longhouses were long homes shared by families.',
+  'Pueblo peoples built homes from adobe, which is…': 'Adobe bricks are made of clay dried in the sun.', 'Christopher Columbus sailed across the Atlantic in…': 'Columbus sailed in 1492.', 'The Declaration of Independence was signed in…': 'It was signed in 1776.', 'How many colonies joined to become the United States?': '13 colonies became the first states.',
+  'Jamestown, started in 1607, was the first lasting ___ town in America.': 'Jamestown was the first English town that lasted.',
+  'The pyramids were built long ago in…': 'The great pyramids are in Egypt.', 'Many pyramids were built as tombs for kings called…': 'Egyptian kings were called pharaohs.', 'The Great Wall was built in…': 'The Great Wall is in China.', 'The Olympic Games started long ago in…': 'The first Olympic Games were in Greece.',
+  'The ancient Romans were famous for building…': 'Romans built long roads and aqueducts to carry water.', 'Knights and castles were from a time called the…': 'Knights and castles were in the Middle Ages.', 'Vikings sailed in boats called…': 'Viking boats were longships.', 'Scientists who dig up clues about people from long ago are…': 'Archaeologists study how people lived long ago.',
+  'Did people and dinosaurs live at the same time?': 'Dinosaurs lived millions of years before people.', 'A timeline shows events in…': 'A timeline puts events in the order they happened.', 'The Maya people of long ago were known for…': 'The Maya built pyramids and made a calendar.',
+};
+// Looks up the explanation for a fact-bank question; empty string when none.
+const factWhy = prompt => FACT_WHY[prompt] || '';
+
+// Pip's teaching tips for every level's intro (subject:level → short lessons, one per screen).
+// teach.js shows these, then a worked example and two tries made by the level's own generators.
+const LEVEL_TIPS = {
+  'reading:1': ['Every letter makes a sound. B says /b/, like in ball. M says /mmm/, like in moon.', 'To find the first sound, say the word slowly and listen to the very beginning: sssun starts with S.'],
+  'reading:2': ['Short vowels are A as in apple, E as in egg, I as in igloo, O as in octopus and U as in up.', 'To read a word, blend the sounds: c… a… t… say them faster and faster: cat!', 'Rhyming words end with the same sound, like cat, hat and bat.'],
+  'reading:3': ['Some letters team up. S and H say /sh/ like in ship. C and H say /ch/ like in chin. T and H say /th/ like in thumb.', 'In a blend you hear both letters, like s-t in star and t-r in tree.'],
+  'reading:4': ['Magic E is quiet, but it makes the vowel say its name! Cap becomes cape. Kit becomes kite.', 'Vowel teams work together: A and I say A in rain. E and E say E in feet. O and A say O in boat.'],
+  'reading:5': ['A sentence tells a whole idea. It starts with a capital letter and ends with a period.', 'A compound word is two words stuck together: sun plus flower makes sunflower.', 'More than one? Add S: one cat, two cats. Words ending in s, x, sh or ch add E S: box, boxes.'],
+  'reading:6': ['Good readers read the whole story, then think about who, what and where.', 'If you are not sure, look back in the story. The answer is hiding there!'],
+  'reading:7': ['Syllables are word beats. Clap them: rab-bit has 2 claps.', 'Bossy R changes the vowel: car, for, bird.', 'A contraction squishes two words: do not becomes don\'t. The apostrophe takes the place of the missing letter.', 'Add E D to tell about the past: jump becomes jumped.'],
+  'reading:8': ['A prefix goes at the start: UN means not, so unhappy means not happy. RE means again.', 'Synonyms mean the same thing, like big and large. Antonyms are opposites, like hot and cold.', 'A noun is a person, place or thing. A verb is an action.'],
+  'reading:9': ['The main idea is what the whole story is mostly about.', 'Homophones sound the same but mean different things: to, two and too.', 'A question ends with a question mark. An exciting sentence ends with an exclamation mark!'],
+  'reading:10': ['When you meet a new word, read the words around it. They give clues to what it means.', 'Big readers think about why things happen and what might happen next.'],
+  'math:1': ['Count one lantern at a time, and touch each one only once.', 'The bigger number has more. 8 is bigger than 5 because it comes later when we count.'],
+  'math:2': ['Adding puts groups together. 3 plus 2 means 3 and 2 more: 4, 5!', 'Taking away means some leave. 5 take away 2: cross out 2 and count what is left: 3!'],
+  'math:3': ['To add bigger numbers, start with the big number and count on: 8 plus 3 is 8… 9, 10, 11!', 'To subtract, count back. 12 minus 3: 11, 10, 9!', 'A missing number? 4 plus what makes 7? Count up from 4 to 7: that\'s 3.'],
+  'math:4': ['Big numbers are made of tens and ones. 34 is 3 tens and 4 ones.', 'A ten is a bundle of 10 lanterns. Count tens: 10, 20, 30, then add the ones.', 'Skip counting is counting by jumps: 2, 4, 6, 8, or 5, 10, 15, 20!'],
+  'math:5': ['The short hand on a clock shows the hour. The long hand shows the minutes.', 'When the long hand points straight up at 12, it is something o\'clock. When it points down at 6, it is half past.', 'To add tens: 30 plus 20 is 3 tens plus 2 tens, which is 5 tens: 50!'],
+  'math:6': ['A penny is 1 cent, a nickel is 5, a dime is 10 and a quarter is 25 cents.', 'To count coins, start with the biggest and count on.', 'Even numbers can be split into pairs with none left over: 2, 4, 6, 8. Odd numbers have one left over.'],
+  'math:7': ['A hundred is ten tens. 345 is 3 hundreds, 4 tens and 5 ones.', 'On a clock, each number the long hand points to is 5 more minutes: count 5, 10, 15, 20…'],
+  'math:8': ['Multiplying is adding equal groups. 3 groups of 2 is 2 + 2 + 2: 6!', 'A fraction is a fair share. Cut a pizza into 2 equal parts: each part is one half. 4 equal parts: each is one fourth.'],
+  'math:9': ['Times tables are fast equal groups. 4 times 5 is 4 groups of 5: 5, 10, 15, 20.', 'Dividing is sharing equally. 12 shared by 3 friends: each gets 4, because 3 times 4 is 12.', 'Rounding finds the nearest ten: 47 is closer to 50 than to 40.'],
+  'math:10': ['For a two-step problem, do the first step, then use that answer for the second step.', 'Area is how many squares cover a shape: rows times columns. Perimeter is the distance all the way around: add every side.'],
+  'science:1': ['Living things grow, need food and water, and make more of their kind. A rock does not!', 'You learn about the world with 5 senses: see, hear, smell, taste and touch.'],
+  'science:2': ['Plants have roots to drink, a stem to stand, leaves to make food, and flowers that make seeds.', 'Animals have homes that keep them safe: nests, hives, burrows and dens.'],
+  'science:3': ['The 4 seasons are spring, summer, fall and winter.', 'The sun is a star that gives us light and warmth. The moon shines with the sun\'s light.'],
+  'science:4': ['A shadow forms when something blocks the light.', 'Sound happens when something vibrates, or shakes back and forth very fast.'],
+  'science:5': ['Matter comes in 3 kinds. Solids keep their shape. Liquids flow and take the shape of their cup. Gases spread out everywhere.', 'Heat melts ice into water. Cold freezes water into ice.'],
+  'science:6': ['Animals are sorted into groups. Mammals have fur. Birds have feathers. Fish have gills and fins.', 'A habitat is where an animal lives and finds food, like the ocean, desert or forest.'],
+  'science:7': ['A life cycle is how a living thing grows: egg, caterpillar, chrysalis, butterfly!', 'A food chain shows who eats what: grass, then a rabbit, then a fox. Energy starts with the sun.'],
+  'science:8': ['Earth has land and water. Most of Earth is covered by oceans.', 'Wind and water slowly wear rock away. That is called erosion.'],
+  'science:9': ['A push moves something away from you. A pull moves it closer.', 'Gravity pulls everything down. Friction slows things down. Magnets pull on some metals.'],
+  'science:10': ['Fossils are clues from living things of long ago.', 'Scientists ask questions, look closely, test ideas and share what they learn.'],
+  'art:1': ['Colors are everywhere: red like an apple, blue like the sky, green like grass.', 'Shapes have names: a circle is round, a square has 4 equal sides, a triangle has 3 sides.'],
+  'art:2': ['Count the sides to name a shape. A hexagon has 6 sides, like a honeycomb.', 'An oval is a stretched circle, like an egg.'],
+  'art:3': ['Red, yellow and blue are the primary colors. You can mix them to make new colors!', 'Red and yellow make orange. Blue and yellow make green. Red and blue make purple.'],
+  'art:4': ['A pattern repeats: red, blue, red, blue. Say it out loud to find what comes next.'],
+  'art:5': ['Warm colors are red, orange and yellow, like fire. Cool colors are blue, green and purple, like water.', 'Lines can be straight, wavy, zigzag, curly or dotted.'],
+  'art:6': ['Add white to make a color lighter. Add black to make it darker.', 'Symmetry means both halves match, like a butterfly\'s wings.'],
+  'art:7': ['Artists use many tools: brushes, clay, scissors and glue.', 'A portrait shows a person. A landscape shows the outdoors. A sculpture is art you can walk around.'],
+  'art:8': ['Opposite colors sit across from each other on the color wheel: red and green, blue and orange, yellow and purple.', '3D forms are shapes you can hold: a sphere is a ball, a cube is a box, a cone is like an ice cream cone.'],
+  'art:9': ['The rainbow goes red, orange, yellow, green, blue, purple.', 'Tricky patterns can repeat 3 or more things. Find the part that repeats.'],
+  'art:10': ['The elements of art are line, shape, color, texture, form and space.', 'Things in the front of a picture are the foreground. Things far away are the background.'],
+  'health:1': ['Everyday foods like fruits, veggies and whole grains help you grow. Treats are for sometimes.', 'Wash your hands with soap for 20 seconds, as long as singing Happy Birthday twice!'],
+  'health:2': ['There are 5 food groups: fruits, vegetables, grains, protein and dairy.', 'A healthy plate has a little of each, and half of it is fruits and veggies.'],
+  'health:3': ['Your heart pumps blood. Your lungs breathe. Your brain thinks.', 'Your bones hold you up, and your muscles help you move.'],
+  'health:4': ['Before you cross the street, stop and look left, right and left again.', 'Always wear a seat belt in the car and a helmet on your bike.', 'If you get lost, find a store worker or a parent with kids, and stay where you are.'],
+  'health:5': ['All feelings are okay! Happy, sad, angry, scared and excited are all feelings.', 'When big feelings come, try a slow breath: smell the flower, blow out the candle.'],
+  'health:6': ['Kids need about an hour of moving and playing every day.', 'Sleep helps you grow and learn. Water is the best drink for your body.'],
+  'health:7': ['Brush your teeth 2 times a day for 2 minutes.', 'Germs are too tiny to see. Washing hands and covering sneezes keep them from spreading.'],
+  'health:8': ['If your clothes catch fire: stop, drop and roll!', 'Wear sunscreen in the sun, and only swim when a grown-up is watching.'],
+  'health:9': ['Kind friends share, take turns and listen.', 'If someone is being mean, tell a grown-up you trust.'],
+  'health:10': ['Healthy choices every day: good food, water, sleep, moving and washing hands.', 'Your body systems work together like a team!'],
+  'history:1': ['The past is what already happened. The present is now. The future hasn\'t happened yet.', 'Long ago, people used candles instead of light bulbs and wrote letters instead of texting.'],
+  'history:2': ['A week has 7 days: Sunday, Monday, Tuesday, Wednesday, Thursday, Friday and Saturday.', 'A year has 12 months, from January to December.'],
+  'history:3': ['Community helpers keep us safe and healthy: firefighters, doctors, teachers and more.', 'A need is something you must have to live, like food. A want is just nice to have, like a toy.'],
+  'history:4': ['A compass shows 4 directions: North, East, South and West. Never Eat Soggy Waffles!', 'A map key tells you what the little pictures on a map mean.'],
+  'history:5': ['The American flag has 50 stars for the 50 states and 13 stripes for the first 13 colonies.', 'The bald eagle and the Liberty Bell are symbols of our country.'],
+  'history:6': ['There are 7 continents, the big pieces of land on Earth. We live in North America.', 'There are 5 oceans. The Pacific is the biggest.'],
+  'history:7': ['Inventors make new things that change how we live, like the light bulb and the airplane.', 'Inventors try, make mistakes, and keep trying!'],
+  'history:8': ['Famous Americans did brave and helpful things. Leaders, scientists and explorers all changed our country.'],
+  'history:9': ['Native Americans were the first people to live in America.', 'The Pilgrims sailed on the Mayflower in 1620. In 1776 the 13 colonies declared independence.'],
+  'history:10': ['A timeline shows things in the order they happened, from long ago to now.', 'Long ago, people built pyramids in Egypt and the Great Wall in China.'],
+};
+
+// Storybook for the Reading level 6 intro: "Pip and the Lost Light" (pictures: art/story_1…4).
+const STORY_LOST_LIGHT = {
+  title: 'Pip and the Lost Light',
+  pages: [
+    'Pip had a little lantern. One night, the lantern went dark. "Oh no!" said Pip.',
+    'Pip met a tiny firefly named Glim. "I can help!" said Glim. "Follow my light."',
+    'They went over the stream. They went past the big tree. Glim glowed and glowed.',
+    'Glim touched the lantern. Glow! The lantern was bright again. "Thank you, friend!" said Pip.',
+  ],
+  questions: [
+    ['What went dark?', 'Pip\'s lantern', ['the moon', 'the big tree', 'the stream'], 'Page 1 says the lantern went dark.'],
+    ['Who helped Pip?', 'Glim the firefly', ['a frog', 'a bear', 'the moon'], 'Glim is the tiny firefly who said, "I can help!"'],
+    ['How did Pip feel at the end?', 'happy and thankful', ['sad', 'angry', 'scared'], 'Pip said, "Thank you, friend!" so Pip felt happy and thankful.'],
+  ],
+};
 
 // ---------- CATALOG: subjects, prizes, trophies (no DOM; shared by app and tests) ----------
 const SUBJECTS = [
@@ -1111,7 +1521,7 @@ const KEYS = {
 const HISTORY_MAX = 300;
 const REWARDED_MAX = 50;
 const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
-const GALLERY_MAX = 6;
+const GALLERY_MAX = 12;
 const GALLERY_ITEM_MAX = 400000;
 
 function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -1129,7 +1539,7 @@ function freshState() {
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
-      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false },
+      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -1265,6 +1675,8 @@ function normalize(input, { strict = false } = {}) {
     reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
     gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),
     calm: bool(t.calm, D.calm, 'settings.calm'), relaxedGames: bool(t.relaxedGames, D.relaxedGames, 'settings.relaxedGames'),
+    readAnswers: ['all', 'smart'].includes(t.readAnswers) ? t.readAnswers : (t.readAnswers !== undefined && note('settings.readAnswers invalid'), D.readAnswers),
+    gameVoice: bool(t.gameVoice, D.gameVoice, 'settings.gameVoice'), hints: bool(t.hints, D.hints, 'settings.hints'),
   };
   // Phase 2 additions (optional): skills, daily log, assignment, teaching intros seen
   s.skills = {};
@@ -1835,7 +2247,8 @@ AFTER.home = () => {
 SCREENS.levels = ({ subj }) => {
   const s = SUBJ[subj], pr = S.prog[subj];
   const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
-  const teachRow = s.levels.map((_, i) => i + 1).filter(n => teachIdFor(subj, n) && n <= pr.unlocked).map(n => `<button class="btn small ghost" data-teach="${n}">📖 Learn with Pip: ${esc(TEACH[teachIdFor(subj, n)].title)} (level ${n})</button>`).join('');
+  const top = Math.min(pr.unlocked, s.levels.length);
+  const teachRow = (teachIdFor(subj, top) ? `<button class="btn small ghost" data-teach="${top}">📖 Learn with Pip: ${esc(s.levels[top - 1].title)}</button>${top > 1 ? '<button class="btn small ghost" data-act="teachpick">📚 Other lessons with Pip</button>' : ''}` : '') + (subj === 'health' ? '<button class="btn small ghost" data-act="breatheopen">🌬️ Breathe with Pip</button>' : '');
   const banner = ART_FILES.includes('region_' + subj) ? `<div class="regionbanner"><img src="art/region_${subj}.webp" alt="" decoding="async"><span>${s.region}</span></div>` : '';
   return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + banner + (teachRow ? `<div class="row" style="margin-bottom:12px">${teachRow}</div>` : '') + `<div class="grid levels">${cards}</div>`;
 };
@@ -1875,24 +2288,75 @@ SCREENS.lesson = () => {
   if (q.type === 'mc') {
     const n = q.choices.length;
     const isNum = q.style === 'num';
-    const readBtn = q.readChoices !== false
+    const readBtn = canReadAnswers(q)
       ? `<button class="btn amber readans" data-act="readans" aria-label="Read the answers out loud">🔊 Read the answers</button>`
       : `<button class="btn ghost readans" disabled title="These answers would give it away if read out loud">🔇 Read these yourself</button>`;
-    body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions" id="acts">${readBtn}${q.hint ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+    const gone = (L.removed || [])[L.i];
+    body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}${k === gone ? ' gone' : ''}" data-ch="${k}" aria-pressed="false"${k === gone ? ' disabled aria-label="Not this one"' : ''}>${c.label}</button>`).join('')}</div>
+    <div class="lessonactions" id="acts">${readBtn}${hasHint(q) ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+  } else if (q.type === 'order') {
+    if (!L.built) L.built = [];
+    body = `<div id="build">${buildArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn amber readans" data-act="readtiles" aria-label="Read the tiles out loud">🔊 Read the tiles</button><button class="btn ghost" data-act="unbuild">↩️ Undo</button><button class="btn checkbtn" data-act="check" ${L.built.length === q.tiles.length ? '' : 'disabled'}>✔ Check</button></div>`;
+  } else if (q.type === 'clock') {
+    if (!L.clock) L.clock = q.start;
+    body = `<div id="clockset">${clockArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn checkbtn" data-act="check">✔ Check</button></div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint && S.settings.hints !== false ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
   return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] && q.hint ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
+// Tap-to-build: tiles go into the slots in the order she taps them; tap a placed tile (or Undo) to take it back.
+function buildArea(q) {
+  const used = new Set(L.built), cls = `tile ${q.style === 'letters' ? 'letter' : ''}`;
+  const slots = q.tiles.map((_, k) => k < L.built.length ? `<button class="${cls} placed" data-unplace="${k}" aria-label="${esc(q.tiles[L.built[k]])}, tap to take back">${esc(q.tiles[L.built[k]])}</button>` : `<span class="slot" aria-hidden="true"></span>`).join(q.sep.includes('→') ? '<span class="arrow" aria-hidden="true">→</span>' : '');
+  return `<div class="buildslots ${q.style === 'letters' ? 'letters' : ''}" aria-label="Your answer">${slots}</div>
+  <div class="tiles" role="group" aria-label="Tiles">${q.tiles.map((t, k) => `<button class="${cls}" data-tile="${k}" ${used.has(k) || L.answered ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
+}
+function placeTile(k) {
+  const q = L.qs[L.i]; if (L.answered || L.built.includes(k)) return;
+  L.built.push(k); SFX.tap(); if (S.settings.gameVoice !== false) sayTile(q.tiles[k]);
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = L.built.length !== q.tiles.length;
+}
+function unplaceTile(pos) {
+  const q = L.qs[L.i]; if (L.answered || !L.built.length) return;
+  L.built.splice(pos == null ? L.built.length - 1 : pos, 1); SFX.tap();
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = true;
+}
+const sayTile = t => speak(t.length === 1 ? t.toUpperCase() : t);
+// Set-the-clock: − / + for the hour and the minutes, and a live clock face.
+function clockArea(q) {
+  const [h, m] = L.clock.split(':').map(Number);
+  return `<div class="visual">${clockSVG(h, m)}</div><div class="clockctl">
+    <div class="cgroup"><span>Hour</span><button class="btn small" data-clk="h-" aria-label="Hour back">−</button><b>${h}</b><button class="btn small" data-clk="h+" aria-label="Hour forward">+</button></div>
+    <div class="cgroup"><span>Minutes</span><button class="btn small" data-clk="m-" aria-label="Minutes back">−</button><b>${String(m).padStart(2, '0')}</b><button class="btn small" data-clk="m+" aria-label="Minutes forward">+</button></div></div>`;
+}
+function turnClock(dir) {
+  const q = L.qs[L.i]; if (L.answered) return;
+  let [h, m] = L.clock.split(':').map(Number);
+  if (dir[0] === 'h') h = dir[1] === '+' ? h % 12 + 1 : (h + 10) % 12 + 1;
+  else { m += dir[1] === '+' ? q.step : -q.step; if (m >= 60) { m = 0; h = h % 12 + 1; } if (m < 0) { m = 60 - q.step; h = (h + 10) % 12 + 1; } }
+  L.clock = fmtTime(h, m); SFX.tap(); $('#clockset').innerHTML = clockArea(q);
+}
 const hintBtn = () => `<button class="btn ghost" data-act="hint" aria-label="Show a hint">💡 Hint</button>`;
 function hintBox(q) { return `<div class="hintcard"><div class="hinttext">💡 ${esc(hintText(q.hint))}</div>${lanternFrame(q.hint)}<div class="center"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button></div></div>`; }
+// Math questions get a lantern picture; any other question with 3+ answers gets one wrong answer taken away.
+const hasHint = q => S.settings.hints !== false && (!!q.hint || (q.type === 'mc' && q.choices.length >= 3));
 function showHint() {
-  const q = L.qs[L.i]; if (!q.hint || L.answered) return;
-  L.hinted[L.i] = true; Store.saveLesson(L);
-  $('#hintbox').innerHTML = hintBox(q); speak(hintText(q.hint));
+  const q = L.qs[L.i]; if (!hasHint(q) || L.answered || L.hinted[L.i]) return;
+  L.hinted[L.i] = true;
+  if (q.hint) { Store.saveLesson(L); $('#hintbox').innerHTML = hintBox(q); return speak(hintText(q.hint)); }
+  const k = hintRemoves(q); (L.removed || (L.removed = []))[L.i] = k;
+  if (L.sel === k) { L.sel = null; const c = $('[data-act=check]'); if (c) c.disabled = true; }
+  Store.saveLesson(L);
+  const b = document.querySelector(`[data-ch="${k}"]`);
+  if (b) { b.classList.remove('sel'); b.classList.add('gone'); b.disabled = true; b.setAttribute('aria-label', 'Not this one'); }
+  const hb = $('[data-act=hint]'); if (hb) hb.disabled = true;
+  $('#hintbox').innerHTML = `<div class="hintcard"><div class="hinttext">💡 Pip took away one answer that isn't right. Think about the others!</div></div>`;
+  speak("Here's a hint. I took away one answer that isn't right.");
 }
 function hintCount(q) {
   const h = q.hint, els = [...document.querySelectorAll('#hintbox .ml, #practice .ml')].filter(e => !e.classList.contains('empty') && !e.classList.contains('gone'));
@@ -1902,13 +2366,23 @@ function hintCount(q) {
   speakLines(lines, null, { minMs: 500 });
 }
 // "Try one like it": a practice question after a mistake. Practice never changes the score or mastery.
+// Which generators made this lesson's questions: pool 0 is the level, then easier levels as fallbacks.
+function lessonPools() { const lv = SUBJECTS.find(s => s.key === L.subj).levels; return [lv[L.lvl - 1], ...lv.slice(0, L.lvl - 1).reverse()]; }
+function likeFor(q) { if (q.hint) return similarQ(q); const pool = lessonPools()[q.pool || 0]; return pool && q.gi != null ? likeQ(q, pool.gens()) : null; }
 function showPractice() {
-  const q = L.qs[L.i]; if (!q.hint || !L.answered) return;
-  L.practiceQ = similarQ(q); L.practiceSel = null;
-  const p = L.practiceQ;
+  const q = L.qs[L.i]; if (!L.answered) return;
+  const p = likeFor(q); if (!p) return;
+  L.practiceQ = p; L.practiceSel = null; L.practiceDone = false;
+  if (!q.hint) {
+    const isNum = p.style === 'num';
+    $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count)</div><div class="qtext reading" style="font-size:22px">${p.prompt}</div>${p.visual ? `<div class="visual">${p.visual}</div>` : ''}
+      <div class="choices ${p.choices.length === 3 ? 'n3' : ''}" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
+      <div class="lessonactions">${p.readChoices !== false || S.settings.readAnswers !== 'smart' ? '<button class="btn small amber" data-act="preadans">🔊 Read the answers</button>' : ''}<button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+    return speak(p.say);
+  }
   $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count): <b>${esc(p.prompt)}</b></div>${lanternFrame(p.hint)}
     <div class="choices n3" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice num" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+    <div class="lessonactions"><button class="btn small amber" data-act="preadans">🔊 Read the answers</button><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
   speak(p.say);
 }
 AFTER.lesson = () => { const q = L.qs[L.i]; focusMain('.qtext'); if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
@@ -1921,30 +2395,40 @@ function answer(ok, chosenEl) {
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
+  } else if (q.type === 'order') {
+    document.querySelectorAll('#build button').forEach(b => b.disabled = true);
+    const sl = document.querySelector('.buildslots'); if (sl) sl.classList.add(ok ? 'right' : 'wrong');
+  } else if (q.type === 'clock') {
+    document.querySelectorAll('[data-clk]').forEach(b => b.disabled = true);
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
   const acts = $('#acts'); if (acts) acts.remove();
-  const nextBtn = `${!ok && q.hint ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
+  const nextBtn = `${!ok && (q.hint || (q.gi != null && q.type === 'mc')) ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
   } else {
     SFX.bad();
-    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
-    const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
+    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : q.type === 'order' ? esc(q.answer.split('|').join(q.sep)) : esc(q.answer);
+    const showAns = q.type === 'order' || q.type === 'clock' ? `The answer is <b>${ansLabel}</b>.` : q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
     fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div>${nextBtn}`;
     if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
 }
 // Tapping a choice only selects it; she can change her mind until she taps Check.
 function selectChoice(k) {
-  if (!L || L.answered) return;
+  if (!L || L.answered || (L.removed && L.removed[L.i] === k)) return;
   L.sel = k; SFX.tap();
   document.querySelectorAll('.choice').forEach((b, j) => { b.classList.toggle('sel', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
   const c = $('[data-act=check]'); if (c) c.disabled = false;
 }
 // Reads every choice in turn, lighting each one up as it is spoken. Stops on navigation like all speech.
+// Every text answer can be read aloud. A grown-up can choose 'smart' to skip question types where hearing
+// the answers gives them away (sight-word recognition, spelling choices, homophones…).
+const canReadAnswers = q => q.readChoices !== false || S.settings.readAnswers !== 'smart';
+// Reads a set of answer buttons in turn, lighting each one ("…or 12?").
+function readButtons(btns, texts, btn) { speakLines(texts.map((t, k) => ({ text: (k === texts.length - 1 && k > 0 ? 'or, ' : '') + t + '?', el: btns[k] })), btn); }
 function readAnswers(btn) {
-  const q = L && L.qs[L.i]; if (!q || q.type !== 'mc' || q.readChoices === false) return;
+  const q = L && L.qs[L.i]; if (!q || q.type !== 'mc' || !canReadAnswers(q)) return;
   const btns = [...document.querySelectorAll('.choice')];
   const lines = q.choices.map((c, k) => ({ text: (k === q.choices.length - 1 && k > 0 ? 'or, ' : '') + choiceSpeech(c) + '?', el: btns[k] }));
   speakLines(lines, btn);
@@ -1952,7 +2436,7 @@ function readAnswers(btn) {
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
   if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
-  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
+  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.built = null; L.clock = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
   Store.saveLesson(L);
   if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
@@ -1997,6 +2481,11 @@ document.addEventListener('click', e => {
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
   if (t.dataset.teach && cur.screen === 'levels') return openTeach(cur.p.subj, +t.dataset.teach);
+  if (t.dataset.act === 'breatheopen' && cur.screen === 'levels') return go('breathe');
+  if (t.dataset.act === 'teachpick' && cur.screen === 'levels') {
+    const subj = cur.p.subj, s = SUBJ[subj], n = Math.min(S.prog[subj].unlocked, s.levels.length);
+    return modal(`<h3>📚 Learn with Pip</h3><div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto">${s.levels.slice(0, n).map((l, i) => `<button class="btn small ghost" data-m="${i + 1}">${i + 1}. ${esc(l.title)}</button>`).join('')}</div><div class="row center" style="margin-top:10px"><button class="btn ghost" data-m="x">Close</button></div>`, k => { if (k && k !== 'x' && cur.screen === 'levels') openTeach(subj, +k); });
+  }
   if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
@@ -2005,16 +2494,25 @@ document.addEventListener('click', e => {
     if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
     if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
     if (t.dataset.act === 'readans') return readAnswers(t);
+    if (t.dataset.tile !== undefined) return placeTile(+t.dataset.tile);
+    if (t.dataset.unplace !== undefined) return unplaceTile(+t.dataset.unplace);
+    if (t.dataset.act === 'unbuild') return unplaceTile(null);
+    if (t.dataset.clk) return turnClock(t.dataset.clk);
+    if (t.dataset.act === 'readtiles' && q.type === 'order') { const bs = [...document.querySelectorAll('[data-tile]')]; return speakLines(q.tiles.map((x, k) => ({ text: x.length === 1 ? x.toUpperCase() : x, el: bs[k] })), t); }
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'order' && L.built.length === q.tiles.length) return answer(L.built.map(k => q.tiles[k]).join('|') === q.answer);
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'clock') return answer(L.clock === q.answer);
     if (t.dataset.act === 'hint') return showHint();
     if (t.dataset.act === 'hintcount') return hintCount(L.practiceQ && $('#practice') ? L.practiceQ : q);
     if (t.dataset.act === 'trylike') return showPractice();
+    if (t.dataset.act === 'preadans' && L.practiceQ) return readButtons([...document.querySelectorAll('[data-pch]')], L.practiceQ.choices.map(choiceSpeech), t);
     if (t.dataset.pch !== undefined && L.practiceQ && !L.practiceDone) { L.practiceSel = +t.dataset.pch; document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.toggle('sel', j === L.practiceSel); b.setAttribute('aria-pressed', j === L.practiceSel); }); $('[data-act=pcheck]').disabled = false; SFX.tap(); return; }
     if (t.dataset.act === 'pcheck' && L.practiceQ && L.practiceSel != null && !L.practiceDone) {
       const p = L.practiceQ, ok = p.choices[L.practiceSel].value === p.answer; L.practiceDone = true;
       document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.remove('sel'); b.disabled = true; if (p.choices[j].value === p.answer) b.classList.add('right'); else if (j === L.practiceSel) b.classList.add('wrong'); else b.classList.add('dim'); });
       $('[data-act=pcheck]').disabled = true;
-      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${esc(p.answer)}</b>. Let's count it.</div></div>`;
-      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); hintCount(p); }
+      const al = stripTags(p.choices.find(c => c.value === p.answer).label) || esc(p.answer);
+      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${al}</b>. ${p.hint ? "Let's count it." : esc(p.explain || '')}</div></div>`;
+      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); if (p.hint) hintCount(p); else if (p.explain) speak(p.explain); }
       return;
     }
     if (t.dataset.d && !L.answered) {
@@ -2064,7 +2562,7 @@ document.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(e.key) && q.type === 'mc' && !L.answered && +e.key <= q.choices.length) { selectChoice(+e.key - 1); e.preventDefault(); }
   else if (q.type === 'num' && /^[0-9]$/.test(e.key)) { const b = $(`[data-d="${e.key}"]`); if (b) b.click(); }
   else if (q.type === 'num' && e.key === 'Backspace') { const b = $('[data-d=del]'); if (b) b.click(); }
-  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'mc' ? $('[data-act=check]:not([disabled])') : $('[data-d=ok]')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'num' ? $('[data-d=ok]') : $('[data-act=check]:not([disabled])')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
   else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
 });
 function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }
@@ -2105,7 +2603,39 @@ const TEACH = {
     ]
   },
 };
-const teachIdFor = (subj, lvl) => TEACH_FOR[`${subj}:${lvl}`] || null;
+// Every other level gets an intro built from LEVEL_TIPS (explain.js) plus a worked example and two tries
+// made by that level's own question generators.
+const teachIdFor = (subj, lvl) => TEACH_FOR[`${subj}:${lvl}`] || (LEVEL_TIPS[`${subj}:${lvl}`] ? `auto:${subj}:${lvl}` : null);
+function autoTeach(subj, lvl) {
+  const tips = LEVEL_TIPS[`${subj}:${lvl}`], lv = SUBJECTS.find(s => s.key === subj).levels[lvl - 1];
+  return {
+    title: lv.title, steps: [
+      { art: 'pip_hello', text: n => `Hi ${n}! Let's learn about ${lv.title}. ${tips[0]}` },
+      ...tips.slice(1).map(t => ({ art: 'pip_count', text: () => t })),
+      ...(subj === 'reading' && lvl === 6 ? storySteps(STORY_LOST_LIGHT) : []),
+      ...(subj === 'health' && lvl === 5 ? [{ art: 'pip_hello', breathe: true, text: () => 'Let\'s try it together. Watch the lantern grow as you breathe in, and shrink as you breathe out.' }] : []),
+      { art: 'pip_count', example: true, text: () => 'Let me show you one. Watch for the green answer!' },
+      { tryGen: true, text: () => 'Your turn! Pick an answer, then tap Check.' },
+      { tryGen: true, text: () => 'One more! You can tap Read the answers if you want to hear them.' },
+      { art: 'pip_cheer', text: n => `Great learning, ${n}! You are ready. Let's light your lantern!` },
+    ]
+  };
+}
+// A story read page by page (each page can be read aloud), then questions about it.
+function storySteps(st) {
+  return [
+    { art: 'pip_hello', text: () => `Story time! Let's read "${st.title}" together. Tap the speaker to hear each page.` },
+    ...st.pages.map((p, k) => ({ storyPage: k + 1, text: () => p })),
+    ...st.questions.map(([q, a, w, why]) => ({ tryGen: true, makeQ: () => MC(q, a, w, { explain: why }), text: () => 'Think about the story. Pick an answer, then tap Check.' })),
+  ];
+}
+const teachLesson = id => id.startsWith('auto:') ? (T.auto || (T.auto = autoTeach(id.split(':')[1], +id.split(':')[2]))) : TEACH[id];
+// A practice question from this level's generators, as multiple choice (never counts toward anything).
+function teachGenQ(subj, lvl) {
+  const gens = SUBJECTS.find(s => s.key === subj).levels[lvl - 1].gens();
+  for (let t = 0; t < 30; t++) { const q = likeQ({ gi: R.int(0, gens.length - 1) }, gens); if (q) return q; }
+  return null;
+}
 function shouldTeach(subj, lvl) {
   const id = teachIdFor(subj, lvl); if (!id) return false;
   const mode = S.settings.teach;
@@ -2127,10 +2657,20 @@ function teachTry(max) {
   return { a, b, ans: a + b, choices: R.shuffle([a + b, ...nearNums(a + b, 2, 1, 2)]).map(String) };
 }
 SCREENS.teach = () => {
-  const lesson = TEACH[T.id], st = lesson.steps[T.step], last = T.step === lesson.steps.length - 1;
+  const lesson = teachLesson(T.id), st = lesson.steps[T.step], last = T.step === lesson.steps.length - 1;
   if (st.tryMax && !T.tryQ) { T.tryQ = teachTry(st.tryMax); T.sel = null; T.solved = false; }
+  if ((st.tryGen || st.example) && !T.genQ) { T.genQ = st.makeQ ? st.makeQ() : teachGenQ(T.subj, T.lvl); T.sel = null; T.solved = !T.genQ || !!st.example; }
   let body = '';
-  if (st.demo) {
+  if ((st.tryGen || st.example) && T.genQ) {
+    const q = T.genQ, isNum = q.style === 'num';
+    body = `<div class="qtext reading" style="font-size:22px;margin-top:8px">${q.prompt}</div>${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
+      <div class="choices ${q.choices.length === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''} ${st.example || T.solved ? (c.value === q.answer ? 'right' : 'dim') : ''}" data-tgch="${k}" aria-pressed="false" ${st.example || T.solved ? 'disabled' : ''}>${c.label}</button>`).join('')}</div>
+      ${st.example ? `<div class="feedback good"><span class="fe">💡</span><div>${esc(q.explain)}</div></div>` : `<div class="lessonactions">${q.readChoices !== false || S.settings.readAnswers !== 'smart' ? '<button class="btn amber" data-act="tgread">🔊 Read the answers</button>' : ''}<button class="btn checkbtn" data-act="tgcheck" disabled>✔ Check</button></div><div id="tfb" aria-live="polite"></div>`}`;
+  } else if (st.breathe) {
+    body = breatheBox();
+  } else if (st.storyPage) {
+    body = `<div class="storypage">${ART_FILES.includes('story_' + st.storyPage) ? `<img src="art/story_${st.storyPage}.webp" alt="" decoding="async">` : `<div class="storyfallback">${pipSVG('bob')}</div>`}<div class="storynum">Page ${st.storyPage}</div></div>`;
+  } else if (st.demo) {
     const d = st.demo;
     body = `<div class="visual">${lanternFrame({ kind: 'add', a: d.a, b: d.b })}</div>
       <div class="teacheq" id="teq">${d.a} + ${d.b} = <span class="qbox" id="tans">?</span></div>
@@ -2140,18 +2680,36 @@ SCREENS.teach = () => {
     body = `<div class="visual">${lanternFrame({ kind: 'add', a: q.a, b: q.b })}</div>
       <div class="teacheq">${q.a} + ${q.b} = ?</div>
       <div class="choices n3" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice num" data-tch="${k}" aria-pressed="false" ${T.solved ? 'disabled' : ''}>${c}</button>`).join('')}</div>
-      <div class="lessonactions"><button class="btn amber" data-act="count">🔢 Count with me</button><button class="btn checkbtn" data-act="tcheck" ${T.sel == null || T.solved ? 'disabled' : ''}>✔ Check</button></div>
+      <div class="lessonactions"><button class="btn amber" data-act="treadans">🔊 Read the answers</button><button class="btn amber" data-act="count">🔢 Count with me</button><button class="btn checkbtn" data-act="tcheck" ${T.sel == null || T.solved ? 'disabled' : ''}>✔ Check</button></div>
       <div id="tfb" aria-live="polite"></div>`;
   }
   const dots = lesson.steps.map((_, k) => `<i class="${k < T.step ? 'ok' : k === T.step ? 'cur' : ''}" aria-hidden="true"></i>`).join('');
-  const canNext = !st.tryMax || T.solved;
+  const canNext = !(st.tryMax || st.tryGen) || T.solved;
   return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="tback" aria-label="Back to levels">⬅️</button><div class="dots" role="img" aria-label="Step ${T.step + 1} of ${lesson.steps.length}">${dots}</div><button class="btn small ghost" data-act="tskip">Skip to lesson ⏭</button></div>
   <div class="qcard teach"><div class="teachhead">${artImg(st.art || 'pip_count', 'teachart')}<div class="bubble reading" id="ttext">${esc(st.text(S.name))}</div><button class="speak" data-act="tsay" aria-label="Read to me">🔊</button></div>
   ${body}
   <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn ghost" data-act="tprev" ${T.step === 0 ? 'disabled' : ''}>◀ Back</button>
   ${last ? `<button class="btn amber" data-act="tdone">🏮 Start the lesson</button>` : `<button class="btn" data-act="tnext" ${canNext ? '' : 'disabled'}>Next ▶</button>`}</div></div></div>`;
 };
-AFTER.teach = () => { const st = TEACH[T.id].steps[T.step]; Timers.later(() => speak(st.text(S.name), $('[data-act=tsay]')), 300); focusMain('#ttext'); };
+// Calm breathing: the lantern grows for 4 seconds (in) and shrinks for 4 (out), 3 times. Used in the
+// Health level 5 intro and on its own from the Health levels screen.
+function breatheBox() { return `<div class="breathe"><div class="blantern" id="blan">🏮</div><div class="bword" id="bword" aria-live="polite">Ready?</div><button class="btn amber" data-act="breathe">🌬️ Start breathing</button></div>`; }
+function runBreathing(after) {
+  const el = $('#blan'), word = $('#bword'); if (!el) return;
+  const calm = S.settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k = 0;
+  const step = () => {
+    if (!$('#blan')) return;
+    if (k >= 6) { word.textContent = 'Well done! 🌟'; el.className = 'blantern'; speak('Well done. You are calm and ready.'); if (after) after(); return; }
+    const inhale = k % 2 === 0; word.textContent = inhale ? 'Breathe in… 🌸' : 'Breathe out… 🕯️';
+    el.className = 'blantern ' + (inhale ? (calm ? 'in calm' : 'in') : (calm ? 'out calm' : 'out'));
+    speak(inhale ? 'Breathe in. Smell the flower.' : 'Breathe out. Blow out the candle.');
+    k++; Timers.later(step, 4200);
+  };
+  step();
+}
+const teachSpeech = st => st.text(S.name) + (st.example && T.genQ ? ` ${T.genQ.say} The answer is ${choiceSpeech(T.genQ.choices.find(c => c.value === T.genQ.answer))}. ${T.genQ.explain}` : (st.tryGen && T.genQ ? ` ${T.genQ.say}` : ''));
+AFTER.teach = () => { const st = teachLesson(T.id).steps[T.step]; Timers.later(() => speak(teachSpeech(st), $('[data-act=tsay]')), 300); focusMain('#ttext'); };
 // Lights up and numbers each lantern while saying the count. Counting on: the gold group is said as one number.
 function countAlong(a, b, countOn, after) {
   const els = [...document.querySelectorAll('.lframe .ml')];
@@ -2164,11 +2722,28 @@ function countAlong(a, b, countOn, after) {
 }
 HANDLERS.teach = t => {
   if (!T) return;
-  const lesson = TEACH[T.id], st = lesson.steps[T.step], act = t.dataset.act;
-  if (act === 'tsay') return speak(st.text(S.name), t);
+  const lesson = teachLesson(T.id), st = lesson.steps[T.step], act = t.dataset.act;
+  if (act === 'tsay') return speak(teachSpeech(st), t);
+  if (act === 'breathe') { t.disabled = true; return runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); }
+  if (act === 'tgread' && T.genQ) return readButtons([...document.querySelectorAll('[data-tgch]')], T.genQ.choices.map(choiceSpeech), t);
+  if (t.dataset.tgch !== undefined && st.tryGen && !T.solved) { T.sel = +t.dataset.tgch; SFX.tap(); document.querySelectorAll('[data-tgch]').forEach((b, j) => { b.classList.toggle('sel', j === T.sel); b.setAttribute('aria-pressed', j === T.sel); }); $('[data-act=tgcheck]').disabled = false; return; }
+  if (act === 'tgcheck' && T.sel != null && !T.solved) {
+    const q = T.genQ, ok = q.choices[T.sel].value === q.answer, fb = $('#tfb');
+    if (ok) {
+      T.solved = true; SFX.good(); speak(`Yes! ${q.explain}`);
+      document.querySelectorAll('[data-tgch]').forEach((b, j) => { b.classList.remove('sel'); b.disabled = true; b.classList.add(q.choices[j].value === q.answer ? 'right' : 'dim'); });
+      fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><div><b>Yes!</b> ${esc(q.explain)}</div></div>`;
+      $('[data-act=tgcheck]').disabled = true; const nx = $('[data-act=tnext]'); if (nx) nx.disabled = false;
+    } else {
+      SFX.bad(); const b = document.querySelector(`[data-tgch="${T.sel}"]`); b.classList.remove('sel'); b.classList.add('gone'); b.disabled = true; T.sel = null; $('[data-act=tgcheck]').disabled = true;
+      fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>Not that one. Try again!</div></div>`; speak('Not that one. Try again!');
+    }
+    return;
+  }
+  if (act === 'treadans' && T.tryQ) return readButtons([...document.querySelectorAll('[data-tch]')], T.tryQ.choices, t);
   if (act === 'tskip' || act === 'tdone') return finishTeach(true);
   if (act === 'tback') return finishTeach(false);
-  if (act === 'tnext' || act === 'tprev') { T.step += act === 'tnext' ? 1 : -1; T.tryQ = null; return render(); }
+  if (act === 'tnext' || act === 'tprev') { T.step += act === 'tnext' ? 1 : -1; T.tryQ = null; T.genQ = null; T.sel = null; return render(); }
   if (act === 'count') {
     if (st.demo) return countAlong(st.demo.a, st.demo.b, !!st.demo.countOn, () => { const s = $('#tans'); if (s) { s.textContent = st.demo.a + st.demo.b; s.classList.add('done'); } });
     if (st.tryMax) { T.assisted = true; return countAlong(T.tryQ.a, T.tryQ.b, T.tryQ.a + T.tryQ.b > 10, null); }
@@ -2180,6 +2755,10 @@ HANDLERS.teach = t => {
     else { SFX.bad(); T.sel = null; document.querySelectorAll('[data-tch]').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', false); }); $('[data-act=tcheck]').disabled = true; fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>Not quite. Let's count together, then try again!</div></div>`; countAlong(q.a, q.b, q.a + q.b > 10, null); }
   }
 };
+
+// Stand-alone calm breathing screen (button on the Health levels screen).
+SCREENS.breathe = () => `${topbar('🌬️ Breathe with Pip', '', '<button class="btn small ghost" data-act="bback">⬅️ Back</button>')}<div class="qcard teach"><div class="teachhead">${artImg('pip_hello', 'teachart')}<div class="bubble reading">When feelings get big, slow breaths help your body calm down. Breathe in as the lantern grows, and out as it shrinks.</div></div>${breatheBox()}</div>`;
+HANDLERS.breathe = t => { if (t.dataset.act === 'bback') return go('levels', { subj: 'health' }); if (t.dataset.act === 'breathe') { t.disabled = true; runBreathing(() => { t.disabled = false; t.textContent = '🌬️ Again'; }); } };
 
 // ---------- MUSIC (generated with WebAudio, no files needed) ----------
 // Tokens are eighth notes: "C5" = note, "-" = hold, "." = rest. "|" is ignored (bar marker).
@@ -2438,6 +3017,8 @@ SCREENS.parent = () => {
     <label>Daily game limit<br><select id="glimit">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${S.settings.gameLimit === m ? 'selected' : ''}>${m ? m + ' minutes of games' : 'No separate game limit'}</option>`).join('')}</select></label>
     <label>Pip's teaching intros<br><select id="teachmode"><option value="first" ${S.settings.teach === 'first' ? 'selected' : ''}>First time only</option><option value="always" ${S.settings.teach === 'always' ? 'selected' : ''}>Every time</option><option value="off" ${S.settings.teach === 'off' ? 'selected' : ''}>Off (button on the level page)</option></select></label>
     <label>Practice & review suggestions<br><select id="review">${[['on:1,3,7', 'On: review after 1, 3, 7 days'], ['on:2,5,14', 'On: review after 2, 5, 14 days'], ['on:1,2,4', 'On: review after 1, 2, 4 days'], ['off', 'Off']].map(([v, n]) => `<option value="${v}" ${(S.settings.reviewOn ? 'on:' + S.settings.reviewDays.join(',') : 'off') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Read the answers<br><select id="readans"><option value="all" ${S.settings.readAnswers !== 'smart' ? 'selected' : ''}>On every question</option><option value="smart" ${S.settings.readAnswers === 'smart' ? 'selected' : ''}>Skip where hearing them gives the answer away</option></select></label>
+    <label>💡 Hints<br><select id="hintsset"><option value="1" ${S.settings.hints ? 'selected' : ''}>Available</option><option value="0" ${!S.settings.hints ? 'selected' : ''}>Off (harder)</option></select></label>
     <label>Mini-games<br><select id="relaxed"><option value="0" ${!S.settings.relaxedGames ? 'selected' : ''}>Timed (best scores)</option><option value="1" ${S.settings.relaxedGames ? 'selected' : ''}>Relaxed, no timer (no best scores)</option></select></label>
     <div>Music, sounds, voice & calm mode<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
@@ -2479,6 +3060,7 @@ HANDLERS.parent = t => {
     S.settings.gameLimit = +document.getElementById('glimit').value; S.settings.teach = document.getElementById('teachmode').value;
     const rv = document.getElementById('review').value; S.settings.reviewOn = rv !== 'off'; if (rv !== 'off') S.settings.reviewDays = rv.slice(3).split(',').map(Number);
     S.settings.relaxedGames = document.getElementById('relaxed').value === '1';
+    S.settings.readAnswers = document.getElementById('readans').value; S.settings.hints = document.getElementById('hintsset').value === '1';
     save(); toast('Saved ✓'); return render();
   }
   if (p === 'asgset') { S.assignment = { subj: document.getElementById('asgsubj').value, lvl: +document.getElementById('asglvl').value, set: Date.now(), doneDay: null }; save(); toast('Focus set ✓'); return render(); }
@@ -2605,10 +3187,22 @@ function relaxedHud(finish) {
   const b = document.createElement('button'); b.className = 'btn small amber'; b.textContent = '✓ Done'; b.setAttribute('data-act', 'gdone');
   b.addEventListener('click', finish); $('.ghud').appendChild(b);
 }
+// Mini-games read each lantern aloud as it appears (🔊 in the corner turns it off/on).
+function sayShort(text) {
+  if (!('speechSynthesis' in window)) return;
+  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.rate = Math.min(1.2, (S.settings.rate || 0.9) + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+}
+function voiceToggle() {
+  const b = document.createElement('button'); b.className = 'iconbtn gvoice'; b.setAttribute('data-act', 'gvoice');
+  const draw = () => { b.textContent = S.settings.gameVoice ? '🔊' : '🔇'; b.setAttribute('aria-label', S.settings.gameVoice ? 'Stop reading lanterns aloud' : 'Read lanterns aloud'); };
+  draw(); b.addEventListener('click', () => { S.settings.gameVoice = !S.settings.gameVoice; if (!S.settings.gameVoice) stopSpeech(); save(); draw(); });
+  $('.ghud').insertBefore(b, $('.ghud .target'));
+}
 function floatGame({ id, seconds = 45, rounds, big = false }) {
   const ga = $('#ga'); const st = { score: 0, t: seconds };
   G = { dead: false, raf: 0, timer: 0 };
   G.finish = () => endGame(id, st.score, 'points', S.settings.relaxedGames);
+  voiceToggle();
   let round = null, roundEnds = 0, floaters = [], lastSpawn = 0;
   const newRound = () => { round = rounds(); roundEnds = performance.now() + 15000; $('#gtarget').innerHTML = round.title; speak(round.say || round.title); floaters.forEach(f => f.el.remove()); floaters = []; };
   newRound();
@@ -2618,7 +3212,9 @@ function floatGame({ id, seconds = 45, rounds, big = false }) {
   function spawn() {
     const good = R.chance(0.45); const item = good ? R.pick(round.good) : R.pick(round.bad);
     const el = document.createElement('div'); el.className = 'floater';
-    el.innerHTML = `<div class="lan ${big || /^\p{Extended_Pictographic}/u.test(item) ? 'big' : ''}">${item}</div>`;
+    const m = /^(\p{Extended_Pictographic}\S*)\s+(.+)$/u.exec(item); const show = m ? m[1] : item, word = m ? m[2] : item;
+    el.innerHTML = `<div class="lan ${big || /^\p{Extended_Pictographic}/u.test(show) ? 'big' : ''}" aria-label="${esc(word)}">${show}</div>`;
+    if (S.settings.gameVoice) sayShort(word);
     ga.appendChild(el);
     const f = { el, good, x: 10 + Math.random() * (W() - 140), y: H() + 10, sp: (40 + Math.random() * 30) * (H() / 600) * (1 + st.score * 0.01), wob: Math.random() * 6, hit: false };
     el.addEventListener('pointerdown', e => {
@@ -2643,7 +3239,7 @@ function wordsGame() {
     id: 'words', rounds: () => {
       const kind = lv <= 2 ? R.pick(['rhyme', 'letter', 'sight']) : R.pick(['rhyme', 'sight', 'sight', 'letter']);
       if (kind === 'rhyme') { const fams = Object.keys(FAMILIES); const f = R.pick(fams); const [a, ...rest] = R.shuffle(FAMILIES[f]); return { title: `Words that rhyme with <span class="hl">${a}</span>`, say: `Tap the words that rhyme with ${a}`, good: rest, bad: fams.filter(x => x !== f).flatMap(x => FAMILIES[x]) }; }
-      if (kind === 'letter') { const letters = Object.keys(BEGIN); const L = R.pick(letters); return { title: `Pictures that start with <span class="hl">${L}</span>`, say: `Tap the pictures that start with ${L}`, good: BEGIN[L].map(x => x.split(' ')[0]), bad: letters.filter(x => x !== L).flatMap(x => BEGIN[x].map(y => y.split(' ')[0])) }; }
+      if (kind === 'letter') { const letters = Object.keys(BEGIN); const L = R.pick(letters); return { title: `Pictures that start with <span class="hl">${L}</span>`, say: `Tap the pictures that start with ${L}`, good: BEGIN[L], bad: letters.filter(x => x !== L).flatMap(x => BEGIN[x]) }; }
       const list = SIGHT[Math.min(4, Math.floor((lv - 1) / 2))]; const w = R.pick(list); return { title: `Find the word <span class="hl">${w}</span>`, say: `Tap every lantern that says ${w}`, good: [w], bad: R.sample(list.filter(x => x !== w), 12) };
     }
   });
@@ -2663,7 +3259,7 @@ function sumsGame() {
   });
 }
 function picnicGame() {
-  floatGame({ id: 'picnic', big: true, rounds: () => { const which = R.chance(0.6) ? 'everyday' : R.pick(['fruit', 'vegetable', 'grain', 'protein', 'dairy']); if (which === 'everyday') return { title: 'Catch the <span class="hl">everyday foods</span>', say: 'Tap the healthy everyday foods for the picnic!', good: FOODS_HT['everyday food'].map(x => x.split(' ')[0]), bad: FOODS_HT['sometimes treat'].map(x => x.split(' ')[0]) }; return { title: `Catch the <span class="hl">${which}s</span>`, say: `Tap the ${which}s`, good: FOOD_GROUPS[which].map(x => x.split(' ')[0]), bad: Object.keys(FOOD_GROUPS).filter(k => k !== which).flatMap(k => FOOD_GROUPS[k].map(x => x.split(' ')[0])).concat(FOODS_HT['sometimes treat'].map(x => x.split(' ')[0]).slice(0, 3)) }; } });
+  floatGame({ id: 'picnic', big: true, rounds: () => { const which = R.chance(0.6) ? 'everyday' : R.pick(['fruit', 'vegetable', 'grain', 'protein', 'dairy']); if (which === 'everyday') return { title: 'Catch the <span class="hl">everyday foods</span>', say: 'Tap the healthy everyday foods for the picnic!', good: FOODS_HT['everyday food'], bad: FOODS_HT['sometimes treat'] }; return { title: `Catch the <span class="hl">${which}s</span>`, say: `Tap the ${which}s`, good: FOOD_GROUPS[which], bad: Object.keys(FOOD_GROUPS).filter(k => k !== which).flatMap(k => FOOD_GROUPS[k]).concat(FOODS_HT['sometimes treat'].slice(0, 3)) }; } });
 }
 function sortGame() {
   const ga = $('#ga'); let score = 0, t = 60; G = { dead: false, raf: 0, timer: 0 };
@@ -2673,48 +3269,145 @@ function sortGame() {
   let set, item, bins, streak = 0;
   ga.insertAdjacentHTML('beforeend', '<div class="sortitem" id="si"></div><div class="sortbins" id="sb"></div>');
   function newSet() { set = R.pick(avail); bins = R.sample(Object.keys(set.groups), Math.min(4, Object.keys(set.groups).length)); $('#gtarget').textContent = set.name; $('#sb').style.gridTemplateColumns = `repeat(${bins.length},1fr)`; const icon = { ocean: '🌊', desert: '🏜️', forest: '🌲', 'polar (icy)': '🧊', jungle: '🌴', 'living thing': '🌱', 'nonliving thing': '🪨', solid: '🧱', liquid: '💧', gas: '💨', mammal: '🐾', bird: '🪶', fish: '🫧', reptile: '🦎', insect: '🐜', amphibian: '🐸' }; $('#sb').innerHTML = bins.map(b => `<button data-bin="${b}"><span>${icon[b] || '❓'}</span>${b}</button>`).join(''); speak(set.name); }
-  function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; }
+  function newItem() { const g = R.pick(bins); const it = R.pick(set.groups[g]); const [e, ...nm] = it.split(' '); item = { g }; $('#si').innerHTML = `<div class="bigemoji">${e}</div>${nm.join(' ')}`; if (S.settings.gameVoice) Timers.later(() => sayShort(nm.join(' ')), 600); }
   newSet(); newItem();
   $('#sb').addEventListener('click', e => { const b = e.target.closest('[data-bin]'); if (!b || !G || G.dead) return; if (b.dataset.bin === item.g) { score++; streak++; $('#gs').textContent = score; SFX.good(); if (streak % 6 === 0) newSet(); newItem(); } else { streak = 0; SFX.bad(); b.style.animation = 'shake .35s'; setTimeout(() => b.style.animation = '', 400); } });
   G.finish = () => endGame('sort', score, 'points', S.settings.relaxedGames);
+  voiceToggle();
   $('#gt').textContent = t;
   if (S.settings.relaxedGames) relaxedHud(G.finish);
   else G.timer = Timers.every(() => { if (isHidden()) return; t--; $('#gt').textContent = t; if (t <= 0) endGame('sort', score); }, 1000);
 }
+// ---------- Paint Studio: brush, fill, stamps, coloring pages, undo/redo, gallery, download ----------
+// Coloring pages are line art from /art (coloring_*.webp) or drawn in code. The lines sit on their own layer
+// (multiplied over the paint), so painting never covers them and Fill stops at them.
+const COLOR_PAGES = [
+  { id: 'blank', name: 'Blank', e: '⬜' },
+  { id: 'coloring_pip', name: 'Pip', e: '🦉', file: 'coloring_pip' },
+  { id: 'coloring_garden', name: 'Lantern garden', e: '🏮', file: 'coloring_garden' },
+  { id: 'coloring_cottage', name: 'Cozy cottage', e: '🏡', file: 'coloring_cottage' },
+  { id: 'draw_lantern', name: 'Lantern & stars', e: '⭐', draw: (x, w, h) => {
+    const cx = w / 2, cy = h * 0.55, r = Math.min(w, h) * 0.28;
+    x.beginPath(); x.ellipse(cx, cy, r * 0.8, r, 0, 0, 7); x.stroke();
+    for (const k of [-0.45, 0, 0.45]) { x.beginPath(); x.ellipse(cx, cy, r * 0.8 * Math.abs(k) + 1, r, 0, 0, 7); if (k) x.stroke(); }
+    x.strokeRect(cx - r * 0.35, cy - r - 18, r * 0.7, 18); x.strokeRect(cx - r * 0.35, cy + r, r * 0.7, 16);
+    x.beginPath(); x.moveTo(cx, cy - r - 18); x.lineTo(cx, 8); x.stroke();
+    const star = (sx, sy, sr) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? sr * 0.45 : sr; x.lineTo(sx + rr * Math.cos(a), sy + rr * Math.sin(a)); } x.closePath(); x.stroke(); };
+    star(w * 0.15, h * 0.2, 34); star(w * 0.85, h * 0.25, 28); star(w * 0.82, h * 0.8, 36); star(w * 0.17, h * 0.78, 26);
+    x.beginPath(); x.arc(w * 0.5 - r * 1.6, h * 0.12 + 30, 30, 0.6, 5.7); x.arc(w * 0.5 - r * 1.6 + 14, h * 0.12 + 26, 24, 5.4, 0.9, true); x.stroke();
+  } },
+  { id: 'draw_fish', name: 'Happy fish', e: '🐟', draw: (x, w, h) => {
+    const cx = w * 0.45, cy = h * 0.5, rx = w * 0.26, ry = h * 0.26;
+    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx + rx - 6, cy); x.lineTo(cx + rx + w * 0.16, cy - ry * 0.8); x.lineTo(cx + rx + w * 0.16, cy + ry * 0.8); x.closePath(); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.5, cy - ry * 0.25, 16, 0, 7); x.stroke();
+    x.beginPath(); x.arc(cx - rx * 0.62, cy + ry * 0.2, 22, 0.2, 1.6); x.stroke();
+    for (const k of [-0.1, 0.25, 0.6]) { x.beginPath(); x.moveTo(cx + rx * k, cy - ry * 0.95); x.quadraticCurveTo(cx + rx * k + 30, cy, cx + rx * k, cy + ry * 0.95); x.stroke(); }
+    for (const [bx, by, br] of [[0.12, 0.2, 18], [0.16, 0.38, 12], [0.1, 0.55, 22], [0.88, 0.12, 14]]) { x.beginPath(); x.arc(w * bx, h * by, br, 0, 7); x.stroke(); }
+    x.beginPath(); x.moveTo(0, h * 0.93); for (let k = 0; k <= 8; k++) x.quadraticCurveTo(w * (k + 0.5) / 8, h * 0.85, w * (k + 1) / 8, h * 0.93); x.stroke();
+  } },
+];
+const PAINT_HISTORY = 10;
 function paintGame() {
   const wrap = $('#paintwrap'); let secs = 180; G = { dead: false, raf: 0, timer: 0 };
-  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#ffffff'];
+  const cols = ['#2f2540', '#e3463c', '#f28b2c', '#f6d03f', '#4caf5a', '#3d7fd9', '#8b55c9', '#f28cc0', '#8a5a36', '#9fd8f5', '#b8e07a', '#ffffff'];
+  const colNames = ['black', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'sky blue', 'lime', 'white'];
   const stamps = ['⭐', '🌸', '❤️', '🦋', '🌙', '🍄', '☁️', '🐟'];
-  wrap.innerHTML = `<div class="row" style="justify-content:space-between"><span class="pill">⏱️ <span id="pt">3:00</span></span><div class="row"><button class="btn small ghost" data-tool="brush">🖌️ Brush</button><button class="btn small ghost" data-tool="stamp">🌸 Stamps</button><button class="btn small ghost" data-tool="erase">🧽 Eraser</button><select id="bsize"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select><button class="btn small rose" data-tool="clear">Clear</button><button class="btn small" data-tool="save">💾 Save</button></div></div>
-  <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}"></button>`).join('')}</div>
-  <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
-  <canvas class="paint" id="cv"></canvas>
-  ${S.gallery.length ? `<div class="sectionh">🖼️ My Gallery</div><div class="row">${S.gallery.map(g => `<img src="${g}" style="width:150px;border-radius:12px;box-shadow:var(--shadow);background:#fff">`).join('')}</div>` : ''}`;
-  const cv = $('#cv'); const ratio = window.devicePixelRatio || 1; const w = cv.clientWidth, h = Math.min(window.innerHeight * 0.58, w * 0.7);
-  cv.style.height = h + 'px'; cv.width = w * ratio; cv.height = h * ratio; const x = cv.getContext('2d'); x.scale(ratio, ratio); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
-  let col = cols[1], tool = 'brush', stamp = stamps[0], last = null;
+  const pages = COLOR_PAGES.filter(p => !p.file || ART_FILES.includes(p.file));
+  const toolBtn = (t, label) => `<button class="btn small ghost" data-tool="${t}" aria-pressed="${t === 'fill'}">${label}</button>`;
+  wrap.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><span class="pill">⏱️ <span id="pt">3:00</span></span>
+    <div class="row paintbar">${toolBtn('brush', '🖌️ Brush')}${toolBtn('fill', '🪣 Fill')}${toolBtn('stamp', '🌸 Stamps')}${toolBtn('erase', '🧽 Eraser')}
+    <select id="bsize" aria-label="Brush size"><option value="6">Thin</option><option value="14" selected>Medium</option><option value="30">Thick</option></select></div></div>
+    <div class="row paintbar" style="margin-top:6px"><button class="btn small ghost" data-act="pundo" aria-label="Undo">↩️ Undo</button><button class="btn small ghost" data-act="predo" aria-label="Redo">↪️ Redo</button>
+    <button class="btn small ghost" data-act="ppages">📄 Pages</button><button class="btn small rose" data-act="pclear">🗑️ Clear</button><button class="btn small" data-act="psave">💾 Save</button><button class="btn small ghost" data-act="pdown">⬇️ Download</button></div>
+    <div class="palette" id="pal">${cols.map((c, i) => `<button data-col="${c}" style="background:${c}" class="${i === 1 ? 'on' : ''}" aria-label="${colNames[i]}"></button>`).join('')}</div>
+    <div class="palette" id="stp" style="display:none">${stamps.map((s, i) => `<button data-st="${s}" style="background:#fff;font-size:24px" class="${i === 0 ? 'on' : ''}">${s}</button>`).join('')}</div>
+    <div class="paintstack"><canvas class="paint" id="cv"></canvas><canvas class="paint lines" id="lv" aria-hidden="true"></canvas></div>
+    <div id="gal"></div>`;
+  const cv = $('#cv'), lv = $('#lv'), ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = Math.round(Math.min(window.innerHeight * 0.58, w * 0.72));
+  for (const c of [cv, lv]) { c.style.height = h + 'px'; c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); }
+  const x = cv.getContext('2d', { willReadFrequently: true }), lx = lv.getContext('2d', { willReadFrequently: true });
+  x.scale(ratio, ratio); lx.scale(ratio, ratio); x.lineCap = x.lineJoin = 'round';
+  let col = cols[1], tool = 'fill', stamp = stamps[0], last = null, page = 'blank', mask = null, undo = [], redo = [];
+  const W = cv.width, H = cv.height;
+  const whiteOut = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); };
+  const snap = () => { undo.push(x.getImageData(0, 0, W, H)); if (undo.length > PAINT_HISTORY) undo.shift(); redo = []; };
+  const setPage = id => {
+    page = id; const p = pages.find(z => z.id === id) || pages[0];
+    lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); lx.restore(); mask = null;
+    const done = () => { const d = lx.getImageData(0, 0, W, H).data; mask = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) mask[k] = d[k * 4 + 3] > 60 && d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] < 300 ? 1 : 0; };
+    if (p.draw) { lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.strokeStyle = '#111'; lx.lineWidth = 6; lx.lineCap = lx.lineJoin = 'round'; p.draw(lx, w, h); done(); }
+    else if (p.file) { const im = new Image(); im.onload = () => { if (G.dead) return; const sc = Math.min(w / im.width, h / im.height); lx.fillStyle = '#fff'; lx.fillRect(0, 0, w, h); lx.drawImage(im, (w - im.width * sc) / 2, (h - im.height * sc) / 2, im.width * sc, im.height * sc); done(); }; im.src = `art/${p.file}.webp`; }
+  };
+  // Fill: spreads over pixels like the one tapped, stopping at coloring-page lines.
+  const fillAt = (px, py) => {
+    const sx = Math.floor(px * ratio), sy = Math.floor(py * ratio); if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+    if (mask && mask[sy * W + sx]) return;
+    const img = x.getImageData(0, 0, W, H), d = img.data, i0 = (sy * W + sx) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2];
+    const fr = parseInt(col.slice(1, 3), 16), fg = parseInt(col.slice(3, 5), 16), fb = parseInt(col.slice(5, 7), 16);
+    if (Math.abs(fr - r0) + Math.abs(fg - g0) + Math.abs(fb - b0) < 12) return;
+    const like = k => { if (mask && mask[k]) return false; const j = k * 4; return Math.abs(d[j] - r0) + Math.abs(d[j + 1] - g0) + Math.abs(d[j + 2] - b0) < 90; };
+    const seen = new Uint8Array(W * H), stack = [sy * W + sx];
+    while (stack.length) {
+      let k = stack.pop(); const yy = Math.floor(k / W); let xl = k - yy * W;
+      while (xl > 0 && !seen[k - 1] && like(k - 1)) { k--; xl--; }
+      let up = false, dn = false;
+      for (; xl < W && !seen[k] && like(k); k++, xl++) {
+        seen[k] = 1; const j = k * 4; d[j] = fr; d[j + 1] = fg; d[j + 2] = fb; d[j + 3] = 255;
+        if (yy > 0) { const u = k - W; if (!seen[u] && like(u)) { if (!up) { stack.push(u); up = true; } } else up = false; }
+        if (yy < H - 1) { const v = k + W; if (!seen[v] && like(v)) { if (!dn) { stack.push(v); dn = true; } } else dn = false; }
+      }
+    }
+    x.putImageData(img, 0, 0);
+  };
+  const composite = (outW) => { const sc = document.createElement('canvas'); sc.width = outW; sc.height = Math.round(outW * H / W); const c = sc.getContext('2d'); c.drawImage(cv, 0, 0, sc.width, sc.height); c.globalCompositeOperation = 'multiply'; c.drawImage(lv, 0, 0, sc.width, sc.height); return sc; };
+  const drawGallery = () => { $('#gal').innerHTML = S.gallery.length ? `<div class="sectionh">🖼️ My Gallery <small>(${S.gallery.length} of ${GALLERY_MAX})</small></div><div class="row">${S.gallery.map((g, k) => `<button class="galitem" data-gal="${k}" aria-label="Painting ${k + 1}"><img src="${g}" alt=""></button>`).join('')}</div>` : ''; };
+  const downloadURL = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const stamp_ = () => `lanternwood-painting-${today()}.png`;
+  whiteOut(); setPage('blank'); drawGallery();
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; } last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2, 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill(); });
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e); snap();
+    if (tool === 'fill') { fillAt(p[0], p[1]); SFX.pop(); last = null; return; }
+    if (tool === 'stamp') { x.font = `${(+$('#bsize').value) * 3 + 20}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(stamp, p[0], p[1]); SFX.pop(); last = null; return; }
+    last = p; x.beginPath(); x.arc(p[0], p[1], (+$('#bsize').value) / 2 * (tool === 'erase' ? 2 : 1), 0, 7); x.fillStyle = tool === 'erase' ? '#fff' : col; x.fill();
+  });
   cv.addEventListener('pointermove', e => { if (!last) return; const p = pos(e); x.strokeStyle = tool === 'erase' ? '#fff' : col; x.lineWidth = +$('#bsize').value * (tool === 'erase' ? 2 : 1); x.beginPath(); x.moveTo(...last); x.lineTo(...p); x.stroke(); last = p; });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => last = null));
+  const saveArt = () => { const url = composite(320).toDataURL('image/jpeg', 0.7); S.gallery.unshift(url); S.gallery = S.gallery.slice(0, GALLERY_MAX); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); drawGallery(); };
+  G.paint = { fillAt, setPage, saveArt, state: () => ({ undo: undo.length, redo: redo.length, page, tool }), pixel: (px, py) => Array.from(x.getImageData(Math.floor(px * ratio), Math.floor(py * ratio), 1, 1).data) };
   wrap.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.col) { col = b.dataset.col; tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; }
-    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); }
+    if (b.dataset.col) { col = b.dataset.col; if (tool === 'stamp' || tool === 'erase') tool = 'brush'; $('#pal').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('#stp').style.display = 'none'; $('#pal').style.display = ''; markTool(); speak(b.getAttribute('aria-label')); return; }
+    if (b.dataset.st) { stamp = b.dataset.st; $('#stp').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); return; }
+    if (b.dataset.gal !== undefined) {
+      const k = +b.dataset.gal, url = S.gallery[k]; if (!url) return;
+      return modal(`<img src="${url}" alt="Your painting" style="width:100%;border-radius:14px;background:#fff"><div class="row center" style="margin-top:10px"><button class="btn" data-m="down">⬇️ Download</button><button class="btn rose" data-m="del">🗑️ Remove</button><button class="btn ghost" data-m="x">Close</button></div>`, m => {
+        if (m === 'down') downloadURL(url, `lanternwood-painting-${k + 1}.jpg`);
+        if (m === 'del') { S.gallery.splice(k, 1); save(); drawGallery(); }
+      });
+    }
+    const act = b.dataset.act;
+    if (act === 'pundo' && undo.length) { redo.push(x.getImageData(0, 0, W, H)); x.putImageData(undo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'predo' && redo.length) { undo.push(x.getImageData(0, 0, W, H)); x.putImageData(redo.pop(), 0, 0); SFX.tap(); return; }
+    if (act === 'pclear') return modal('<div class="bigemoji">🗑️</div><h3>Clear your whole painting?</h3><div class="row center"><button class="btn ghost" data-m="no">Keep it</button><button class="btn rose" data-m="yes">Clear</button></div>', m => { if (m === 'yes') { snap(); whiteOut(); } });
+    if (act === 'psave') return saveArt();
+    if (act === 'pdown') return composite(Math.min(W, 1600)).toBlob(bl => { const u = URL.createObjectURL(bl); downloadURL(u, stamp_()); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png');
+    if (act === 'ppages') return modal(`<h3>📄 Pick a page</h3><div class="pagepick">${pages.map(p => `<button class="btn ghost" data-m="${p.id}">${p.e} ${esc(p.name)}</button>`).join('')}</div><p class="small muted">Picking a page starts a new painting. Undo brings the old one back.</p>`, m => { if (m && pages.some(p => p.id === m)) { snap(); whiteOut(); setPage(m); if (m !== 'blank') { tool = 'fill'; markTool(); } } });
     const tl = b.dataset.tool; if (!tl) return;
-    if (tl === 'clear') { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); return; }
-    if (tl === 'save') { const sc = document.createElement('canvas'); sc.width = 240; sc.height = Math.round(240 * h / w); sc.getContext('2d').drawImage(cv, 0, 0, sc.width, sc.height); S.gallery.unshift(sc.toDataURL('image/jpeg', 0.6)); S.gallery = S.gallery.slice(0, 6); save(); SFX.win(); toast('🖼️ Saved to your gallery!'); return; }
-    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : '';
+    tool = tl; $('#stp').style.display = tl === 'stamp' ? '' : 'none'; $('#pal').style.display = tl === 'stamp' ? 'none' : ''; markTool();
   });
+  const markTool = () => wrap.querySelectorAll('[data-tool]').forEach(z => z.setAttribute('aria-pressed', z.dataset.tool === tool));
   G.finish = () => { stopGame(); go('games'); };
   if (S.settings.relaxedGames) { const pt = $('#pt'); if (pt) pt.textContent = '∞'; }
-  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') wrap.querySelector('[data-tool=save]').click(); go('games'); }); } }, 1000);
+  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') saveArt(); go('games'); }); } }, 1000);
 }
 
 function thenGame() {
-  const OLD = ['🕯️', '🐴', '📜', '🪶', '⛵', '☎️', '📻', '🏺', '🪣', '🛞'], NEW = ['📱', '💻', '🚗', '✈️', '💡', '📺', '🚰', '🎮', '🚀', '🎧'];
-  const SYMS = ['🦅', '🗽', '🔔', '🇺🇸', '🏛️', '🎆'], NOTSYM = ['🍕', '🐧', '🎸', '🚲', '🌵', '🦒', '🍩', '⚽'];
-  const HELP = ['🧑‍🚒', '👮', '🧑‍⚕️', '🧑‍🏫', '🧑‍🌾', '🧑‍🍳', '🧑‍✈️'], NOTHELP = ['🦄', '🐉', '👻', '🤖', '🧚', '🦖'];
+  const OLD = ['🕯️ candle', '🐴 horse and wagon', '📜 scroll', '🪶 feather pen', '⛵ sailing ship', '☎️ old phone', '📻 old radio', '🏺 clay pot', '🪣 well bucket', '🛞 wagon wheel'], NEW = ['📱 cell phone', '💻 computer', '🚗 car', '✈️ airplane', '💡 light bulb', '📺 TV', '🚰 faucet', '🎮 video game', '🚀 rocket', '🎧 headphones'];
+  const SYMS = ['🦅 bald eagle', '🗽 Statue of Liberty', '🔔 Liberty Bell', '🇺🇸 flag', '🏛️ White House', '🎆 fireworks'], NOTSYM = ['🍕 pizza', '🐧 penguin', '🎸 guitar', '🚲 bike', '🌵 cactus', '🦒 giraffe', '🍩 donut', '⚽ soccer ball'];
+  const HELP = ['🧑‍🚒 firefighter', '👮 police officer', '🧑‍⚕️ doctor', '🧑‍🏫 teacher', '🧑‍🌾 farmer', '🧑‍🍳 chef', '🧑‍✈️ pilot'], NOTHELP = ['🦄 unicorn', '🐉 dragon', '👻 ghost', '🤖 robot', '🧚 fairy', '🦖 dinosaur'];
   const lv = hiLevel('history');
   floatGame({ id: 'then', big: true, rounds: () => {
     const k = R.pick(lv >= 5 ? ['old', 'new', 'sym', 'help'] : lv >= 3 ? ['old', 'new', 'help'] : ['old', 'new']);

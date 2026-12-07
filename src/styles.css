@@ -285,3 +285,38 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .qtext:focus,#ttext:focus{outline:none}
 .pipimg{object-fit:contain}.hero img.mascot{width:96px;height:96px}@media (max-width:560px){.hero img.mascot{width:70px;height:70px}}
 @media (max-width:560px){.teachhead{flex-wrap:wrap;justify-content:space-between}.teachhead .art{width:96px;height:96px}.teachhead .bubble{order:3;flex-basis:100%;font-size:18px}}
+.choice.gone{opacity:.35;text-decoration:line-through;filter:grayscale(1);pointer-events:none}
+/* Tap-to-build and set-the-clock */
+.buildslots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:62px;padding:10px;border-radius:18px;background:rgba(255,255,255,.55);border:3px dashed var(--line,#c9bfe6);margin:10px 0}
+.buildslots.right{border:3px solid var(--good)}.buildslots.wrong{border:3px solid var(--bad)}
+.buildslots .slot{display:inline-block;min-width:54px;height:48px;border-radius:12px;background:rgba(0,0,0,.06)}
+.buildslots.letters .slot{min-width:46px}
+.buildslots .arrow{font-weight:800;color:var(--ink2,#6a5d8f)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.tile{font:inherit;font-size:20px;font-weight:700;padding:10px 16px;min-height:52px;border-radius:14px;border:2px solid #b9a9e6;background:#fff;color:var(--ink,#2e2552);box-shadow:0 3px 0 #b9a9e6;cursor:pointer}
+.tile.letter{font-size:30px;min-width:52px;text-transform:lowercase}
+.tile:disabled{opacity:.3;box-shadow:none}.tile.placed{background:#fff6dc;border-color:#f4b740;box-shadow:0 3px 0 #e0a52c}
+.tile.reading{outline:4px solid var(--amber,#f4b740)}
+.clockctl{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.clockctl .cgroup{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);padding:8px 12px;border-radius:16px}
+.clockctl .cgroup span{font-weight:700;color:var(--ink2,#6a5d8f)}.clockctl .cgroup b{font-size:26px;min-width:40px;text-align:center}
+.clockctl .btn.small{font-size:26px;min-width:52px;min-height:52px}
+.numline{width:100%;max-width:420px;height:auto}
+/* Paint Studio */
+.paintstack{position:relative;margin-top:8px}
+.paintstack canvas.lines{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply}
+.paintbar{gap:6px;flex-wrap:wrap}.paintbar [aria-pressed=true]{background:var(--amber,#f4b740);color:#2e2552}
+.galitem{padding:0;border:0;background:#fff;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}.galitem img{width:140px;display:block;border-radius:12px}
+.pagepick{display:flex;flex-direction:column;gap:8px}
+/* Storybook and calm breathing */
+.storypage{position:relative;margin:10px 0;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#2e2552}
+.storypage img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.storyfallback{display:flex;justify-content:center;padding:30px}.storyfallback svg{width:160px;height:160px}
+.storynum{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.qcard.teach .bubble.reading{font-size:21px;line-height:1.45}
+.breathe{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}
+.blantern{font-size:70px;line-height:1;transition:transform 4s ease-in-out,filter 4s ease-in-out;transform:scale(1)}
+.blantern.in{transform:scale(1.9);filter:drop-shadow(0 0 24px #ffd36b)}.blantern.out{transform:scale(1)}
+.blantern.calm{transition:filter 4s ease-in-out}.blantern.in.calm{transform:none}
+.bword{font-size:24px;font-weight:800;min-height:34px}
+.buildslots{position:relative}.buildslots.right:after{content:"✓";position:absolute;top:4px;right:10px;font-size:22px;color:var(--good)}.buildslots.wrong:after{content:"✗";position:absolute;top:4px;right:10px;font-size:22px;color:var(--bad)}

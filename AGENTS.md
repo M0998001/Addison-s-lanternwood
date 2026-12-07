@@ -26,6 +26,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 |---|---|---|
 | `util.js` | RNG (seedable via `R.seed`), `MC`/`NUM` question builders, `validQuestion`, `buildLesson` | no |
 | `math.js` … `history.js` | Subject question generators, 10 levels each | no |
+| `explain.js` | Explanations (`FACT_WHY`, `GROUP_WHY`), Pip's level tips, the storybook text | no |
 | `catalog.js` | Subjects list, shop catalogs, stickers, trophies, ID lists | no |
 | `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
 | `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
@@ -74,12 +75,14 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 ## Teaching and skills (Phase 2)
 
 - Tag questions with `skill` and `hint` through `MC`/`NUM` options; add the skill to `SKILL_INFO` in `skills.js` with its level. Untagged questions count toward `<subj>.L<level>`.
-- Hints currently support `{kind:'add'|'sub'|'missing'}`, drawn by `lanternFrame` in `math.js`; `similarQ` makes "Try one like it" questions.
+- Math hints use `{kind:'add'|'sub'|'missing'}`, drawn by `lanternFrame` in `math.js`, with `similarQ` for practice. Every other multiple-choice question gets the generic hint (`hintRemoves`) and practice from `likeQ` (same generator, found via `q.gi`/`q.pool` set by `buildLesson`).
+- Every question needs an `explain`. Fact banks get theirs from `FACT_WHY` (keyed by the exact prompt) and sorting questions from `GROUP_WHY`, both in `explain.js`; generators set `explain` directly or via `withWhy`. A unit test fails if any generated question lacks one, so add the why when you add a question.
+- Question types: `mc` (`MC`), `num` (`NUM`), `order` (`ORDER`, tap-to-build tiles) and `clock` (`CLOCK`, set the hands). Practice and hints are multiple-choice only.
 - Only first, unassisted answers in real lessons count toward mastery. Teaching and practice never change scores, coins or mastery.
-- To add a teaching intro: add steps to `TEACH` and map levels in `TEACH_FOR` (`teach.js`).
+- Every level has an intro: custom ones in `TEACH`/`TEACH_FOR` (`teach.js`), otherwise built by `autoTeach` from `LEVEL_TIPS` (`explain.js`). Steps can be text, `example`, `tryGen` (optionally with `makeQ`), `storyPage`, `breathe` or the math `demo`/`tryMax` steps.
 
 ## Art
 
 - Illustrations live in `art/` as `.webp` (keep each under ~150 KB). `build.py` picks them up, ships them with the offline cache and exposes their names as `ART_FILES`. Code must always have a fallback when a file is missing (`artImg`).
-- Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners).
+- Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners), `story_1`…`story_4` (Reading 6 storybook), `coloring_pip`, `coloring_garden`, `coloring_cottage` (Paint Studio line art; `prepare_art.py` makes them pure black and white).
 - Art must be original: no existing characters, films or brands. The current set was made in ChatGPT (the owner prefers ChatGPT for new art); convert downloads with `python3 tools/prepare_art.py <file> <name> …`.

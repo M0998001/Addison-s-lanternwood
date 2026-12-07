@@ -174,6 +174,8 @@ SCREENS.parent = () => {
     <label>Daily game limit<br><select id="glimit">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${S.settings.gameLimit === m ? 'selected' : ''}>${m ? m + ' minutes of games' : 'No separate game limit'}</option>`).join('')}</select></label>
     <label>Pip's teaching intros<br><select id="teachmode"><option value="first" ${S.settings.teach === 'first' ? 'selected' : ''}>First time only</option><option value="always" ${S.settings.teach === 'always' ? 'selected' : ''}>Every time</option><option value="off" ${S.settings.teach === 'off' ? 'selected' : ''}>Off (button on the level page)</option></select></label>
     <label>Practice & review suggestions<br><select id="review">${[['on:1,3,7', 'On: review after 1, 3, 7 days'], ['on:2,5,14', 'On: review after 2, 5, 14 days'], ['on:1,2,4', 'On: review after 1, 2, 4 days'], ['off', 'Off']].map(([v, n]) => `<option value="${v}" ${(S.settings.reviewOn ? 'on:' + S.settings.reviewDays.join(',') : 'off') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Read the answers<br><select id="readans"><option value="all" ${S.settings.readAnswers !== 'smart' ? 'selected' : ''}>On every question</option><option value="smart" ${S.settings.readAnswers === 'smart' ? 'selected' : ''}>Skip where hearing them gives the answer away</option></select></label>
+    <label>💡 Hints<br><select id="hintsset"><option value="1" ${S.settings.hints ? 'selected' : ''}>Available</option><option value="0" ${!S.settings.hints ? 'selected' : ''}>Off (harder)</option></select></label>
     <label>Mini-games<br><select id="relaxed"><option value="0" ${!S.settings.relaxedGames ? 'selected' : ''}>Timed (best scores)</option><option value="1" ${S.settings.relaxedGames ? 'selected' : ''}>Relaxed, no timer (no best scores)</option></select></label>
     <div>Music, sounds, voice & calm mode<br><button class="btn small ghost" data-p="kidsettings">🎵 Open Settings</button></div>
   </div><div class="row" style="margin-top:14px"><button class="btn small" data-p="savesettings">Save settings</button></div></div>
@@ -215,6 +217,7 @@ HANDLERS.parent = t => {
     S.settings.gameLimit = +document.getElementById('glimit').value; S.settings.teach = document.getElementById('teachmode').value;
     const rv = document.getElementById('review').value; S.settings.reviewOn = rv !== 'off'; if (rv !== 'off') S.settings.reviewDays = rv.slice(3).split(',').map(Number);
     S.settings.relaxedGames = document.getElementById('relaxed').value === '1';
+    S.settings.readAnswers = document.getElementById('readans').value; S.settings.hints = document.getElementById('hintsset').value === '1';
     save(); toast('Saved ✓'); return render();
   }
   if (p === 'asgset') { S.assignment = { subj: document.getElementById('asgsubj').value, lvl: +document.getElementById('asglvl').value, set: Date.now(), doneDay: null }; save(); toast('Focus set ✓'); return render(); }

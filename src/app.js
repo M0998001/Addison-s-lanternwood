@@ -255,7 +255,8 @@ AFTER.home = () => {
 SCREENS.levels = ({ subj }) => {
   const s = SUBJ[subj], pr = S.prog[subj];
   const cards = s.levels.map((L, i) => { const n = i + 1, locked = n > pr.unlocked, best = pr.best[n]; return `<button class="card lvl ${locked ? 'locked' : ''}" data-lvl="${n}" ${locked ? 'data-locked="1"' : ''}>${lanternSVG(n, s.color, locked)}<span class="ln">${esc(L.title)}</span><span class="ld">${esc(L.desc)}</span>${best !== undefined ? `<span class="best">${best >= PASS ? '⭐' : ''} Best: ${best}/10</span>` : (locked ? '' : '<span class="best">New!</span>')}</button>`; }).join('');
-  const teachRow = s.levels.map((_, i) => i + 1).filter(n => teachIdFor(subj, n) && n <= pr.unlocked).map(n => `<button class="btn small ghost" data-teach="${n}">📖 Learn with Pip: ${esc(TEACH[teachIdFor(subj, n)].title)} (level ${n})</button>`).join('');
+  const top = Math.min(pr.unlocked, s.levels.length);
+  const teachRow = (teachIdFor(subj, top) ? `<button class="btn small ghost" data-teach="${top}">📖 Learn with Pip: ${esc(s.levels[top - 1].title)}</button>${top > 1 ? '<button class="btn small ghost" data-act="teachpick">📚 Other lessons with Pip</button>' : ''}` : '') + (subj === 'health' ? '<button class="btn small ghost" data-act="breatheopen">🌬️ Breathe with Pip</button>' : '');
   const banner = ART_FILES.includes('region_' + subj) ? `<div class="regionbanner"><img src="art/region_${subj}.webp" alt="" decoding="async"><span>${s.region}</span></div>` : '';
   return topbar(`${s.emoji} ${s.name}<small>Score 8 out of 10 to light the next lantern</small>`) + banner + (teachRow ? `<div class="row" style="margin-bottom:12px">${teachRow}</div>` : '') + `<div class="grid levels">${cards}</div>`;
 };
@@ -295,24 +296,75 @@ SCREENS.lesson = () => {
   if (q.type === 'mc') {
     const n = q.choices.length;
     const isNum = q.style === 'num';
-    const readBtn = q.readChoices !== false
+    const readBtn = canReadAnswers(q)
       ? `<button class="btn amber readans" data-act="readans" aria-label="Read the answers out loud">🔊 Read the answers</button>`
       : `<button class="btn ghost readans" disabled title="These answers would give it away if read out loud">🔇 Read these yourself</button>`;
-    body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-ch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions" id="acts">${readBtn}${q.hint ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+    const gone = (L.removed || [])[L.i];
+    body = `<div class="choices ${n === 3 ? 'n3' : ''}" role="group" aria-label="Answers">${q.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}${k === gone ? ' gone' : ''}" data-ch="${k}" aria-pressed="false"${k === gone ? ' disabled aria-label="Not this one"' : ''}>${c.label}</button>`).join('')}</div>
+    <div class="lessonactions" id="acts">${readBtn}${hasHint(q) ? hintBtn() : ''}<button class="btn checkbtn" data-act="check" disabled>✔ Check</button></div>`;
+  } else if (q.type === 'order') {
+    if (!L.built) L.built = [];
+    body = `<div id="build">${buildArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn amber readans" data-act="readtiles" aria-label="Read the tiles out loud">🔊 Read the tiles</button><button class="btn ghost" data-act="unbuild">↩️ Undo</button><button class="btn checkbtn" data-act="check" ${L.built.length === q.tiles.length ? '' : 'disabled'}>✔ Check</button></div>`;
+  } else if (q.type === 'clock') {
+    if (!L.clock) L.clock = q.start;
+    body = `<div id="clockset">${clockArea(q)}</div>
+    <div class="lessonactions" id="acts"><button class="btn checkbtn" data-act="check">✔ Check</button></div>`;
   } else {
-    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
+    body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint && S.settings.hints !== false ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
   return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
-  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
+  ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] && q.hint ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
+// Tap-to-build: tiles go into the slots in the order she taps them; tap a placed tile (or Undo) to take it back.
+function buildArea(q) {
+  const used = new Set(L.built), cls = `tile ${q.style === 'letters' ? 'letter' : ''}`;
+  const slots = q.tiles.map((_, k) => k < L.built.length ? `<button class="${cls} placed" data-unplace="${k}" aria-label="${esc(q.tiles[L.built[k]])}, tap to take back">${esc(q.tiles[L.built[k]])}</button>` : `<span class="slot" aria-hidden="true"></span>`).join(q.sep.includes('→') ? '<span class="arrow" aria-hidden="true">→</span>' : '');
+  return `<div class="buildslots ${q.style === 'letters' ? 'letters' : ''}" aria-label="Your answer">${slots}</div>
+  <div class="tiles" role="group" aria-label="Tiles">${q.tiles.map((t, k) => `<button class="${cls}" data-tile="${k}" ${used.has(k) || L.answered ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
+}
+function placeTile(k) {
+  const q = L.qs[L.i]; if (L.answered || L.built.includes(k)) return;
+  L.built.push(k); SFX.tap(); if (S.settings.gameVoice !== false) sayTile(q.tiles[k]);
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = L.built.length !== q.tiles.length;
+}
+function unplaceTile(pos) {
+  const q = L.qs[L.i]; if (L.answered || !L.built.length) return;
+  L.built.splice(pos == null ? L.built.length - 1 : pos, 1); SFX.tap();
+  $('#build').innerHTML = buildArea(q); $('[data-act=check]').disabled = true;
+}
+const sayTile = t => speak(t.length === 1 ? t.toUpperCase() : t);
+// Set-the-clock: − / + for the hour and the minutes, and a live clock face.
+function clockArea(q) {
+  const [h, m] = L.clock.split(':').map(Number);
+  return `<div class="visual">${clockSVG(h, m)}</div><div class="clockctl">
+    <div class="cgroup"><span>Hour</span><button class="btn small" data-clk="h-" aria-label="Hour back">−</button><b>${h}</b><button class="btn small" data-clk="h+" aria-label="Hour forward">+</button></div>
+    <div class="cgroup"><span>Minutes</span><button class="btn small" data-clk="m-" aria-label="Minutes back">−</button><b>${String(m).padStart(2, '0')}</b><button class="btn small" data-clk="m+" aria-label="Minutes forward">+</button></div></div>`;
+}
+function turnClock(dir) {
+  const q = L.qs[L.i]; if (L.answered) return;
+  let [h, m] = L.clock.split(':').map(Number);
+  if (dir[0] === 'h') h = dir[1] === '+' ? h % 12 + 1 : (h + 10) % 12 + 1;
+  else { m += dir[1] === '+' ? q.step : -q.step; if (m >= 60) { m = 0; h = h % 12 + 1; } if (m < 0) { m = 60 - q.step; h = (h + 10) % 12 + 1; } }
+  L.clock = fmtTime(h, m); SFX.tap(); $('#clockset').innerHTML = clockArea(q);
+}
 const hintBtn = () => `<button class="btn ghost" data-act="hint" aria-label="Show a hint">💡 Hint</button>`;
 function hintBox(q) { return `<div class="hintcard"><div class="hinttext">💡 ${esc(hintText(q.hint))}</div>${lanternFrame(q.hint)}<div class="center"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button></div></div>`; }
+// Math questions get a lantern picture; any other question with 3+ answers gets one wrong answer taken away.
+const hasHint = q => S.settings.hints !== false && (!!q.hint || (q.type === 'mc' && q.choices.length >= 3));
 function showHint() {
-  const q = L.qs[L.i]; if (!q.hint || L.answered) return;
-  L.hinted[L.i] = true; Store.saveLesson(L);
-  $('#hintbox').innerHTML = hintBox(q); speak(hintText(q.hint));
+  const q = L.qs[L.i]; if (!hasHint(q) || L.answered || L.hinted[L.i]) return;
+  L.hinted[L.i] = true;
+  if (q.hint) { Store.saveLesson(L); $('#hintbox').innerHTML = hintBox(q); return speak(hintText(q.hint)); }
+  const k = hintRemoves(q); (L.removed || (L.removed = []))[L.i] = k;
+  if (L.sel === k) { L.sel = null; const c = $('[data-act=check]'); if (c) c.disabled = true; }
+  Store.saveLesson(L);
+  const b = document.querySelector(`[data-ch="${k}"]`);
+  if (b) { b.classList.remove('sel'); b.classList.add('gone'); b.disabled = true; b.setAttribute('aria-label', 'Not this one'); }
+  const hb = $('[data-act=hint]'); if (hb) hb.disabled = true;
+  $('#hintbox').innerHTML = `<div class="hintcard"><div class="hinttext">💡 Pip took away one answer that isn't right. Think about the others!</div></div>`;
+  speak("Here's a hint. I took away one answer that isn't right.");
 }
 function hintCount(q) {
   const h = q.hint, els = [...document.querySelectorAll('#hintbox .ml, #practice .ml')].filter(e => !e.classList.contains('empty') && !e.classList.contains('gone'));
@@ -322,13 +374,23 @@ function hintCount(q) {
   speakLines(lines, null, { minMs: 500 });
 }
 // "Try one like it": a practice question after a mistake. Practice never changes the score or mastery.
+// Which generators made this lesson's questions: pool 0 is the level, then easier levels as fallbacks.
+function lessonPools() { const lv = SUBJECTS.find(s => s.key === L.subj).levels; return [lv[L.lvl - 1], ...lv.slice(0, L.lvl - 1).reverse()]; }
+function likeFor(q) { if (q.hint) return similarQ(q); const pool = lessonPools()[q.pool || 0]; return pool && q.gi != null ? likeQ(q, pool.gens()) : null; }
 function showPractice() {
-  const q = L.qs[L.i]; if (!q.hint || !L.answered) return;
-  L.practiceQ = similarQ(q); L.practiceSel = null;
-  const p = L.practiceQ;
+  const q = L.qs[L.i]; if (!L.answered) return;
+  const p = likeFor(q); if (!p) return;
+  L.practiceQ = p; L.practiceSel = null; L.practiceDone = false;
+  if (!q.hint) {
+    const isNum = p.style === 'num';
+    $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count)</div><div class="qtext reading" style="font-size:22px">${p.prompt}</div>${p.visual ? `<div class="visual">${p.visual}</div>` : ''}
+      <div class="choices ${p.choices.length === 3 ? 'n3' : ''}" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice ${isNum ? 'num' : ''}" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
+      <div class="lessonactions">${p.readChoices !== false || S.settings.readAnswers !== 'smart' ? '<button class="btn small amber" data-act="preadans">🔊 Read the answers</button>' : ''}<button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+    return speak(p.say);
+  }
   $('#practicebox').innerHTML = `<div class="hintcard" id="practice"><div class="hinttext">🔁 Practice (doesn't count): <b>${esc(p.prompt)}</b></div>${lanternFrame(p.hint)}
     <div class="choices n3" role="group" aria-label="Practice answers">${p.choices.map((c, k) => `<button class="choice num" data-pch="${k}" aria-pressed="false">${c.label}</button>`).join('')}</div>
-    <div class="lessonactions"><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
+    <div class="lessonactions"><button class="btn small amber" data-act="preadans">🔊 Read the answers</button><button class="btn small amber" data-act="hintcount">🔢 Count with me</button><button class="btn small checkbtn" data-act="pcheck" disabled>✔ Check</button></div><div id="pfb" aria-live="polite"></div></div>`;
   speak(p.say);
 }
 AFTER.lesson = () => { const q = L.qs[L.i]; focusMain('.qtext'); if (q.autoSay || S.settings.autoRead) Timers.later(() => speak(q.say, $('.speak')), 250); };
@@ -341,30 +403,40 @@ function answer(ok, chosenEl) {
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
+  } else if (q.type === 'order') {
+    document.querySelectorAll('#build button').forEach(b => b.disabled = true);
+    const sl = document.querySelector('.buildslots'); if (sl) sl.classList.add(ok ? 'right' : 'wrong');
+  } else if (q.type === 'clock') {
+    document.querySelectorAll('[data-clk]').forEach(b => b.disabled = true);
   } else { const nd = $('#nd'); nd.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; }
   const acts = $('#acts'); if (acts) acts.remove();
-  const nextBtn = `${!ok && q.hint ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
+  const nextBtn = `${!ok && (q.hint || (q.gi != null && q.type === 'mc')) ? '<div id="practicebox"><div class="center" style="margin-top:10px"><button class="btn ghost" data-act="trylike">🔁 Try one like it</button></div></div>' : ''}<div class="center" style="margin-top:12px"><button class="btn" data-act="next">${L.i + 1 < QCOUNT ? 'Next ➜' : 'See my score ➜'}</button></div>`;
   if (ok) {
     SFX.good(); const c = R.pick(CHEERS);
     fb.innerHTML = `<div class="feedback good"><span class="fe">🌟</span><b>${c}</b></div>${nextBtn}`;
   } else {
     SFX.bad();
-    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : esc(q.answer);
-    const showAns = q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
+    const ansLabel = q.type === 'mc' ? q.choices.find(c => c.value === q.answer).label : q.type === 'order' ? esc(q.answer.split('|').join(q.sep)) : esc(q.answer);
+    const showAns = q.type === 'order' || q.type === 'clock' ? `The answer is <b>${ansLabel}</b>.` : q.type === 'num' ? `The answer is <b>${esc(q.answer)}</b>.` : (q.style === 'swatch' || q.style === 'emoji') ? 'The right one has the green border.' : `The answer is <b>${stripTags(ansLabel)}</b>.`;
     fb.innerHTML = `<div class="feedback bad"><span class="fe">🦉</span><div>${R.pick(OOPS)} ${showAns} ${q.explain ? `<br>${esc(q.explain)}` : ''}</div></div>${nextBtn}`;
     if (q.explain) Timers.later(() => speak(R.pick(OOPS) + ' ' + q.explain), 400);
   }
 }
 // Tapping a choice only selects it; she can change her mind until she taps Check.
 function selectChoice(k) {
-  if (!L || L.answered) return;
+  if (!L || L.answered || (L.removed && L.removed[L.i] === k)) return;
   L.sel = k; SFX.tap();
   document.querySelectorAll('.choice').forEach((b, j) => { b.classList.toggle('sel', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
   const c = $('[data-act=check]'); if (c) c.disabled = false;
 }
 // Reads every choice in turn, lighting each one up as it is spoken. Stops on navigation like all speech.
+// Every text answer can be read aloud. A grown-up can choose 'smart' to skip question types where hearing
+// the answers gives them away (sight-word recognition, spelling choices, homophones…).
+const canReadAnswers = q => q.readChoices !== false || S.settings.readAnswers !== 'smart';
+// Reads a set of answer buttons in turn, lighting each one ("…or 12?").
+function readButtons(btns, texts, btn) { speakLines(texts.map((t, k) => ({ text: (k === texts.length - 1 && k > 0 ? 'or, ' : '') + t + '?', el: btns[k] })), btn); }
 function readAnswers(btn) {
-  const q = L && L.qs[L.i]; if (!q || q.type !== 'mc' || q.readChoices === false) return;
+  const q = L && L.qs[L.i]; if (!q || q.type !== 'mc' || !canReadAnswers(q)) return;
   const btns = [...document.querySelectorAll('.choice')];
   const lines = q.choices.map((c, k) => ({ text: (k === q.choices.length - 1 && k > 0 ? 'or, ' : '') + choiceSpeech(c) + '?', el: btns[k] }));
   speakLines(lines, btn);
@@ -372,7 +444,7 @@ function readAnswers(btn) {
 // Advances only from the question it was scheduled for, so a double tap or late timer can't skip one.
 function nextQ(id, at) {
   if (cur.screen !== 'lesson' || !L || L.id !== id || L.i !== at || !L.answered) return;
-  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
+  L.i++; L.answered = false; L.typed = ''; L.sel = null; L.built = null; L.clock = null; L.practiceQ = null; L.practiceDone = false; L.practiceSel = null;
   Store.saveLesson(L);
   if (L.i >= L.qs.length) finishLesson(); else { Timers.reset(); stopSpeech(); render(); }
 }
@@ -417,6 +489,11 @@ document.addEventListener('click', e => {
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
   if (t.dataset.teach && cur.screen === 'levels') return openTeach(cur.p.subj, +t.dataset.teach);
+  if (t.dataset.act === 'breatheopen' && cur.screen === 'levels') return go('breathe');
+  if (t.dataset.act === 'teachpick' && cur.screen === 'levels') {
+    const subj = cur.p.subj, s = SUBJ[subj], n = Math.min(S.prog[subj].unlocked, s.levels.length);
+    return modal(`<h3>📚 Learn with Pip</h3><div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto">${s.levels.slice(0, n).map((l, i) => `<button class="btn small ghost" data-m="${i + 1}">${i + 1}. ${esc(l.title)}</button>`).join('')}</div><div class="row center" style="margin-top:10px"><button class="btn ghost" data-m="x">Close</button></div>`, k => { if (k && k !== 'x' && cur.screen === 'levels') openTeach(subj, +k); });
+  }
   if (cur.screen === 'lesson' && L) {
     const q = L.qs[L.i];
     if (t.dataset.act === 'say') return speak(q.say, t);
@@ -425,16 +502,25 @@ document.addEventListener('click', e => {
     if (t.dataset.ch !== undefined && !L.answered) return selectChoice(+t.dataset.ch);
     if (t.dataset.act === 'check' && !L.answered && L.sel != null) { const k = L.sel; return answer(q.choices[k].value === q.answer, document.querySelector(`[data-ch="${k}"]`)); }
     if (t.dataset.act === 'readans') return readAnswers(t);
+    if (t.dataset.tile !== undefined) return placeTile(+t.dataset.tile);
+    if (t.dataset.unplace !== undefined) return unplaceTile(+t.dataset.unplace);
+    if (t.dataset.act === 'unbuild') return unplaceTile(null);
+    if (t.dataset.clk) return turnClock(t.dataset.clk);
+    if (t.dataset.act === 'readtiles' && q.type === 'order') { const bs = [...document.querySelectorAll('[data-tile]')]; return speakLines(q.tiles.map((x, k) => ({ text: x.length === 1 ? x.toUpperCase() : x, el: bs[k] })), t); }
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'order' && L.built.length === q.tiles.length) return answer(L.built.map(k => q.tiles[k]).join('|') === q.answer);
+    if (t.dataset.act === 'check' && !L.answered && q.type === 'clock') return answer(L.clock === q.answer);
     if (t.dataset.act === 'hint') return showHint();
     if (t.dataset.act === 'hintcount') return hintCount(L.practiceQ && $('#practice') ? L.practiceQ : q);
     if (t.dataset.act === 'trylike') return showPractice();
+    if (t.dataset.act === 'preadans' && L.practiceQ) return readButtons([...document.querySelectorAll('[data-pch]')], L.practiceQ.choices.map(choiceSpeech), t);
     if (t.dataset.pch !== undefined && L.practiceQ && !L.practiceDone) { L.practiceSel = +t.dataset.pch; document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.toggle('sel', j === L.practiceSel); b.setAttribute('aria-pressed', j === L.practiceSel); }); $('[data-act=pcheck]').disabled = false; SFX.tap(); return; }
     if (t.dataset.act === 'pcheck' && L.practiceQ && L.practiceSel != null && !L.practiceDone) {
       const p = L.practiceQ, ok = p.choices[L.practiceSel].value === p.answer; L.practiceDone = true;
       document.querySelectorAll('[data-pch]').forEach((b, j) => { b.classList.remove('sel'); b.disabled = true; if (p.choices[j].value === p.answer) b.classList.add('right'); else if (j === L.practiceSel) b.classList.add('wrong'); else b.classList.add('dim'); });
       $('[data-act=pcheck]').disabled = true;
-      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${esc(p.answer)}</b>. Let's count it.</div></div>`;
-      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); hintCount(p); }
+      const al = stripTags(p.choices.find(c => c.value === p.answer).label) || esc(p.answer);
+      $('#pfb').innerHTML = ok ? `<div class="feedback good"><span class="fe">🌟</span><b>You've got it!</b></div>` : `<div class="feedback bad"><span class="fe">🦉</span><div>The answer is <b>${al}</b>. ${p.hint ? "Let's count it." : esc(p.explain || '')}</div></div>`;
+      if (ok) { SFX.good(); speak("You've got it!"); } else { SFX.bad(); if (p.hint) hintCount(p); else if (p.explain) speak(p.explain); }
       return;
     }
     if (t.dataset.d && !L.answered) {
@@ -484,7 +570,7 @@ document.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(e.key) && q.type === 'mc' && !L.answered && +e.key <= q.choices.length) { selectChoice(+e.key - 1); e.preventDefault(); }
   else if (q.type === 'num' && /^[0-9]$/.test(e.key)) { const b = $(`[data-d="${e.key}"]`); if (b) b.click(); }
   else if (q.type === 'num' && e.key === 'Backspace') { const b = $('[data-d=del]'); if (b) b.click(); }
-  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'mc' ? $('[data-act=check]:not([disabled])') : $('[data-d=ok]')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'num' ? $('[data-d=ok]') : $('[data-act=check]:not([disabled])')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
   else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
 });
 function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }

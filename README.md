@@ -11,11 +11,12 @@ A cozy, magical learning game for a 1st grader, made for iPad and iPhone. It run
 - **Score 8/10 to unlock the next level.**
 - **Coins** for every finished lesson (more for passing and higher levels, +15 for a perfect score), plus **1 game ticket**.
 - **Prize Shop**: 6 mini-games (one per subject, each play uses a ticket), a pet to feed and dress up, a sticker book with trophies, and a village to build.
-- **Pip teaches** before new math skills (adding, levels 2–3), with 💡 hints, "Try one like it" practice and Pip's suggestions for practice and review.
+- **Pip teaches** every level (tips, a worked example, guided tries), plus a storybook and a breathing exercise. Every question has a 💡 hint, an explanation and "Try one like it" practice; Pip suggests practice and review.
+- **Activities:** multiple choice, number pad, tap-to-build tiles, set-the-clock, number-line hops, and a Paint Studio with coloring pages.
 - **Read-aloud** 🔊 on every question and its answers, background music, Calm mode and kid-friendly Settings.
 - **Grown-ups area** (press and hold ⚙️ on the home screen, then PIN): this week's learning vs game time, skills and mastery, Today's focus, level unlocks, time and game limits, printable report/CSV, coins and tickets, backups.
 
-See [GAME_DESIGN.md](GAME_DESIGN.md) for mechanics, economy and curriculum, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+See [GAME_DESIGN.md](GAME_DESIGN.md) for mechanics and economy, [CURRICULUM.md](CURRICULUM.md) for the level-by-level curriculum, and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Install on iPad / iPhone
 

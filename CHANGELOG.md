@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.3.0 — Phase 2 complete: teaching everywhere, new activities, read-aloud for every answer
+
+Prices, rewards and the 8/10 unlock rule are unchanged.
+
+### Added
+- **Read aloud everywhere:** every text answer can be read aloud by default, including questions that used to say "Read these yourself" (grown-ups can switch back to "smart" in the dashboard). Mini-games say each item's name as it appears; a 🔊/🔇 button in each game turns that off. Tap-to-build tiles have "Read the tiles" and say each tile as it's placed.
+- **Pip's intro for all 60 levels:** short teaching pages, a worked example from that level's own questions (with the answer explained), two guided tries, then the lesson. Math levels 2–3 keep their lantern-counting intros. The levels screen has "Learn with Pip" for the newest level and a list for earlier ones.
+- **Every question explains itself:** after a wrong answer Pip says why (all 295 fact questions, every sorting group and every generator; checked by a unit test).
+- **💡 Hint on every question:** math keeps the lantern picture; any other question with 3+ answers has one wrong answer taken away. Grown-ups can turn hints off. Hinted answers still count as assisted.
+- **🔁 Try one like it for every question type**, made by the same question maker, with its own explanation. Practice still never counts.
+- **New activities:** tap-to-build tiles (spell picture words, put words in order to make a sentence, life cycles, handwashing / crossing the street / brushing / bedtime routines, timelines, ordering numbers); set the clock with − / + buttons (half hours at math 5, five minutes at math 7); number-line hops (math 3).
+- **Storybook "Pip and the Lost Light"** in the Reading level 6 intro: four pages read aloud, then three questions.
+- **Breathe with Pip:** a calm breathing exercise (lantern grows as you breathe in, shrinks as you breathe out) in the Health level 5 intro and from the Health levels screen. Calm mode keeps the lantern still.
+- **Paint Studio:** 🪣 Fill, coloring pages (two drawn in code now, ChatGPT line art when added), undo/redo, "Clear your whole painting?" check, gallery of 12 with tap-to-download or remove, ⬇️ Download as PNG.
+- **CURRICULUM.md:** all 60 levels mapped to grade 1–3 standards, with a "needs adult review" note and content audit notes.
+
+### Changed
+- Two health questions reworded for clarity; word problems no longer say "1 berries".
+
+### Save format
+- New optional settings `readAnswers`, `gameVoice`, `hints`; `seenTeach` now also holds `auto:<subject>:<level>` intro IDs; the gallery keeps up to 12 pictures. Schema version stays 2. An older build keeps the first 6 gallery pictures and ignores the rest.
+- An unfinished lesson that contains a new tile or clock question is not resumed by an older build (it starts a fresh lesson instead).
+
+### Not done
+- Grown-up reward settings and multiple child profiles (P2-05 extras): they change the economy or the save format, so they need the owner's go-ahead first.
+- Content still needs a knowledgeable adult's review (see CURRICULUM.md).
+- Not tested on a real iPad or iPhone in this round; tests ran in desktop and mobile-sized Chromium.
+
 ## 1.2.0 — Phase 2 pilot: teach before testing, mastery and review, parent tools, accessibility
 
 A pilot of handoff Phase 2 on one skill (adding, math levels 2–3), as the handoff recommends. Prices and rewards are unchanged; the 8/10 unlock rule is unchanged.

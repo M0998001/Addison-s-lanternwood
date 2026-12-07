@@ -11,17 +11,31 @@ const EXERCISE = [['How much should kids your age sleep each night?', 'about 10 
 const DENTAL_GERMS = [['How many times a day should you brush your teeth?', '2 times', ['0 times', '10 times', 'once a week']], ['How long should you brush your teeth?', '2 minutes', ['2 seconds', '2 hours', 'no time']], ['Who helps keep your teeth healthy with checkups?', 'a dentist', ['a mail carrier', 'a pilot', 'a chef']], ['Germs can make you…', 'sick', ['taller', 'invisible', 'faster']], ['Why shouldn\'t you share cups when you\'re sick?', 'germs can spread', ['cups are heavy', 'cups get sad', 'water tastes bad']], ['What helps your body fight germs?', 'sleep, healthy food, and washing', ['candy', 'staying up late', 'skipping baths']], ['Sugary snacks can cause…', 'cavities', ['stronger teeth', 'taller bones', 'better eyesight']]];
 const FIRE_SUN_WATER = [['If your clothes catch fire, you should…', 'stop, drop, and roll', ['run fast', 'jump up and down', 'hide']], ['What does a smoke alarm do?', 'beeps loudly when there\'s smoke', ['makes popcorn', 'plays music', 'turns on lights']], ['In a fire, you should stay low because…', 'smoke rises up', ['the floor is warm', 'it\'s faster', 'to find toys']], ['What protects your skin from sunburn?', '🧴 sunscreen', ['🧈 butter', '🧂 salt', '🍯 honey']], ['When should you swim?', 'only with a grown-up watching', ['alone at night', 'when no one is around', 'in a storm']], ['Matches and lighters are…', 'only for grown-ups', ['toys', 'snacks', 'for drawing']], ['If you hear thunder while swimming, you should…', 'get out of the water', ['swim deeper', 'splash more', 'stay in']], ['Hot stoves should…', 'not be touched', ['be hugged', 'be played with', 'be climbed']]];
 const KIND = [['A new kid is sitting alone at lunch. What could you do?', 'invite them to sit with you', ['ignore them', 'laugh at them', 'take their lunch']], ['You and a friend both want the same toy. What is fair?', 'take turns', ['grab it', 'cry and yell', 'break it']], ['If you bump into someone by accident, you say…', '"I\'m sorry, are you okay?"', ['"Ha ha!"', 'nothing', '"Move!"']], ['Someone is being mean to a classmate. You should…', 'tell a teacher', ['join in', 'cheer', 'record it']], ['A good friend…', 'listens and shares', ['always bosses others', 'tells secrets to hurt', 'never helps']], ['When someone gives you a gift, you say…', '"Thank you!"', ['"I don\'t want it"', 'nothing', '"Give me more"']], ['How can you show you are a good listener?', 'look at the speaker and wait your turn', ['talk over them', 'walk away', 'cover your ears']]];
-const CHOICES = [['Which snack gives you the most energy for playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['How full should half your plate be with fruits and veggies?', 'half the plate', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
+const CHOICES = [['Which snack is the best fuel before playing?', '🍎 apple and 🧀 cheese', ['🍬 bag of candy', '🥤 soda', '🍭 lollipop']], ['Which is the healthiest breakfast?', '🥣 oatmeal with 🍓 fruit', ['🍩 donuts', '🍫 chocolate bar', '🥤 soda']], ['About how much of your plate should be fruits and veggies?', 'about half', ['none of it', 'just one pea', 'a tiny bit']], ['What\'s a healthy way to spend a sunny afternoon?', 'play outside', ['watch TV all day', 'stay in bed', 'eat candy all day']], ['When your body feels thirsty, drink…', 'water', ['syrup', 'soda', 'nothing']]];
 
 const HEALTH = [
-  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 5)] },
+  { title: 'Healthy Me', desc: 'Everyday foods and clean hands', gens: () => [W(() => classifyQ(FOODS_HT, g => g === 'everyday food' ? 'Which one is a healthy EVERYDAY food?' : 'Which one is a SOMETIMES treat?'), 5), W(() => factQ(HYGIENE), 4), W(() => routineQ(['washing your hands']), 1)] },
   { title: 'Food Groups', desc: 'Fruits, veggies, grains, protein, dairy', gens: () => [W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 5), W(() => classifyQ(FOOD_GROUPS, g => `Which one is a ${g.toUpperCase()}?`), 4), W(() => factQ(HYGIENE), 1)] },
   { title: 'My Amazing Body', desc: 'Body parts and what they do', gens: () => [W(() => factQ(BODY), 7), W(() => factQ(SENSES), 3)] },
-  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 8), W(() => factQ(HYGIENE), 2)] },
+  { title: 'Stay Safe', desc: 'Street, car, bike and stranger safety', gens: () => [W(() => factQ(SAFETY), 7), W(() => factQ(HYGIENE), 2), W(() => routineQ(['crossing the street']), 1)] },
   { title: 'Feelings', desc: 'Name feelings and calm down', gens: () => [W(feelingQ, 5), W(() => factQ(CALM), 5)] },
-  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 7), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
-  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 7), W(() => factQ(HYGIENE), 3)] },
+  { title: 'Move & Sleep', desc: 'Exercise, rest and water', gens: () => [W(() => factQ(EXERCISE), 6), W(() => routineQ(['getting ready for bed']), 1), W(() => groupOfQ(FOOD_GROUPS, (it, nm) => `Which food group is ${nm}?`), 3)] },
+  { title: 'Teeth & Germs', desc: 'Brushing, dentists, germ fighting', gens: () => [W(() => factQ(DENTAL_GERMS), 6), W(() => factQ(HYGIENE), 3), W(() => routineQ(['brushing your teeth', 'washing your hands']), 1)] },
   { title: 'Fire, Sun & Water', desc: 'Fire safety, sunscreen, swimming', gens: () => [W(() => factQ(FIRE_SUN_WATER), 8), W(() => factQ(SAFETY), 2)] },
   { title: 'Kind Friends', desc: 'Kindness and solving problems', gens: () => [W(() => factQ(KIND), 7), W(() => factQ(CALM), 2), W(feelingQ, 1)] },
   { title: 'Health Hero', desc: 'Healthy choices and body systems', gens: () => [W(() => factQ(CHOICES), 3), W(() => factQ(BODY), 2), W(() => factQ(EXERCISE), 1), W(() => factQ(DENTAL_GERMS), 1), W(() => factQ(FIRE_SUN_WATER), 1), W(() => factQ(KIND), 1), W(() => factQ(SAFETY), 1)] },
 ];
+
+feelingQ = withWhy(feelingQ, q => `Look at the eyes and mouth. This face looks ${q.answer}.`);
+
+// Put a healthy routine in order (tap-to-build).
+const ROUTINES = {
+  'washing your hands': ['wet your hands', 'add soap', 'scrub for 20 seconds', 'rinse', 'dry'],
+  'crossing the street': ['stop at the curb', 'look left', 'look right', 'look left again', 'walk across'],
+  'brushing your teeth': ['put on toothpaste', 'brush for 2 minutes', 'spit', 'rinse your brush'],
+  'getting ready for bed': ['take a bath', 'put on pajamas', 'brush your teeth', 'read a story', 'lights out'],
+};
+function routineQ(keys) {
+  const k = R.pick(keys), steps = ROUTINES[k];
+  return ORDER(`Put the steps for ${k} in order.`, steps, { sep: ' → ', explain: `For ${k}: ${steps.join(', then ')}.` });
+}

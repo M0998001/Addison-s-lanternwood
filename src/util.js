@@ -189,3 +189,26 @@ function likeQ(q, gens) {
 }
 // 💡 Hint for any multiple-choice question: rules out one wrong answer (needs 3+ choices).
 function hintRemoves(q) { const wrong = q.choices.map((c, k) => k).filter(k => q.choices[k].value !== q.answer); return q.choices.length >= 3 ? R.pick(wrong) : -1; }
+
+// ---- Voices ----
+// Ranks the device's speech voices so the most natural one is used automatically. Apple's downloadable
+// "Premium"/"Enhanced" voices and Edge's "Natural" voices sound far better than the defaults; Apple's
+// novelty and older Eloquence voices (Zarvox, Fred, Grandma…) are never picked.
+const NOVELTY_VOICES = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|Deranged|Hysterical|Pipe Organ)\b/i;
+const NICE_VOICES = /\b(Ava|Zoe|Samantha|Allison|Evan|Nicky|Susan|Joelle|Serena|Karen|Moira|Aria|Jenny|Ana|Libby|Sonia|Google US English)\b/i;
+function voiceQuality(v) {
+  const id = `${v.name} ${v.voiceURI || ''}`;
+  if (/premium/i.test(id)) return 'premium';
+  if (/enhanced|neural|natural/i.test(id)) return 'enhanced';
+  return 'standard';
+}
+function voiceScore(v, online = true) {
+  if (!v || !/^en/i.test(v.lang || '') || NOVELTY_VOICES.test(v.name || '')) return -1;
+  if (v.localService === false && !online) return -1;
+  let s = { premium: 100, enhanced: 80, standard: 0 }[voiceQuality(v)];
+  if (/^en[-_]US/i.test(v.lang)) s += 20; else if (/^en[-_](GB|AU|IE|CA|NZ)/i.test(v.lang)) s += 10;
+  if (NICE_VOICES.test(v.name)) s += 15;
+  if (/compact/i.test(v.voiceURI || '')) s -= 10;
+  return s;
+}
+const rankVoices = (voices, online = true) => voices.filter(v => voiceScore(v, online) >= 0).sort((a, b) => voiceScore(b, online) - voiceScore(a, online));

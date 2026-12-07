@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="lanternwood-version" content="1.3.0 (803e80972d)"><style>
+<meta name="lanternwood-version" content="1.3.1 (b583e5c441)"><style>
 :root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
@@ -343,7 +343,7 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
-const APP_VERSION = '1.3.0', BUILD_ID = '803e80972d', ART_FILES = ["coloring_cottage", "coloring_garden", "coloring_pip", "pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science", "story_1", "story_2", "story_3", "story_4"];
+const APP_VERSION = '1.3.1', BUILD_ID = 'b583e5c441', ART_FILES = ["coloring_cottage", "coloring_garden", "coloring_pip", "pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science", "story_1", "story_2", "story_3", "story_4"];
 // ---------- Utilities ----------
 // Random source is swappable so tests can run seeded, reproducible lessons.
 function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -535,6 +535,29 @@ function likeQ(q, gens) {
 }
 // 💡 Hint for any multiple-choice question: rules out one wrong answer (needs 3+ choices).
 function hintRemoves(q) { const wrong = q.choices.map((c, k) => k).filter(k => q.choices[k].value !== q.answer); return q.choices.length >= 3 ? R.pick(wrong) : -1; }
+
+// ---- Voices ----
+// Ranks the device's speech voices so the most natural one is used automatically. Apple's downloadable
+// "Premium"/"Enhanced" voices and Edge's "Natural" voices sound far better than the defaults; Apple's
+// novelty and older Eloquence voices (Zarvox, Fred, Grandma…) are never picked.
+const NOVELTY_VOICES = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|Deranged|Hysterical|Pipe Organ)\b/i;
+const NICE_VOICES = /\b(Ava|Zoe|Samantha|Allison|Evan|Nicky|Susan|Joelle|Serena|Karen|Moira|Aria|Jenny|Ana|Libby|Sonia|Google US English)\b/i;
+function voiceQuality(v) {
+  const id = `${v.name} ${v.voiceURI || ''}`;
+  if (/premium/i.test(id)) return 'premium';
+  if (/enhanced|neural|natural/i.test(id)) return 'enhanced';
+  return 'standard';
+}
+function voiceScore(v, online = true) {
+  if (!v || !/^en/i.test(v.lang || '') || NOVELTY_VOICES.test(v.name || '')) return -1;
+  if (v.localService === false && !online) return -1;
+  let s = { premium: 100, enhanced: 80, standard: 0 }[voiceQuality(v)];
+  if (/^en[-_]US/i.test(v.lang)) s += 20; else if (/^en[-_](GB|AU|IE|CA|NZ)/i.test(v.lang)) s += 10;
+  if (NICE_VOICES.test(v.name)) s += 15;
+  if (/compact/i.test(v.voiceURI || '')) s -= 10;
+  return s;
+}
+const rankVoices = (voices, online = true) => voices.filter(v => voiceScore(v, online) >= 0).sort((a, b) => voiceScore(b, online) - voiceScore(a, online));
 
 // ---------- MATH ----------
 const COUNT_EMOJI = ['🍎','⭐','🐞','🌸','🐟','🍓','🦋','🍄','🐸','🌙','🎈','🐢','🍪','🐝','🌼'];
@@ -2030,7 +2053,21 @@ const SFX = {
   pop() { tone(900 + Math.random() * 400, .08, 'sine', 0, .15); },
 };
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
-function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
+let bestVoice;
+function pickVoice() {
+  const vs = (() => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } })();
+  if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v && voiceScore(v, navigator.onLine !== false) >= 0) return v; }
+  if (bestVoice === undefined || !vs.includes(bestVoice)) bestVoice = rankVoices(vs, navigator.onLine !== false)[0] || null;
+  return bestVoice;
+}
+// One place to set up every utterance: the best voice, her speed, and a touch of extra pitch for the
+// plain voices only (it makes the natural voices sound worse).
+function utter(text) {
+  const u = new SpeechSynthesisUtterance(text), v = pickVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+  u.rate = S.settings.rate || 0.9; u.pitch = v && voiceQuality(v) !== 'standard' ? 1 : 1.08;
+  return u;
+}
 function speak(text, btn) {
   // Tapping a speaker button while it is talking stops it
   if (btn && btn.classList.contains('on')) { stopSpeech(); btn.classList.remove('on'); return; }
@@ -2038,13 +2075,13 @@ function speak(text, btn) {
   if ('speechSynthesis' in window) {
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      const u = utter(text);
       const tok = Timers.token; Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn && tok === Timers.token) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
       speechSynthesis.speak(u); return;
     } catch (e) { }
   }
 }
-if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { bestVoice = undefined; if (cur && cur.screen === 'settings') render(); }; speechSynthesis.getVoices(); }
 // Speaks lines one after another, lighting up each line's element while it is read.
 // A watchdog keeps it moving if a device never reports the end of an utterance (or has no voice).
 function speakLines(lines, btn, opts = {}) {
@@ -2065,7 +2102,7 @@ function speakLines(lines, btn, opts = {}) {
     Timers.later(next, 1500 + line.text.length * 110);
     try {
       if (!('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(stripTags(line.text)); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      const u = utter(stripTags(line.text));
       u.onend = u.onerror = next; speechSynthesis.speak(u);
     } catch (e) { }
   };
@@ -3113,7 +3150,11 @@ SCREENS.settings = () => {
   const seg = (attr, opts, curv) => `<div class="seg">${opts.map(([v, n]) => `<button data-${attr}="${v}" class="${String(curv) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const songs = Object.entries(TRACKS).filter(([id]) => id !== 'bounce').map(([id, t]) => `<button class="song ${st.track === id ? 'on' : ''}" data-song="${id}"><span>${t.e}</span>${t.name}</button>`).join('');
   const voices = enVoices();
-  const vsel = voices.length ? `<select id="voice"><option value="">Automatic</option>${voices.map(v => `<option value="${esc(v.name)}" ${st.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>` : '<span style="font-size:15px;color:var(--ink2)">Uses this device\'s voice</span>';
+  const online = navigator.onLine !== false, ranked = rankVoices(voices, online), using = (() => { try { return pickVoice(); } catch (e) { return null; } })();
+  const qLabel = v => ({ premium: '⭐ ', enhanced: '✨ ', standard: '' }[voiceQuality(v)]);
+  const vsel = ranked.length ? `<select id="voice" aria-label="Voice"><option value="">Automatic (best voice)</option>${ranked.map(v => `<option value="${esc(v.name)}" ${st.voice === v.name ? 'selected' : ''}>${qLabel(v)}${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>` : '<span style="font-size:15px;color:var(--ink2)">Uses this device\'s voice</span>';
+  const hasGood = ranked.some(v => voiceQuality(v) !== 'standard');
+  const vtip = `<p style="font-size:14px;color:var(--ink2);margin:6px 0 0">${using ? `Now using: <b>${esc(using.name)}</b>${voiceQuality(using) !== 'standard' ? ` (${voiceQuality(using)})` : ''}. ` : ''}${hasGood ? '⭐ and ✨ are the most natural voices.' : 'For a much more natural voice on iPad or iPhone, a grown-up can open the Settings app → Accessibility → Spoken Content → Voices → English and download an Enhanced or Premium voice (like Ava or Zoe). Lanternwood will use it automatically.'}</p>`;
   return topbar('🎵 Settings<small>Make Lanternwood just right</small>') + `
   <div class="set"><h3>🎶 Music</h3>
     <div class="setrow"><span class="lbl">Background music</span>${tog('music')}</div>
@@ -3133,6 +3174,7 @@ SCREENS.settings = () => {
     <div class="setrow"><span class="lbl">Read every question out loud automatically</span>${tog('autoRead')}</div>
     <div class="setrow"><span class="lbl">Talking speed</span>${seg('rate', [[0.75, '🐢 Slow'], [0.9, 'Normal'], [1.05, '🐇 Quick']], st.rate)}</div>
     <div class="setrow"><span class="lbl">Voice</span>${vsel}<button class="btn small amber" data-s="testvoice">🔊 Test</button></div>
+    ${vtip}
   </div>
   <div class="set"><h3>👨‍👩‍👧 Grown-ups</h3>
     <div class="setrow"><span class="lbl">Progress, levels, time limits and coins (PIN needed)</span><button class="btn small ghost" data-go="pin">⚙️ Grown-up settings</button></div>
@@ -3190,7 +3232,7 @@ function relaxedHud(finish) {
 // Mini-games read each lantern aloud as it appears (🔊 in the corner turns it off/on).
 function sayShort(text) {
   if (!('speechSynthesis' in window)) return;
-  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.rate = Math.min(1.2, (S.settings.rate || 0.9) + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = utter(t); u.rate = Math.min(1.2, u.rate + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
 }
 function voiceToggle() {
   const b = document.createElement('button'); b.className = 'iconbtn gvoice'; b.setAttribute('data-act', 'gvoice');

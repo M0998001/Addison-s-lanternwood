@@ -38,7 +38,21 @@ const SFX = {
   pop() { tone(900 + Math.random() * 400, .08, 'sine', 0, .15); },
 };
 function enVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
-function pickVoice() { const vs = speechSynthesis.getVoices(); if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v) return v; } return vs.find(v => /Samantha|Ava|Allison|Karen|Moira|Serena|Google US English/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); }
+let bestVoice;
+function pickVoice() {
+  const vs = (() => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } })();
+  if (S.settings.voice) { const v = vs.find(v => v.name === S.settings.voice); if (v && voiceScore(v, navigator.onLine !== false) >= 0) return v; }
+  if (bestVoice === undefined || !vs.includes(bestVoice)) bestVoice = rankVoices(vs, navigator.onLine !== false)[0] || null;
+  return bestVoice;
+}
+// One place to set up every utterance: the best voice, her speed, and a touch of extra pitch for the
+// plain voices only (it makes the natural voices sound worse).
+function utter(text) {
+  const u = new SpeechSynthesisUtterance(text), v = pickVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+  u.rate = S.settings.rate || 0.9; u.pitch = v && voiceQuality(v) !== 'standard' ? 1 : 1.08;
+  return u;
+}
 function speak(text, btn) {
   // Tapping a speaker button while it is talking stops it
   if (btn && btn.classList.contains('on')) { stopSpeech(); btn.classList.remove('on'); return; }
@@ -46,13 +60,13 @@ function speak(text, btn) {
   if ('speechSynthesis' in window) {
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      const u = utter(text);
       const tok = Timers.token; Music.duck(true); u.onend = u.onerror = () => { Music.duck(false); if (btn && tok === Timers.token) btn.classList.remove('on'); }; if (btn) btn.classList.add('on');
       speechSynthesis.speak(u); return;
     } catch (e) { }
   }
 }
-if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { }; speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = () => { bestVoice = undefined; if (cur && cur.screen === 'settings') render(); }; speechSynthesis.getVoices(); }
 // Speaks lines one after another, lighting up each line's element while it is read.
 // A watchdog keeps it moving if a device never reports the end of an utterance (or has no voice).
 function speakLines(lines, btn, opts = {}) {
@@ -73,7 +87,7 @@ function speakLines(lines, btn, opts = {}) {
     Timers.later(next, 1500 + line.text.length * 110);
     try {
       if (!('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(stripTags(line.text)); const v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = S.settings.rate || 0.9; u.pitch = 1.08;
+      const u = utter(stripTags(line.text));
       u.onend = u.onerror = next; speechSynthesis.speak(u);
     } catch (e) { }
   };

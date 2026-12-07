@@ -57,9 +57,11 @@ def test_rapid_taps_and_navigation_never_skip_or_double_reward(make_app):
     q = a.q()
     if q['t'] == 'mc':
         k = q['c'].index(q['a']); a.page.dblclick(f'[data-ch="{k}"]'); a.page.click('[data-act=check]')
-    else:
+    elif q['t'] == 'num':
         for d in q['a']: a.page.click(f'[data-d="{d}"]')
         a.page.click('[data-d=ok]'); a.page.click('[data-d=ok]')
+    else:
+        a.answer(True, wait=False); a.js("document.querySelector('[data-act=check]') && document.querySelector('[data-act=check]').click()")
     for _ in range(4): a.js("document.querySelector('[data-act=next]') && document.querySelector('[data-act=next]').click()")
     assert a.js('L.i') == 1, 'one answer = one step, however many taps'
     # answer then leave before tapping Next: nothing late acts on the next screen

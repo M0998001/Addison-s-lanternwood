@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <!-- Privacy: the page may only load its own files. No fonts, analytics or other third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="lanternwood-version" content="1.3.0 (b708ac87aa)"><style>
+<meta name="lanternwood-version" content="1.3.0 (803e80972d)"><style>
 :root{--font:ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Nunito','Trebuchet MS',system-ui,sans-serif;
   --ink:#2f2540; --ink2:#5a4870; --paper:#fff7e8; --paper2:#fbecd2; --moss:#5f8f5a; --moss2:#86b47a;
   --amber:#f4b942; --amber2:#ffd57a; --rose:#e9839b; --sky1:#232a57; --sky2:#5b4b8a; --sky3:#c9789a; --sky4:#f3b38e;
@@ -343,7 +343,7 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 <svg id="bgstars" aria-hidden="true"></svg>
 <div id="app"></div>
 <script>
-const APP_VERSION = '1.3.0', BUILD_ID = 'b708ac87aa', ART_FILES = ["pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science"];
+const APP_VERSION = '1.3.0', BUILD_ID = '803e80972d', ART_FILES = ["coloring_cottage", "coloring_garden", "coloring_pip", "pip_cheer", "pip_count", "pip_hello", "region_art", "region_health", "region_history", "region_math", "region_reading", "region_science", "story_1", "story_2", "story_3", "story_4"];
 // ---------- Utilities ----------
 // Random source is swappable so tests can run seeded, reproducible lessons.
 function mulberry32(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

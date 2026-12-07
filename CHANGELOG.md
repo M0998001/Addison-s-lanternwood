@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 — A more natural voice
+
+- Pip now picks the most natural English voice on the device automatically: Apple's downloadable Premium and Enhanced voices (and Edge's Natural voices when online) come first, then the nicer standard voices. Novelty voices (Zarvox, Fred, Grandma…) and non-English voices are never used.
+- Natural voices are spoken at their normal pitch (raising the pitch made them sound worse); plain voices keep the slightly higher pitch.
+- Settings shows which voice is in use, marks the best voices with ⭐/✨, and explains how to download a better voice on iPad or iPhone (Settings → Accessibility → Spoken Content → Voices).
+- Mini-games use the same voice settings as lessons.
+
 ## 1.3.0 — Phase 2 complete: teaching everywhere, new activities, read-aloud for every answer
 
 Prices, rewards and the 8/10 unlock rule are unchanged.

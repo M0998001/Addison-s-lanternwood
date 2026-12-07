@@ -5,7 +5,11 @@ SCREENS.settings = () => {
   const seg = (attr, opts, curv) => `<div class="seg">${opts.map(([v, n]) => `<button data-${attr}="${v}" class="${String(curv) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const songs = Object.entries(TRACKS).filter(([id]) => id !== 'bounce').map(([id, t]) => `<button class="song ${st.track === id ? 'on' : ''}" data-song="${id}"><span>${t.e}</span>${t.name}</button>`).join('');
   const voices = enVoices();
-  const vsel = voices.length ? `<select id="voice"><option value="">Automatic</option>${voices.map(v => `<option value="${esc(v.name)}" ${st.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>` : '<span style="font-size:15px;color:var(--ink2)">Uses this device\'s voice</span>';
+  const online = navigator.onLine !== false, ranked = rankVoices(voices, online), using = (() => { try { return pickVoice(); } catch (e) { return null; } })();
+  const qLabel = v => ({ premium: '⭐ ', enhanced: '✨ ', standard: '' }[voiceQuality(v)]);
+  const vsel = ranked.length ? `<select id="voice" aria-label="Voice"><option value="">Automatic (best voice)</option>${ranked.map(v => `<option value="${esc(v.name)}" ${st.voice === v.name ? 'selected' : ''}>${qLabel(v)}${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>` : '<span style="font-size:15px;color:var(--ink2)">Uses this device\'s voice</span>';
+  const hasGood = ranked.some(v => voiceQuality(v) !== 'standard');
+  const vtip = `<p style="font-size:14px;color:var(--ink2);margin:6px 0 0">${using ? `Now using: <b>${esc(using.name)}</b>${voiceQuality(using) !== 'standard' ? ` (${voiceQuality(using)})` : ''}. ` : ''}${hasGood ? '⭐ and ✨ are the most natural voices.' : 'For a much more natural voice on iPad or iPhone, a grown-up can open the Settings app → Accessibility → Spoken Content → Voices → English and download an Enhanced or Premium voice (like Ava or Zoe). Lanternwood will use it automatically.'}</p>`;
   return topbar('🎵 Settings<small>Make Lanternwood just right</small>') + `
   <div class="set"><h3>🎶 Music</h3>
     <div class="setrow"><span class="lbl">Background music</span>${tog('music')}</div>
@@ -25,6 +29,7 @@ SCREENS.settings = () => {
     <div class="setrow"><span class="lbl">Read every question out loud automatically</span>${tog('autoRead')}</div>
     <div class="setrow"><span class="lbl">Talking speed</span>${seg('rate', [[0.75, '🐢 Slow'], [0.9, 'Normal'], [1.05, '🐇 Quick']], st.rate)}</div>
     <div class="setrow"><span class="lbl">Voice</span>${vsel}<button class="btn small amber" data-s="testvoice">🔊 Test</button></div>
+    ${vtip}
   </div>
   <div class="set"><h3>👨‍👩‍👧 Grown-ups</h3>
     <div class="setrow"><span class="lbl">Progress, levels, time limits and coins (PIN needed)</span><button class="btn small ghost" data-go="pin">⚙️ Grown-up settings</button></div>

@@ -29,7 +29,7 @@ function relaxedHud(finish) {
 // Mini-games read each lantern aloud as it appears (🔊 in the corner turns it off/on).
 function sayShort(text) {
   if (!('speechSynthesis' in window)) return;
-  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) u.voice = v; u.rate = Math.min(1.2, (S.settings.rate || 0.9) + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+  try { const t = String(text).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus '); const u = utter(t); u.rate = Math.min(1.2, u.rate + 0.1); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
 }
 function voiceToggle() {
   const b = document.createElement('button'); b.className = 'iconbtn gvoice'; b.setAttribute('data-act', 'gvoice');

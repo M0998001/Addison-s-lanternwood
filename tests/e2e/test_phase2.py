@@ -296,3 +296,25 @@ def test_game_voice_toggle_and_named_items(make_app):
     a.page.click('.gvoice'); assert a.js('S.settings.gameVoice') is False
     a.page.click('.gvoice'); assert a.js('S.settings.gameVoice') is True
     assert a.errors == []
+
+FAKE_VOICES = """
+(() => { const vs = [['Fred','en-US','Fred'],['Samantha','en-US','com.apple.voice.compact.en-US.Samantha'],['Ava (Premium)','en-US','com.apple.voice.premium.en-US.Ava'],['Thomas','fr-FR','Thomas']]
+  .map(([name, lang, voiceURI]) => ({ name, lang, voiceURI, localService: true, default: false }));
+  const said = window.__said = [];
+  window.SpeechSynthesisUtterance = function (text) { this.text = text; };  // real ones only accept real voices
+  Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => vs, speak: u => { said.push({ text: u.text, voice: u.voice && u.voice.name, pitch: u.pitch }); setTimeout(() => u.onend && u.onend(), 5); }, cancel() {}, speaking: false, onvoiceschanged: null } });
+})();
+"""
+
+def test_best_voice_is_picked_and_shown(make_app):
+    a = make_app(init_script=FAKE_VOICES).open()
+    a.js("speak('Hello there')")
+    said = a.js('window.__said')[-1]
+    assert said['voice'] == 'Ava (Premium)' and said['pitch'] == 1
+    a.js("go('settings')")
+    assert 'Now using: Ava (Premium)' in a.page.inner_text('body')
+    opts = a.js("[...document.querySelectorAll('#voice option')].map(o => o.textContent)")
+    assert not any('Fred' in o or 'Thomas' in o for o in opts) and opts[1].startswith('⭐')
+    a.page.select_option('#voice', 'Samantha')
+    a.js("speak('Hi')"); assert a.js('window.__said')[-1]['voice'] == 'Samantha'
+    assert a.errors == []

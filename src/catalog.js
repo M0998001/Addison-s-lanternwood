@@ -43,12 +43,17 @@ PET_ACC.push(
   { id: 'stardust', slot: 'aura', e: '⭐', name: 'Star Dust', price: 175, boutique: true }, { id: 'firefly', slot: 'aura', e: '🟡', name: 'Firefly Aura', price: 180, boutique: true },
   { id: 'moonglow', slot: 'aura', e: '🌙', name: 'Moon Glow', price: 200, boutique: true }, { id: 'snowsparkle', slot: 'aura', e: '❄️', name: 'Snow Sparkle', price: 200, boutique: true },
   { id: 'rainbowaura', slot: 'aura', e: '🌈', name: 'Rainbow Aura', price: 250, boutique: true }, { id: 'crystalaura', slot: 'aura', e: '💎', name: 'Crystal Aura', price: 400, boutique: true },
+  // Adventure rewards: found on Mochi's adventures, never sold
+  { id: 'petalaura', slot: 'aura', e: '🌼', name: 'Meadow Petals', price: 0, reward: true }, { id: 'lilycap', slot: 'head', e: '🪷', name: 'Lily Pad Hat', price: 0, reward: true },
+  { id: 'starcrown', slot: 'head', e: '🌟', name: 'Starlight Crown', price: 0, reward: true },
 );
+PET_COLORS.push({ id: 'aqua', name: 'Waterfall Aqua', c: '#bff0ee', d: '#7fd0cb', price: 0, reward: true });
 // Toys (reusable; used when playing) and furniture (placed in Mochi's room). The pinecone is free.
 const MOCHI_TOYS = [{ id: 'pinecone', e: '🌰', name: 'Pinecone', price: 0 }, { id: 'ball', e: '⚽', name: 'Bouncy Ball', price: 40, img: 'props/ball' }, { id: 'wand', e: '🫧', name: 'Bubble Wand', price: 45 }, { id: 'teddy', e: '🧸', name: 'Teddy', price: 60 },
   { id: 'puzzle', e: '🧩', name: 'Puzzle Box', price: 80 }, { id: 'kite', e: '🪁', name: 'Kite', price: 90 }, { id: 'drum', e: '🥁', name: 'Drum', price: 100 }, { id: 'train', e: '🚂', name: 'Toy Train', price: 150 }, { id: 'carousel', e: '🎠', name: 'Carousel', price: 350 }];
 const MOCHI_FURNITURE = [{ id: 'plant', e: '🪴', name: 'Plant', price: 40 }, { id: 'mirror', e: '🪞', name: 'Mirror', price: 60 }, { id: 'lamp', e: '🏮', name: 'Lantern Lamp', price: 75 }, { id: 'bed', e: '🛏️', name: 'Cozy Bed', price: 100 },
-  { id: 'bookshelf', e: '📚', name: 'Bookshelf', price: 100 }, { id: 'sofa', e: '🛋️', name: 'Sofa', price: 150 }, { id: 'fountain', e: '⛲', name: 'Fountain', price: 250 }, { id: 'playhouse', e: '🏠', name: 'Playhouse', price: 500 }];
+  { id: 'bookshelf', e: '📚', name: 'Bookshelf', price: 100 }, { id: 'sofa', e: '🛋️', name: 'Sofa', price: 150 }, { id: 'fountain', e: '⛲', name: 'Fountain', price: 250 }, { id: 'playhouse', e: '🏠', name: 'Playhouse', price: 500 },
+  { id: 'mushlamp', e: '🍄', name: 'Mushroom Lamp', price: 0, reward: true }];
 // Spots in the room where furniture can go (percent of the 800×480 scene).
 const ROOM_SLOTS = [{ id: 'floorL', name: 'Left corner', x: 12, y: 74, size: 15 }, { id: 'floorR', name: 'Right corner', x: 88, y: 74, size: 15 }, { id: 'wallL', name: 'Left wall', x: 22, y: 30, size: 11 }, { id: 'wallR', name: 'Right wall', x: 78, y: 30, size: 11 }];
 const VILLAGE = [

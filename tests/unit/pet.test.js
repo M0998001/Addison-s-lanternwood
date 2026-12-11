@@ -216,3 +216,42 @@ test('garden: grows by watering, never by time; picking frees the spot', () => {
   for (const st of ['sprout', 'bud', 'bloom']) { assert.ok(G.waterFlower(s, 0)); assert.strictEqual(G.gardenStage(s.pet.garden[0]), st); }
   assert.ok(!G.waterFlower(s, 0)); assert.ok(G.pickFlower(s, 0)); assert.strictEqual(s.pet.garden[0], null); assert.strictEqual(s.pet.picked, 1);
 });
+
+// ---------- Phase 3 ----------
+const passLevels = (s, n) => { let k = 0; for (const subj of G.SUBJECT_KEYS) for (let l = 1; l <= 10 && k < n; l++, k++) s.prog[subj].best[l] = 8; };
+test('companions join at a subject\'s level-10 pass (old saves too) and only earned ones can visit', () => {
+  const s = G.freshState(); assert.deepStrictEqual(clone(G.companionsEarned(s)), []);
+  assert.ok(!G.setCompanion(s, 'ember'));
+  s.prog.math.best[10] = 7; assert.strictEqual(G.companionsEarned(s).length, 0, 'needs a passing score');
+  s.prog.math.best[10] = 9; assert.deepStrictEqual(clone(G.companionsEarned(s).map(c => c.id)), ['ember']);
+  assert.ok(G.setCompanion(s, 'ember')); assert.ok(G.setCompanion(s, null)); assert.strictEqual(s.pet.companion, null);
+  assert.strictEqual(new Set(G.MOCHI_COMPANIONS.map(c => c.subj)).size, 6);
+  const v1 = JSON.parse(LEGACY.rich), old = G.loadFromRaw(LEGACY.rich).state;
+  assert.strictEqual(G.companionsEarned(old).length, Object.values(v1.prog).filter(p => (p.best[10] || 0) >= 8).length);
+});
+test('adventures: unlock by lanterns lit; first clear gives the find and +30 XP once; replays give nothing', () => {
+  assert.deepStrictEqual(clone(G.ADVENTURES.map(a => [a.id, a.need])), [['mushroom', 1], ['caverns', 3], ['falls', 5], ['meadow', 8], ['lake', 12], ['ruins', 18], ['secretgarden', 24], ['starlight', 36]]);
+  const s = G.freshState();
+  assert.ok(!G.claimAdventure(s, 'mushroom').ok, 'locked at 0 lanterns'); assert.ok(!G.claimAdventure(s, 'atlantis').ok);
+  passLevels(s, 36); assert.strictEqual(G.lanternsLit(s), 36);
+  const coins = s.coins, tickets = s.tickets;
+  for (const a of G.ADVENTURES) {
+    const r = G.claimAdventure(s, a.id); assert.ok(r.ok && r.first && r.xp === 30 && r.reward && r.reward.name, a.id);
+    const again = G.claimAdventure(s, a.id); assert.ok(again.ok && !again.first && again.xp === 0, `${a.id} replay`);
+  }
+  assert.strictEqual(s.pet.xp, 8 * 30); assert.strictEqual(s.coins, coins); assert.strictEqual(s.tickets, tickets);
+  assert.ok(s.owned.furniture.includes('mushlamp') && s.owned.colors.includes('aqua') && s.owned.acc.includes('starcrown') && s.owned.acc.includes('lilycap') && s.owned.acc.includes('petalaura'));
+  assert.deepStrictEqual(clone(s.pet.relics), ['gem', 'vase']);
+  assert.ok(G.flowersAvailable(s).some(f => f.id === 'moonflower'));
+  assert.ok(G.syncScrapbook(s, '2026-12-11').filter(id => id.startsWith('quest:')).length === 8);
+  const back = G.loadFromRaw(JSON.stringify(s)).state; assert.deepStrictEqual(clone(back.pet.quests), clone(s.pet.quests));
+  assert.strictEqual(G.claimAdventure(back, 'mushroom').xp, 0, 'reload does not reset claims');
+});
+test('adventure finds can\'t be bought, and the moonflower needs the Secret Garden', () => {
+  const s = G.freshState(); s.coins = 9999;
+  for (const [k, id] of [['acc', 'starcrown'], ['acc', 'lilycap'], ['acc', 'petalaura'], ['furniture', 'mushlamp']]) assert.deepStrictEqual(clone(G.buyMochiItem(s, k, id)), { ok: false, error: 'unknown' });
+  assert.strictEqual(s.coins, 9999);
+  assert.ok(!G.plantFlower(s, 0, 'moonflower')); s.pet.quests.push('secretgarden'); assert.ok(G.plantFlower(s, 0, 'moonflower'));
+  const bad = clone(s); bad.pet.quests = ['mushroom', 'moon']; bad.pet.relics = ['gem', 'crown']; bad.pet.companion = 'dragon';
+  const n = G.normalize(bad).state; assert.deepStrictEqual(clone(n.pet.quests), ['mushroom']); assert.deepStrictEqual(clone(n.pet.relics), ['gem']); assert.strictEqual(n.pet.companion, null);
+});

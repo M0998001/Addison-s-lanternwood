@@ -7,7 +7,7 @@ SCREENS.shop = () => {
   if (shopTab === 'games') items = GAMES.map(g => card('g:' + g.id, g.e, g.name, `${SUBJ[g.subj].emoji} ${g.desc}`, g.price, S.owned.games.includes(g.id))).join('');
   if (shopTab === 'pet') {
     items = `<button class="card treat" data-go="pet" data-mview2="boutique" style="grid-column:1/-1"><span class="te">🛍️</span>Mochi's Boutique<small>Food, clothes, toys, furniture and magic</small></button>` + PET_FOOD.filter(f => !f.boutique).map(f => card('f:' + f.id, f.e, f.name, `A yummy snack for ${esc(S.pet.name)}. You have ${S.inv.food[f.id] || 0}.`, f.price, false)).join('')
-      + PET_ACC.filter(a => !a.boutique).map(a => card('a:' + a.id, a.e, a.name, `Something to wear (${a.slot}).`, a.price, S.owned.acc.includes(a.id))).join('')
+      + PET_ACC.filter(a => !a.boutique && !a.reward).map(a => card('a:' + a.id, a.e, a.name, `Something to wear (${a.slot}).`, a.price, S.owned.acc.includes(a.id))).join('')
       + PET_COLORS.filter(c => c.price).map(c => card('c:' + c.id, `<svg width="60" height="60"><circle cx="30" cy="30" r="26" fill="${c.c}" stroke="${c.d}" stroke-width="4"/></svg>`, c.name + ' Fur', 'A new color for your pet!', c.price, S.owned.colors.includes(c.id))).join('');
   }
   if (shopTab === 'stickers') { const have = Object.keys(S.stickers).length; items = card('s:pack', '🎁', 'Mystery Sticker', `Get a surprise sticker for your book! (${have}/${STICKERS.length} collected)`, STICKER_PACK, false); }

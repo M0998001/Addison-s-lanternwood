@@ -137,7 +137,7 @@ const MOCHI_WEAR_SVG = {
 // buying something permanent twice. Food is the only thing you can buy more than once.
 function mochiItem(kind, id) { return ({ food: PET_FOOD, acc: PET_ACC, toy: MOCHI_TOYS, furniture: MOCHI_FURNITURE }[kind] || []).find(x => x.id === id) || null; }
 function buyMochiItem(state, kind, id) {
-  const it = mochiItem(kind, id); if (!it) return { ok: false, error: 'unknown' };
+  const it = mochiItem(kind, id); if (!it || it.reward) return { ok: false, error: 'unknown' }; // adventure finds can't be bought
   const own = { acc: state.owned.acc, toy: state.owned.toys, furniture: state.owned.furniture }[kind];
   if (own && own.includes(id)) return { ok: false, error: 'owned' };
   if (!spendCoins(state, it.price)) return { ok: false, error: 'coins' };
@@ -176,15 +176,16 @@ const passedLevel = (state, subj, lvl) => (state.prog[subj] && state.prog[subj].
 const abilitiesEarned = state => SUBJECT_KEYS.filter(k => passedLevel(state, k, 5));
 // Scrapbook milestones are IDs only; captions are made when shown, so nothing free-form is stored.
 const FORM_IDS = () => PET_FORMS.map(f => f.id);
-function milestoneIds() { return ['meet', 'outfit', 'perfect', ...FORM_IDS().slice(1).map(f => 'form:' + f), ...SUBJECT_KEYS.map(k => 'ability:' + k), ...SUBJECT_KEYS.map(k => 'mastery:' + k)]; }
+function milestoneIds() { return ['meet', 'outfit', 'perfect', ...FORM_IDS().slice(1).map(f => 'form:' + f), ...SUBJECT_KEYS.map(k => 'ability:' + k), ...SUBJECT_KEYS.map(k => 'mastery:' + k), ...ADVENTURES.map(a => 'quest:' + a.id)]; }
 function milestoneInfo(id, petName = 'Mochi') {
   const [kind, x] = id.split(':');
   if (kind === 'meet') return { e: '🌱', caption: `The day you and ${petName} became friends` };
   if (kind === 'outfit') return { e: '👒', caption: `${petName}'s first outfit` };
   if (kind === 'perfect') return { e: '⭐', caption: 'Your first perfect lesson' };
   if (kind === 'form') { const f = PET_FORMS.find(z => z.id === x); return { e: '🌟', caption: `${petName} grew into ${f.name}` }; }
+  if (kind === 'quest') { const a = ADVENTURES.find(z => z.id === x); return { e: a.e, caption: `Adventure: ${petName} explored ${a.name}` }; }
   if (kind === 'ability') return { e: MOCHI_ABILITIES[x].e, caption: `${petName} learned ${MOCHI_ABILITIES[x].name}` };
-  const s = SUBJECTS.find(z => z.key === x); return { e: '🏆', caption: `You mastered ${s.name}: all 10 lanterns lit` };
+  const s = SUBJECTS.find(z => z.key === x), c = MOCHI_COMPANIONS.find(z => z.subj === x); return { e: '🏆', caption: `You mastered ${s.name}, and ${c.name} the ${c.kind} became your friend` };
 }
 // Records every milestone that has happened and isn't in the book yet. Returns the new IDs.
 function syncScrapbook(state, day, { met = false } = {}) {
@@ -196,14 +197,16 @@ function syncScrapbook(state, day, { met = false } = {}) {
   unlockedForms(p.xp).slice(1).forEach(f => add('form:' + f.id));
   abilitiesEarned(state).forEach(k => add('ability:' + k));
   SUBJECT_KEYS.filter(k => passedLevel(state, k, 10)).forEach(k => add('mastery:' + k));
+  p.quests.forEach(q => add('quest:' + q));
   return added;
 }
 // Garden: plant a free flower in a plot, water it, and it grows one step per watering (never by time).
-const GARDEN_FLOWERS = [{ id: 'tulip', e: '🌷', name: 'Tulip' }, { id: 'sunflower', e: '🌻', name: 'Sunflower' }, { id: 'rose', e: '🌹', name: 'Rose' }, { id: 'daisy', e: '🌼', name: 'Daisy' }, { id: 'hibiscus', e: '🌺', name: 'Hibiscus' }, { id: 'blossom', e: '🌸', name: 'Blossom' }];
+const GARDEN_FLOWERS = [{ id: 'moonflower', e: '🪻', name: 'Moonflower', reward: true }, { id: 'tulip', e: '🌷', name: 'Tulip' }, { id: 'sunflower', e: '🌻', name: 'Sunflower' }, { id: 'rose', e: '🌹', name: 'Rose' }, { id: 'daisy', e: '🌼', name: 'Daisy' }, { id: 'hibiscus', e: '🌺', name: 'Hibiscus' }, { id: 'blossom', e: '🌸', name: 'Blossom' }];
 const GARDEN_PLOTS = 6, GARDEN_GROW = 3; // 3 waterings: seed → sprout → bud → bloom
 const gardenStage = plot => !plot ? 'empty' : plot.w >= GARDEN_GROW ? 'bloom' : ['seed', 'sprout', 'bud'][plot.w];
+const flowersAvailable = state => GARDEN_FLOWERS.filter(f => !f.reward || state.pet.quests.includes('secretgarden'));
 function plantFlower(state, i, flower) {
-  if (!(i >= 0 && i < GARDEN_PLOTS) || !GARDEN_FLOWERS.some(f => f.id === flower)) return false;
+  if (!(i >= 0 && i < GARDEN_PLOTS) || !flowersAvailable(state).some(f => f.id === flower)) return false;
   if (state.pet.garden[i]) return false; state.pet.garden[i] = { f: flower, w: 0 }; return true;
 }
 function waterFlower(state, i) { const pl = state.pet.garden[i]; if (!pl || pl.w >= GARDEN_GROW) return false; pl.w++; return true; }
@@ -212,3 +215,43 @@ function pickFlower(state, i) { const pl = state.pet.garden[i]; if (!pl || pl.w 
 const PHOTO_MAX = 12, PHOTO_BYTES = 120000;
 const validPhoto = u => typeof u === 'string' && u.length <= PHOTO_BYTES && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
 function addPhoto(state, url) { if (!validPhoto(url)) return false; state.pet.photos.unshift(url); state.pet.photos = state.pet.photos.slice(0, PHOTO_MAX); return true; }
+
+// ---------- Phase 3: companions and adventures (no DOM) ----------
+// Companions join when a subject's level 10 is passed (old saves count). Optional friends: no care, no meters.
+const MOCHI_COMPANIONS = [
+  { id: 'blossom', subj: 'reading', name: 'Blossom', kind: 'flower fox' }, { id: 'ember', subj: 'math', name: 'Ember', kind: 'baby dragon' },
+  { id: 'nimbus', subj: 'science', name: 'Nimbus', kind: 'cloud sprite' }, { id: 'prism', subj: 'art', name: 'Prism', kind: 'rainbow unicorn' },
+  { id: 'luna', subj: 'health', name: 'Luna', kind: 'moon bunny' }, { id: 'twinkle', subj: 'history', name: 'Twinkle', kind: 'star owl' },
+];
+const companionsEarned = state => MOCHI_COMPANIONS.filter(c => passedLevel(state, c.subj, 10));
+function setCompanion(state, id) { if (id === null) { state.pet.companion = null; return true; } if (!companionsEarned(state).some(c => c.id === id)) return false; state.pet.companion = id; return true; }
+// Adventures unlock by lanterns lit (levels passed). Each has an untimed puzzle with no lesson questions,
+// a fixed first-clear find and +30 friendship XP once; replaying is free play.
+const ADVENTURES = [
+  { id: 'mushroom', name: 'Mushroom Forest', e: '🍄', need: 1, bg: 'region_reading', puzzle: 'find', look: '🍄', decoys: ['🌿', '🍂', '🪨', '🌱', '🌳'], reward: { kind: 'furniture', id: 'mushlamp' }, intro: 'Mushrooms are hiding! Can you find 3?' },
+  { id: 'caverns', name: 'Crystal Caverns', e: '💎', need: 3, bg: 'region_math', puzzle: 'sequence', icons: ['🔷', '🔶', '💜', '💚'], reward: { kind: 'relic', id: 'gem' }, intro: 'The crystals glow in a pattern. Tap them in the same order!' },
+  { id: 'falls', name: 'Rainbow Falls', e: '🌈', need: 5, bg: 'region_art', puzzle: 'pairs', icons: ['🌈', '🐠', '🌺'], reward: { kind: 'color', id: 'aqua' }, intro: 'Find the matching pairs by the waterfall.' },
+  { id: 'meadow', name: 'Butterfly Meadow', e: '🦋', need: 8, bg: 'region_health', puzzle: 'find', look: '🦋', decoys: ['🌼', '🌸', '🌿', '🐝', '🍀'], reward: { kind: 'acc', id: 'petalaura' }, intro: 'Butterflies are playing hide-and-seek. Find 3!' },
+  { id: 'lake', name: 'Moonlight Lake', e: '🌙', need: 12, bg: 'region_science', puzzle: 'pairs', icons: ['🐸', '🪷', '🌙', '🐟'], reward: { kind: 'acc', id: 'lilycap' }, intro: 'Match the pairs by the moonlit lake.' },
+  { id: 'ruins', name: 'Ancient Ruins', e: '🏛️', need: 18, bg: 'region_history', puzzle: 'sequence', icons: ['🏺', '🗿', '📜', '🪙'], steps: 4, reward: { kind: 'relic', id: 'vase' }, intro: 'Old stones glow in a pattern. Repeat it to open the door!' },
+  { id: 'secretgarden', name: 'Secret Garden', e: '🌸', need: 24, bg: 'mochi/rooms/garden', puzzle: 'path', look: '🗝️', decoys: ['🌷', '🌹', '🍃', '🌻', '🐞'], reward: { kind: 'flower', id: 'moonflower' }, intro: 'Two paths! Pick one, then find the hidden keys.' },
+  { id: 'starlight', name: 'Starlight Mountain', e: '⭐', need: 36, bg: null, puzzle: 'path', look: '⭐', decoys: ['☁️', '🌙', '🪨', '❄️', '🌲'], reward: { kind: 'acc', id: 'starcrown' }, intro: 'Two trails to the top! Pick one, then catch 3 falling stars.' },
+];
+const MOCHI_RELICS = { gem: { e: '💎', name: 'Glow Gem' }, vase: { e: '🏺', name: 'Ancient Vase' } };
+const adventureOpen = (state, a) => lanternsLit(state) >= a.need;
+function rewardInfo(r) {
+  if (r.kind === 'relic') return MOCHI_RELICS[r.id];
+  if (r.kind === 'flower') { const f = GARDEN_FLOWERS.find(x => x.id === r.id); return { e: f.e, name: f.name + ' seeds' }; }
+  if (r.kind === 'color') { const c = PET_COLORS.find(x => x.id === r.id); return { e: '🎨', name: c.name + ' fur' }; }
+  return mochiItem(r.kind, r.id);
+}
+// Finishing an adventure. The first time gives the find and +30 XP; after that it's free play (nothing extra).
+function claimAdventure(state, id) {
+  const a = ADVENTURES.find(z => z.id === id); if (!a || !adventureOpen(state, a)) return { ok: false };
+  const p = state.pet; if (p.quests.includes(id)) return { ok: true, first: false, xp: 0 };
+  p.quests.push(id);
+  const r = a.reward, own = { acc: state.owned.acc, furniture: state.owned.furniture, color: state.owned.colors, relic: p.relics }[r.kind];
+  if (own && !own.includes(r.id)) own.push(r.id);
+  const xp = addPetXp(state, PET_XP.quest);
+  return { ok: true, first: true, xp: xp.xp, reward: rewardInfo(r), newForm: xp.newForm };
+}

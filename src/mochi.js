@@ -8,16 +8,16 @@ const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kit
 const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
 const CARE_SAY = { cuddle: ['I love cuddles!', 'You make me so happy!', "I'm so happy you're here!"], feed: ['Yum, yum!', 'Thank you, that was tasty!'], wash: ['Bubbles! So sparkly!'], brush: ['Ooh, so fluffy!'], play: ['Wheee! That was fun!', 'Again, again!'], rest: ['Sweet dreams!'] };
 const SLOT_NAMES = { head: '👒 Head', face: '👓 Face', neck: '🧣 Neck', body: '🧥 Outfit', wings: '🪽 Wings', friend: '🦋 Buddy', aura: '✨ Magic' };
-const AURA_PARTS = { petalaura: '🌼', sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
+const AURA_PARTS = { bubbleaura: '🫧', heartaura: '💗', leafaura: '🍁', petalaura: '🌼', sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
 const hasMochiArt = () => typeof MOCHI_ART === 'object' && !!MOCHI_ART['stage-1-idle'];
 
 // Mochi with clothes, in a given mood. Falls back to the original drawing if the art pack is missing.
 function mochiFigure(p, mood = 'idle', cls = '') {
   if (!hasMochiArt()) return `<div class="mfig ${cls}">${petSVG(p, '', { pose: mood === 'sleep' ? 'sleep' : mood === 'eat' ? 'eat' : mood === 'happy' || mood === 'cuddle' ? 'joy' : null })}</div>`;
   const stage = formStage(currentForm(p)), w = p.wear, acc = id => id && PET_ACC.find(a => a.id === id);
-  const draw = slot => { const a = acc(w[slot]); if (!a) return ''; if (MOCHI_WEAR_SVG[a.id]) return MOCHI_WEAR_SVG[a.id];
-    const [x, y] = { head: [160, 62], face: [160, 158], neck: [160, 212], friend: [268, 96] }[slot] || [160, 160];
-    return `<text x="${x}" y="${y}" font-size="${{ head: 70, face: 84, neck: 52, friend: 50 }[slot] || 50}" text-anchor="middle" dominant-baseline="middle">${a.e}</text>`; };
+  const draw = slot => { const a = acc(w[slot]); if (!a) return ''; if (MOCHI_WEAR_SVG[a.id]) return MOCHI_WEAR_SVG[a.id]; if (wearArt(a, ART_FILES)) return wearImageSvg(a);
+    const [x, y] = { head: [160, 62], face: [160, 158], neck: [160, 212], friend: [268, 96], body: [160, 236], wings: [160, 140] }[slot] || [160, 160];
+    return `<text x="${x}" y="${y}" font-size="${{ head: 70, face: 84, neck: 52, friend: 50, body: 64, wings: 150 }[slot] || 50}" text-anchor="middle" dominant-baseline="middle">${a.e}</text>`; };
   const back = w.wings ? `<svg class="mlayer" viewBox="0 0 320 320" aria-hidden="true">${draw('wings')}</svg>` : '';
   const front = ['body', 'neck', 'face', 'head', 'friend'].map(draw).join('');
   const aura = acc(w.aura);
@@ -253,7 +253,7 @@ function useMagic(subj) {
 function figureSvgString(p, mood) {
   // One self-contained SVG of Mochi with clothes (no aura sparkles), for drawing into the photo.
   const html = mochiFigure(p, mood), parts = [...html.matchAll(/<svg[^>]*viewBox="0 0 320 320"[^>]*>([\s\S]*?)<\/svg>/g)].map(m => m[1]);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">${parts.join('').replace(/<image [^>]*\/>/g, '')}</svg>`; // art images are drawn separately
 }
 function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
 async function takePhoto() {
@@ -264,8 +264,13 @@ async function takePhoto() {
     x.fillStyle = '#d9e9d9'; x.fillRect(0, 0, W, H);
     try { x.drawImage(await loadImg(`art/mochi/rooms/${room}.svg`), 0, 0, W, H); } catch (e) { }
     if (room === 'bedroom') { x.textAlign = 'center'; x.textBaseline = 'middle'; for (const sl of ROOM_SLOTS) { const f = p.room[sl.id] && MOCHI_FURNITURE.find(z => z.id === p.room[sl.id]); if (f) { x.font = `${sl.size * W / 100}px serif`; x.fillText(f.e, sl.x * W / 100, sl.y * H / 100); } } }
+    const s = H * 0.72, ox = (W - s) / 2, oy = H * 0.96 - s, k = s / 320;
+    const artWorn = PET_SLOTS.map(sl => p.wear[sl] && PET_ACC.find(a => a.id === p.wear[sl])).filter(a => wearArt(a, ART_FILES));
+    const drawWear = async a => { try { const im = await loadImg(`art/wear_${a.id}.webp`), [bx, by, bw, bh] = WEAR_BOX[a.slot], r = Math.min(bw / im.width, bh / im.height); x.drawImage(im, ox + (bx + (bw - im.width * r) / 2) * k, oy + (by + (bh - im.height * r) / 2) * k, im.width * r * k, im.height * r * k); } catch (e) { } };
+    for (const a of artWorn.filter(a => a.slot === 'wings')) await drawWear(a);
     const url = URL.createObjectURL(new Blob([figureSvgString(p, 'happy')], { type: 'image/svg+xml' }));
-    try { const im = await loadImg(url); const s = H * 0.72; x.drawImage(im, (W - s) / 2, H * 0.96 - s, s, s); } finally { URL.revokeObjectURL(url); }
+    try { const im = await loadImg(url); x.drawImage(im, ox, oy, s, s); } finally { URL.revokeObjectURL(url); }
+    for (const sl of ['body', 'neck', 'face', 'head', 'friend']) for (const a of artWorn.filter(a => a.slot === sl)) await drawWear(a);
     x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(0, H - 26, W, 26); x.fillStyle = '#2e2552'; x.font = 'bold 15px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(`${p.name} · ${niceDay(today())}`, W / 2, H - 9);
     const data = cv.toDataURL('image/jpeg', 0.72);
     if (!addPhoto(S, data)) return toast('That photo was too big to keep.');

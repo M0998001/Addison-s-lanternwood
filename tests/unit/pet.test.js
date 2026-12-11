@@ -17,7 +17,7 @@ test('old saves keep everything and get the one-time welcome XP exactly once', (
     for (const k of ['name', 'color', 'fedCount']) assert.deepStrictEqual(state.pet[k], v1.pet[k], `${name}.pet.${k}`);
     for (const [slot, id] of Object.entries(v1.pet.wear)) if (id) assert.strictEqual(state.pet.wear[slot], id);
     assert.deepStrictEqual(clone(state.inv.food), v1.inv.food); assert.strictEqual(state.coins, v1.coins); assert.strictEqual(state.tickets, v1.tickets);
-    assert.deepStrictEqual(clone(state.owned), v1.owned); assert.deepStrictEqual(clone(state.village), v1.village); assert.strictEqual(state.gallery.length, v1.gallery.length);
+    for (const k of Object.keys(v1.owned)) assert.deepStrictEqual(clone(state.owned[k]), v1.owned[k]); assert.deepStrictEqual(clone(state.village), v1.village); assert.strictEqual(state.gallery.length, v1.gallery.length);
     const expect = Math.min(1400, 15 * state.stats.lessons) + Math.min(100, 5 * v1.pet.fedCount);
     assert.strictEqual(state.pet.xp, expect, name);
     assert.deepStrictEqual(clone(state.pet.care), { fullness: 75, playfulness: 60, cleanliness: 85, energy: 90 });
@@ -118,4 +118,62 @@ test('backup round trip keeps every Mochi field', () => {
   const b = G.parseBackup(G.backupCode(s, 'test')); assert.ok(b.ok, b.errors);
   const back = G.applyImport(G.freshState(), b.state).pet;
   for (const k of ['xp', 'activeForm', 'care', 'daily', 'masteryXp', 'mochiV']) assert.deepStrictEqual(clone(back[k]), clone(s.pet[k]), k);
+});
+
+// ---------- Phase 1 ----------
+test('boutique: rejects unknown items, too few coins and buying something permanent twice; food stacks', () => {
+  const s = G.freshState(); s.coins = 300;
+  assert.deepStrictEqual(clone(G.buyMochiItem(s, 'acc', 'nope')), { ok: false, error: 'unknown' });
+  assert.deepStrictEqual(clone(G.buyMochiItem(s, 'spaceship', 'ball')), { ok: false, error: 'unknown' });
+  assert.ok(G.buyMochiItem(s, 'acc', 'rbow').ok); assert.strictEqual(s.coins, 250);
+  assert.deepStrictEqual(clone(G.buyMochiItem(s, 'acc', 'rbow')), { ok: false, error: 'owned' }); assert.strictEqual(s.coins, 250);
+  assert.deepStrictEqual(clone(G.buyMochiItem(s, 'toy', 'pinecone')), { ok: false, error: 'owned' }, 'the free toy is already yours');
+  assert.ok(G.buyMochiItem(s, 'food', 'pancake').ok); assert.ok(G.buyMochiItem(s, 'food', 'pancake').ok); assert.strictEqual(s.inv.food.pancake, 2);
+  assert.deepStrictEqual(clone(G.buyMochiItem(s, 'furniture', 'playhouse')), { ok: false, error: 'coins' }); assert.strictEqual(s.coins, 210);
+  assert.ok(s.coins >= 0);
+});
+test('every boutique price matches the handoff, and old items keep their IDs and prices', () => {
+  const price = (list, id) => list.find(x => x.id === id).price;
+  assert.deepStrictEqual(clone(['blueberry', 'apple', 'melon', 'pancake', 'icecream', 'magiccake'].map(id => price(G.PET_FOOD, id))), [10, 10, 15, 20, 25, 30]);
+  assert.deepStrictEqual(clone(['rbow', 'sscarf', 'rglasses', 'fcrown', 'mhat', 'rcrown', 'fwings', 'wizard'].map(id => price(G.PET_ACC, id))), [50, 60, 75, 100, 120, 200, 250, 300]);
+  assert.deepStrictEqual(clone(['ball', 'wand', 'teddy', 'puzzle', 'kite', 'drum', 'train', 'carousel'].map(id => price(G.MOCHI_TOYS, id))), [40, 45, 60, 80, 90, 100, 150, 350]);
+  assert.deepStrictEqual(clone(['plant', 'mirror', 'lamp', 'bed', 'bookshelf', 'sofa', 'fountain', 'playhouse'].map(id => price(G.MOCHI_FURNITURE, id))), [40, 60, 75, 100, 100, 150, 250, 500]);
+  assert.deepStrictEqual(clone(['sparkletrail', 'flowertrail', 'stardust', 'firefly', 'moonglow', 'snowsparkle', 'rainbowaura', 'crystalaura'].map(id => price(G.PET_ACC, id))), [150, 150, 175, 180, 200, 200, 250, 400]);
+  assert.deepStrictEqual(clone(G.PET_FOOD.slice(0, 5).map(f => [f.id, f.price])), [['berry', 10], ['carrot', 10], ['rice', 15], ['cookie', 15], ['cupcake', 25]]);
+  assert.deepStrictEqual(clone(G.PET_ACC.slice(0, 14).map(a => a.id)), ['bow', 'cap', 'flower', 'tophat', 'grad', 'crown', 'glasses', 'shades', 'scarf', 'medal', 'bfly', 'bug', 'chick', 'moth']);
+  for (const list of [G.PET_FOOD, G.PET_ACC, G.MOCHI_TOYS, G.MOCHI_FURNITURE]) assert.strictEqual(new Set(list.map(x => x.id)).size, list.length, 'unique IDs');
+  for (const a of G.PET_ACC) assert.ok(G.PET_SLOTS.includes(a.slot), a.id);
+});
+test('wardrobe: each slot on its own, only owned things, old items still equip', () => {
+  const s = G.freshState(); s.owned.acc = ['crown', 'fwings', 'sparkletrail', 'glasses'];
+  assert.ok(G.wearItem(s, 'crown')); assert.ok(G.wearItem(s, 'fwings')); assert.ok(G.wearItem(s, 'sparkletrail')); assert.ok(G.wearItem(s, 'glasses'));
+  assert.deepStrictEqual(clone(s.pet.wear), { head: 'crown', wings: 'fwings', aura: 'sparkletrail', face: 'glasses' });
+  assert.ok(!G.wearItem(s, 'rcrown'), 'not owned'); assert.ok(G.takeOff(s, 'wings')); assert.strictEqual(s.pet.wear.wings, null);
+  assert.ok(G.wearItem(s, 'crown')); assert.strictEqual(s.pet.wear.head, null, 'tap again to take off');
+  const back = G.loadFromRaw(JSON.stringify(s)).state; assert.strictEqual(back.pet.wear.aura, 'sparkletrail');
+});
+test('furniture: placed only if owned, one spot each, moved or put away without losing it', () => {
+  const s = G.freshState(); s.owned.furniture = ['plant', 'sofa'];
+  assert.ok(!G.placeFurniture(s, 'floorL', 'fountain')); assert.ok(!G.placeFurniture(s, 'ceiling', 'plant'));
+  assert.ok(G.placeFurniture(s, 'floorL', 'plant')); assert.ok(G.placeFurniture(s, 'floorR', 'plant'));
+  assert.deepStrictEqual(clone(s.pet.room), { floorR: 'plant' }, 'moving, not copying');
+  assert.ok(G.placeFurniture(s, 'floorR', null)); assert.deepStrictEqual(clone(s.pet.room), {}); assert.deepStrictEqual(clone(s.owned.furniture), ['plant', 'sofa']);
+  G.placeFurniture(s, 'wallL', 'sofa'); const back = G.loadFromRaw(JSON.stringify(s)).state; assert.deepStrictEqual(clone(back.pet.room), { wallL: 'sofa' });
+  const bad = clone(s); bad.pet.room = { wallL: 'fountain', floorL: 'sofa' }; assert.deepStrictEqual(clone(G.normalize(bad).state.pet.room), { floorL: 'sofa' });
+});
+test('art: every form and mood exists, recolors only Mochi, and stays plain SVG', () => {
+  for (let st = 1; st <= 5; st++) for (const m of ['idle', 'happy', 'curious', 'sleep', 'eat', 'play', 'cuddle']) {
+    const svg = G.mochiSvg(st, m, 'mint'); assert.ok(svg.startsWith('<svg class="mochi-body"'), `${st}-${m}`); assert.ok(!/script|on\w+=|href/i.test(svg));
+  }
+  const peach = G.mochiSvg(1, 'idle', 'peach'), pc = G.PET_COLORS.find(c => c.id === 'peach');
+  assert.ok(peach.includes(pc.c) && peach.includes(pc.d) && !peach.includes('#a8e1c5'));
+  assert.strictEqual(G.mochiSvg(1, 'dance', 'mint'), G.mochiSvg(1, 'idle', 'mint'), 'unknown mood falls back to idle');
+  for (const [id, svg] of Object.entries(G.MOCHI_WEAR_SVG)) { assert.ok(G.PET_ACC.some(a => a.id === id), id); assert.ok(!/script|on\w+=|href|</.test(svg.replace(/<\/?(g|path|ellipse|circle|rect)\b[^>]*>/g, '')), id); }
+  assert.strictEqual(G.formStage(G.PET_FORMS[2]), 3);
+});
+test('evolution celebration happens once per new form, and old saves with welcome XP get theirs', () => {
+  const s = G.freshState(); assert.strictEqual(G.pendingCelebration(s.pet), null);
+  G.addPetXp(s, 400); assert.strictEqual(G.pendingCelebration(s.pet).id, 'forest');
+  s.pet.seenForm = 1; assert.strictEqual(G.pendingCelebration(s.pet), null);
+  const old = G.loadFromRaw(LEGACY.rich).state; assert.strictEqual(G.pendingCelebration(old.pet).id, 'enchanted');
 });

@@ -33,7 +33,8 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
 | `teach.js` | Pip's teaching intros (data + screen), `artImg` | yes |
-| `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/pet/stickers/village/grown-ups, kid settings, mini-games | yes |
+| `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/stickers/village/grown-ups, kid settings, mini-games | yes |
+| `mochi.js` | Mochi's home: room, care activities, wardrobe, boutique, decorating, evolution celebration | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
 Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic that needs testing in those files.
@@ -87,5 +88,6 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 ## Art
 
 - Illustrations live in `art/` as `.webp` (keep each under ~150 KB). `build.py` picks them up, ships them with the offline cache and exposes their names as `ART_FILES`. Code must always have a fallback when a file is missing (`artImg`).
+- Mochi's art pack lives in `art/mochi/` (see its README and manifest). `build.py` embeds `characters/*.svg` as `MOCHI_ART` (recolored by `mochiSvg`) and ships `rooms`, `props` and `companions` as cached files (`MOCHI_FILES`). Every shipped SVG must pass `safe_svg` in `build.py` (plain shapes only); the painted reference stays in `docs/mochi/` and isn't shipped.
 - Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners), `story_1`…`story_4` (Reading 6 storybook), `coloring_pip`, `coloring_garden`, `coloring_cottage` (Paint Studio line art; `prepare_art.py` makes them pure black and white).
 - Art must be original: no existing characters, films or brands. The current set was made in ChatGPT (the owner prefers ChatGPT for new art); convert downloads with `python3 tools/prepare_art.py <file> <name> …`.

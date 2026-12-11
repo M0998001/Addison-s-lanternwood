@@ -27,7 +27,30 @@ const PET_ACC = [
   { id: 'scarf', slot: 'neck', e: '🧣', name: 'Cozy Scarf', price: 110 }, { id: 'medal', slot: 'neck', e: '🏅', name: 'Gold Medal', price: 200 },
   { id: 'bfly', slot: 'friend', e: '🦋', name: 'Butterfly Buddy', price: 150 }, { id: 'bug', slot: 'friend', e: '🐞', name: 'Ladybug Buddy', price: 120 }, { id: 'chick', slot: 'friend', e: '🐤', name: 'Chick Buddy', price: 180 }, { id: 'moth', slot: 'friend', e: '🌟', name: 'Wish Star', price: 260 },
 ];
-const PET_FOOD = [{ id: 'berry', e: '🍓', name: 'Berry', price: 10 }, { id: 'carrot', e: '🥕', name: 'Carrot', price: 10 }, { id: 'rice', e: '🍙', name: 'Rice Ball', price: 15 }, { id: 'cookie', e: '🍪', name: 'Cookie', price: 15 }, { id: 'cupcake', e: '🧁', name: 'Cupcake', price: 25 }];
+const PET_FOOD = [{ id: 'berry', e: '🍓', name: 'Berry', price: 10 }, { id: 'carrot', e: '🥕', name: 'Carrot', price: 10 }, { id: 'rice', e: '🍙', name: 'Rice Ball', price: 15 }, { id: 'cookie', e: '🍪', name: 'Cookie', price: 15 }, { id: 'cupcake', e: '🧁', name: 'Cupcake', price: 25 },
+  // Mochi boutique additions (handoff Part 5 prices)
+  { id: 'blueberry', e: '🫐', name: 'Blueberries', price: 10, boutique: true }, { id: 'apple', e: '🍎', name: 'Apple', price: 10, boutique: true }, { id: 'melon', e: '🍉', name: 'Watermelon', price: 15, boutique: true },
+  { id: 'pancake', e: '🥞', name: 'Pancakes', price: 20, boutique: true }, { id: 'icecream', e: '🍦', name: 'Ice Cream', price: 25, boutique: true }, { id: 'magiccake', e: '🧁', name: 'Magic Cupcake', price: 30, boutique: true, glow: true }];
+// Mochi boutique clothes: drawn as vectors on Mochi (MOCHI_WEAR_SVG in pet.js). New slots body, wings and aura
+// sit beside the original head/face/neck/friend slots.
+PET_ACC.push(
+  { id: 'rbow', slot: 'head', e: '🌈', name: 'Rainbow Bow', price: 50, boutique: true }, { id: 'fcrown', slot: 'head', e: '💐', name: 'Flower Crown', price: 100, boutique: true },
+  { id: 'mhat', slot: 'head', e: '🔮', name: 'Magic Hat', price: 120, boutique: true }, { id: 'rcrown', slot: 'head', e: '💎', name: 'Royal Crown', price: 200, boutique: true },
+  { id: 'rglasses', slot: 'face', e: '🤓', name: 'Round Glasses', price: 75, boutique: true }, { id: 'sscarf', slot: 'neck', e: '🧶', name: 'Striped Scarf', price: 60, boutique: true },
+  { id: 'fwings', slot: 'wings', e: '🧚', name: 'Fairy Wings', price: 250, boutique: true }, { id: 'wizard', slot: 'body', e: '🧙', name: 'Wizard Outfit', price: 300, boutique: true },
+  // Magic effects (cosmetic auras)
+  { id: 'sparkletrail', slot: 'aura', e: '✨', name: 'Sparkle Trail', price: 150, boutique: true }, { id: 'flowertrail', slot: 'aura', e: '🌸', name: 'Flower Trail', price: 150, boutique: true },
+  { id: 'stardust', slot: 'aura', e: '⭐', name: 'Star Dust', price: 175, boutique: true }, { id: 'firefly', slot: 'aura', e: '🟡', name: 'Firefly Aura', price: 180, boutique: true },
+  { id: 'moonglow', slot: 'aura', e: '🌙', name: 'Moon Glow', price: 200, boutique: true }, { id: 'snowsparkle', slot: 'aura', e: '❄️', name: 'Snow Sparkle', price: 200, boutique: true },
+  { id: 'rainbowaura', slot: 'aura', e: '🌈', name: 'Rainbow Aura', price: 250, boutique: true }, { id: 'crystalaura', slot: 'aura', e: '💎', name: 'Crystal Aura', price: 400, boutique: true },
+);
+// Toys (reusable; used when playing) and furniture (placed in Mochi's room). The pinecone is free.
+const MOCHI_TOYS = [{ id: 'pinecone', e: '🌰', name: 'Pinecone', price: 0 }, { id: 'ball', e: '⚽', name: 'Bouncy Ball', price: 40, img: 'props/ball' }, { id: 'wand', e: '🫧', name: 'Bubble Wand', price: 45 }, { id: 'teddy', e: '🧸', name: 'Teddy', price: 60 },
+  { id: 'puzzle', e: '🧩', name: 'Puzzle Box', price: 80 }, { id: 'kite', e: '🪁', name: 'Kite', price: 90 }, { id: 'drum', e: '🥁', name: 'Drum', price: 100 }, { id: 'train', e: '🚂', name: 'Toy Train', price: 150 }, { id: 'carousel', e: '🎠', name: 'Carousel', price: 350 }];
+const MOCHI_FURNITURE = [{ id: 'plant', e: '🪴', name: 'Plant', price: 40 }, { id: 'mirror', e: '🪞', name: 'Mirror', price: 60 }, { id: 'lamp', e: '🏮', name: 'Lantern Lamp', price: 75 }, { id: 'bed', e: '🛏️', name: 'Cozy Bed', price: 100 },
+  { id: 'bookshelf', e: '📚', name: 'Bookshelf', price: 100 }, { id: 'sofa', e: '🛋️', name: 'Sofa', price: 150 }, { id: 'fountain', e: '⛲', name: 'Fountain', price: 250 }, { id: 'playhouse', e: '🏠', name: 'Playhouse', price: 500 }];
+// Spots in the room where furniture can go (percent of the 800×480 scene).
+const ROOM_SLOTS = [{ id: 'floorL', name: 'Left corner', x: 12, y: 74, size: 15 }, { id: 'floorR', name: 'Right corner', x: 88, y: 74, size: 15 }, { id: 'wallL', name: 'Left wall', x: 22, y: 30, size: 11 }, { id: 'wallR', name: 'Right wall', x: 78, y: 30, size: 11 }];
 const VILLAGE = [
   { id: 'flowers', e: '🌷', name: 'Tulips', price: 40 }, { id: 'sunf', e: '🌻', name: 'Sunflowers', price: 50 }, { id: 'mush', e: '🍄', name: 'Mushroom', price: 50 }, { id: 'oak', e: '🌳', name: 'Oak Tree', price: 70 }, { id: 'pine', e: '🌲', name: 'Pine Tree', price: 70 },
   { id: 'duck', e: '🦆', name: 'Duck', price: 90 }, { id: 'bunny', e: '🐇', name: 'Bunny', price: 90 }, { id: 'tent', e: '⛺', name: 'Tent', price: 100 }, { id: 'lamp', e: '🏮', name: 'Lantern Post', price: 110 }, { id: 'sheep', e: '🐑', name: 'Sheep', price: 120 },
@@ -58,5 +81,5 @@ const TROPHIES = [
 const SUBJECT_KEYS = SUBJECTS.map(s => s.key);
 const TRACK_IDS = ['lullaby', 'waltz', 'musicbox'];
 const LIMIT_CHOICES = [0, 15, 20, 30, 45, 60, 90];
-const PET_SLOTS = ['head', 'face', 'neck', 'friend'];
+const PET_SLOTS = ['head', 'face', 'neck', 'friend', 'body', 'wings', 'aura'];
 

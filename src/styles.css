@@ -321,7 +321,7 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .bword{font-size:24px;font-weight:800;min-height:34px}
 .buildslots{position:relative}.buildslots.right:after{content:"✓";position:absolute;top:4px;right:10px;font-size:22px;color:var(--good)}.buildslots.wrong:after{content:"✗";position:absolute;top:4px;right:10px;font-size:22px;color:var(--bad)}
 /* Mochi care */
-.petsay{font-size:20px;font-weight:700;text-align:center;margin-top:6px;min-height:28px}
+
 .petlevel{background:rgba(255,255,255,.7);border-radius:16px;padding:10px 14px;margin:10px 0;font-size:18px}
 .xpbar{height:14px;border-radius:999px;background:#e7e1f6;overflow:hidden;margin:6px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#8fd19e,#f4b740);border-radius:999px}
 .meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
@@ -333,3 +333,41 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 @keyframes burstUp{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-140px) scale(1.2);opacity:0}}
 @media (prefers-reduced-motion: reduce){.burst{animation:none;opacity:.9}}
 body.calm .burst{animation:none;opacity:.9}
+
+/* Mochi's home */
+.mnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 10px}
+.mroom{position:relative;width:100%;aspect-ratio:5/3;border-radius:22px;overflow:hidden;background:#d9e9d9;box-shadow:var(--shadow);container-type:inline-size}
+.mroom .mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mpet{position:absolute;left:50%;bottom:4%;width:44%;max-width:340px;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer}
+.mpet:focus-visible{outline:4px solid var(--amber,#f4b740);border-radius:24px}
+.mfig{position:relative;width:100%;aspect-ratio:1}
+.mfig svg{position:absolute;inset:0;width:100%;height:100%}
+.mfig .mochi-body{z-index:1}.mfig .mlayer{z-index:2}.mfig .mlayer:first-child{z-index:0}
+.mpet.bob .mfig{animation:mbob 3s ease-in-out infinite}
+@keyframes mbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+.mfig.mood-happy,.mfig.mood-play,.mfig.mood-cuddle{animation:mhop .6s ease-out 2}
+@keyframes mhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10%) scale(1.03)}}
+.mfig.mood-curious{animation:mtilt 2.4s ease-in-out infinite}
+@keyframes mtilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+.mfig .apart{position:absolute;z-index:3;font-size:7cqw;pointer-events:none;animation:aorbit 4s linear infinite;opacity:.9}
+.mprev .mfig .apart,.bpreview .mfig .apart,.celebrate .mfig .apart{font-size:26px}
+.apart.a0{left:6%;top:20%}.apart.a1{left:84%;top:16%}.apart.a2{left:2%;top:60%}.apart.a3{left:90%;top:58%}.apart.a4{left:20%;top:2%}.apart.a5{left:70%;top:0%}.apart.a6{left:14%;top:84%}.apart.a7{left:80%;top:86%}
+.apart.a1,.apart.a3,.apart.a5,.apart.a7{animation-delay:-2s}
+@keyframes aorbit{0%,100%{transform:translateY(0) scale(.8);opacity:.5}50%{transform:translateY(-12px) scale(1.15);opacity:1}}
+.aura-firefly .apart{color:#ffe34d;text-shadow:0 0 10px #ffe34d;font-size:9cqw}
+.aura-moonglow .mochi-body{filter:drop-shadow(0 0 14px #c9d8ff)}.aura-crystalaura .mochi-body{filter:drop-shadow(0 0 12px #b6f0ff)}.aura-rainbowaura .mochi-body{filter:drop-shadow(0 0 10px #ffb3e6) drop-shadow(0 0 16px #b3e0ff)}
+.mroom .petsay{position:absolute;left:50%;top:4%;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:16px;padding:6px 14px;font-size:clamp(15px,3.6cqw,22px);font-weight:700;max-width:80%;text-align:center;box-shadow:var(--shadow);z-index:5}
+.rslot{position:absolute;transform:translate(-50%,-50%);line-height:1;background:none;border:0;padding:0;z-index:1}
+button.rslot{cursor:pointer;min-width:56px;min-height:56px}button.rslot.empty{color:#4b3f72;opacity:.75;font-size:34px!important;background:rgba(255,255,255,.6);border:3px dashed #8a7cc0;border-radius:16px}
+.ctarget{position:absolute;transform:translate(-50%,-50%);z-index:6;font-size:clamp(30px,8cqw,54px);min-width:64px;min-height:64px;border:0;background:rgba(255,255,255,.35);border-radius:50%;cursor:pointer;animation:tpulse 1.6s ease-in-out infinite}
+@keyframes tpulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.foodchip{position:absolute;left:18%;top:62%;transform:translate(-50%,-50%);font-size:clamp(34px,9cqw,60px);z-index:6;cursor:grab;touch-action:none;background:rgba(255,255,255,.7);border-radius:50%;padding:6px}
+.carebox{background:rgba(255,255,255,.75);border-radius:18px;padding:10px;margin:10px 0}.caremsg{text-align:center;font-size:20px;font-weight:700;margin:4px 0 8px}
+.foodtray .card.sel,.formcard.sel,.card.treat.sel{outline:4px solid var(--amber,#f4b740)}
+.mprev{width:min(260px,60%);margin:0 auto}.bpreview{width:200px;margin:0 auto}.celebrate{width:220px;margin:0 auto}
+.celebrate .grow{animation:mgrow 1.2s ease-out}@keyframes mgrow{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.formmini{display:block;width:84px;height:84px;margin:0 auto}.formmini svg{width:100%;height:100%}
+.swatch{width:56px;height:56px;border-radius:50%;border:4px solid #fff;box-shadow:var(--shadow)}.swatch.on{border-color:var(--amber,#f4b740)}
+.btabs{flex-wrap:wrap}.bitem.owned{opacity:.75}
+.homemochi{display:inline-block;width:64px;height:64px}.homemochi svg{width:100%;height:100%}
+@media (prefers-reduced-motion: reduce){.mfig,.mpet.bob .mfig,.ctarget,.apart,.celebrate .grow{animation:none!important}}

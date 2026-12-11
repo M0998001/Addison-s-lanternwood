@@ -2,11 +2,13 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', '..', 'src');
 const FILES = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js', 'catalog.js', 'pet.js', 'core.js', 'skills.js'];
-const EXPORTS = ['R', 'MC', 'NUM', 'W', 'buildLesson', 'validQuestion', 'lessonKey', 'SUBJECTS', 'SUBJECT_KEYS', 'GAMES', 'PET_ACC', 'PET_COLORS', 'PET_FOOD', 'VILLAGE', 'SKY', 'STICKERS', 'TROPHIES', 'TRACK_IDS', 'CARE_KEYS', 'CARE_START', 'CARE_ACTIONS', 'PET_FORMS', 'PET_XP', 'petLevel', 'unlockedForms', 'currentForm', 'petProgress', 'addPetXp', 'setPetForm', 'careAction', 'legacyPetXp', 'petMoodLine', 'awardMasteryXp', 'lessonPetXp',
+const EXPORTS = ['R', 'MC', 'NUM', 'W', 'buildLesson', 'validQuestion', 'lessonKey', 'SUBJECTS', 'SUBJECT_KEYS', 'GAMES', 'PET_ACC', 'PET_COLORS', 'PET_FOOD', 'VILLAGE', 'SKY', 'STICKERS', 'TROPHIES', 'TRACK_IDS', 'CARE_KEYS', 'CARE_START', 'CARE_ACTIONS', 'PET_FORMS', 'PET_XP', 'petLevel', 'unlockedForms', 'currentForm', 'petProgress', 'addPetXp', 'setPetForm', 'careAction', 'legacyPetXp', 'petMoodLine', 'awardMasteryXp', 'lessonPetXp', 'MOCHI_TOYS', 'MOCHI_FURNITURE', 'ROOM_SLOTS', 'PET_SLOTS', 'buyMochiItem', 'wearItem', 'takeOff', 'placeFurniture', 'pendingCelebration', 'mochiSvg', 'MOCHI_WEAR_SVG', 'formStage',
   'SCHEMA_VERSION', 'KEYS', 'HISTORY_MAX', 'today', 'freshState', 'statsFromHistory', 'migrate', 'normalize', 'loadFromRaw', 'createStore', 'validLessonSnapshot', 'applyLessonResult', 'spendCoins', 'spendTicket',
   'choiceSpeech', 'noRead', 'exportBackup', 'backupCode', 'parseBackup', 'applyImport', 'backupSummary', 'newLessonId', 'lessonCoins', 'PASS_SCORE', 'SKILL_INFO', 'skillInfo', 'recordSkillOutcomes', 'skillStatus', 'recommendation', 'dayEntry', 'logLesson', 'weekSummary', 'lanternsLit', 'reportCSV', 'levelSkill', 'similarQ', 'lanternFrame', 'hintText', 'FACT_WHY', 'GROUP_WHY', 'likeQ', 'hintRemoves', 'stripTags', 'LEVEL_TIPS', 'voiceScore', 'voiceQuality', 'rankVoices'];
 function load() {
-  const code = FILES.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n') + `\n;({${EXPORTS.join(',')}})`;
+  const cdir = path.join(SRC, '..', 'art', 'mochi', 'characters');
+  const art = fs.existsSync(cdir) ? Object.fromEntries(fs.readdirSync(cdir).filter(f => f.endsWith('.svg')).map(f => [f.slice(0, -4), fs.readFileSync(path.join(cdir, f), 'utf8').trim()])) : {};
+  const code = `const MOCHI_ART = ${JSON.stringify(art)};\n` + FILES.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n') + `\n;({${EXPORTS.join(',')}})`;
   const ctx = vm.createContext({ console, Buffer, Date, Math, JSON, Error, Set, Map, Array, Object, String, Number, RegExp, isFinite, unescape, escape, encodeURIComponent, decodeURIComponent });
   return vm.runInContext(code, ctx, { filename: 'lanternwood-core.js' });
 }

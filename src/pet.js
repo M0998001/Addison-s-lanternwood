@@ -102,3 +102,62 @@ function awardMasteryXp(state, skillIds) {
   for (const id of skillIds) if (!p.masteryXp.includes(id)) { p.masteryXp.push(id); xp += addPetXp(state, PET_XP.mastery).xp; }
   return xp;
 }
+
+// ---------- Mochi art (P1) ----------
+// Character SVGs come from art/mochi/characters (embedded by build.py as MOCHI_ART, already checked to
+// contain only plain shapes). Fur and paw colors are swapped by class; nothing imported is ever interpolated.
+const MOCHI_MOODS = ['idle', 'happy', 'curious', 'sleep', 'eat', 'play', 'cuddle'];
+const MOCHI_ANCHORS = { head: [160, 75], face: [160, 153], neck: [160, 203], friend: [266, 98] };
+const formStage = form => PET_FORMS.findIndex(f => f.id === form.id) + 1;
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * k))); return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join(''); }
+function mochiSvg(stage, mood, colorId) {
+  const key = `stage-${stage}-${MOCHI_MOODS.includes(mood) ? mood : 'idle'}`;
+  let svg = (typeof MOCHI_ART === 'object' && MOCHI_ART[key]) || '';
+  if (!svg) return '';
+  const col = PET_COLORS.find(c => c.id === colorId);
+  if (col && col.id !== 'mint') {
+    svg = svg.replace(/(<[^>]*class="mochi-fur"[^>]*fill=")#[0-9a-fA-F]{6}/g, `$1${col.c}`)
+      .replace(/(<[^>]*class="mochi-paw"[^>]*fill=")#[0-9a-fA-F]{6}/g, `$1${col.d}`)
+      .replace(/<g stroke="#416f59"/g, `<g stroke="${shade(col.d, 0.62)}"`);
+  }
+  return svg.replace('<svg ', '<svg class="mochi-body" aria-hidden="true" focusable="false" ');
+}
+// Vector clothes for the boutique items, in the character's 320×320 space. Wings sit behind Mochi.
+const MOCHI_WEAR_SVG = {
+  rbow: `<g transform="translate(212 92) rotate(18)"><path d="M0 0 C-34 -30 -46 6 -30 18 C-18 26 -8 12 0 0Z" fill="#ff8fa3" stroke="#b44d68" stroke-width="3"/><path d="M0 0 C34 -30 46 6 30 18 C18 26 8 12 0 0Z" fill="#8fd0ff" stroke="#4d7db4" stroke-width="3"/><path d="M-30 6 Q-18 -6 -6 2M30 6 Q18 -6 6 2" stroke="#ffe066" stroke-width="5" fill="none"/><circle r="9" fill="#c49bff" stroke="#7a4db4" stroke-width="3"/></g>`,
+  fcrown: `<g>${[[108, 98], [130, 84], [160, 79], [190, 84], [212, 98]].map(([x, y], k) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="7" ry="11" transform="rotate(${a}) translate(0 -9)" fill="${['#ffb3c7', '#fff1a8', '#c9b6ff', '#ffb3c7', '#b8f0c8'][k]}" stroke="#a66a7c" stroke-width="2"/>`).join('')}<circle r="6" fill="#ffd25e"/></g>`).join('')}</g>`,
+  mhat: `<g><ellipse cx="160" cy="92" rx="70" ry="14" fill="#6b4bb8" stroke="#3f2a78" stroke-width="4"/><path d="M118 90 Q150 50 176 -4 Q190 50 202 90Z" fill="#7e5bd6" stroke="#3f2a78" stroke-width="4" stroke-linejoin="round"/><path d="M150 56l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#ffe066"/><circle cx="183" cy="38" r="4" fill="#ffe066"/><circle cx="140" cy="78" r="3" fill="#ffe066"/></g>`,
+  rcrown: `<g stroke="#a8741a" stroke-width="4" stroke-linejoin="round"><path d="M112 96 L116 52 L138 76 L160 40 L182 76 L204 52 L208 96Z" fill="#ffd34f"/><rect x="112" y="88" width="96" height="14" rx="5" fill="#f5b82e"/></g><circle cx="160" cy="70" r="7" fill="#ff6b8b"/><circle cx="134" cy="94" r="5" fill="#6bc6ff"/><circle cx="186" cy="94" r="5" fill="#6bc6ff"/><circle cx="116" cy="52" r="4" fill="#fff"/><circle cx="204" cy="52" r="4" fill="#fff"/><circle cx="160" cy="40" r="5" fill="#fff"/>`,
+  rglasses: `<g fill="rgba(200,235,255,.35)" stroke="#5b3b2a" stroke-width="5"><circle cx="123" cy="150" r="27"/><circle cx="197" cy="150" r="27"/></g><path d="M150 148 Q160 140 170 148" stroke="#5b3b2a" stroke-width="5" fill="none"/>`,
+  sscarf: `<g stroke="#9c3d4f" stroke-width="3"><path d="M84 196 Q160 222 236 196 L238 214 Q160 242 82 214Z" fill="#ff8c8c"/><path d="M196 214 L214 262 L194 266 L180 220Z" fill="#ff8c8c"/></g><path d="M110 204 L108 223M140 210 L139 230M170 212 L170 232M200 208 L201 227" stroke="#fff4c2" stroke-width="7"/><path d="M190 238 L208 234M196 252 L212 248" stroke="#fff4c2" stroke-width="6"/>`,
+  fwings: `<g fill="rgba(206,234,255,.85)" stroke="#86a9d6" stroke-width="3"><path d="M78 150 C20 90 6 160 30 186 C50 204 74 184 82 168Z"/><path d="M80 176 C36 196 40 238 70 236 C88 234 92 206 86 186Z"/><path d="M242 150 C300 90 314 160 290 186 C270 204 246 184 238 168Z"/><path d="M240 176 C284 196 280 238 250 236 C232 234 228 206 234 186Z"/></g>`,
+  wizard: `<g stroke="#3f2a78" stroke-width="4" stroke-linejoin="round"><path d="M92 196 Q160 222 228 196 L250 268 Q160 282 70 268Z" fill="#7e5bd6"/><path d="M120 204 L160 232 L200 204" fill="none" stroke="#ffe066" stroke-width="5"/></g><g fill="#ffe066"><path d="M110 240l3 7 8 1-6 5 2 8-7-5-7 5 2-8-6-5 8-1z"/><path d="M206 246l3 6 7 1-5 4 2 7-7-4-6 4 2-7-5-4 7-1z"/><circle cx="160" cy="258" r="4"/></g>`,
+};
+// Buying from the boutique. kind: food | acc | toy | furniture. Rejects unknown items, too few coins and
+// buying something permanent twice. Food is the only thing you can buy more than once.
+function mochiItem(kind, id) { return ({ food: PET_FOOD, acc: PET_ACC, toy: MOCHI_TOYS, furniture: MOCHI_FURNITURE }[kind] || []).find(x => x.id === id) || null; }
+function buyMochiItem(state, kind, id) {
+  const it = mochiItem(kind, id); if (!it) return { ok: false, error: 'unknown' };
+  const own = { acc: state.owned.acc, toy: state.owned.toys, furniture: state.owned.furniture }[kind];
+  if (own && own.includes(id)) return { ok: false, error: 'owned' };
+  if (!spendCoins(state, it.price)) return { ok: false, error: 'coins' };
+  if (kind === 'food') state.inv.food[id] = Math.min(9999, (state.inv.food[id] || 0) + 1); else own.push(id);
+  return { ok: true, item: it };
+}
+// Wear or take off. Each slot is independent; only owned items can be worn.
+function wearItem(state, id) {
+  const a = PET_ACC.find(x => x.id === id); if (!a || !state.owned.acc.includes(id)) return false;
+  state.pet.wear[a.slot] = state.pet.wear[a.slot] === id ? null : id; return true;
+}
+function takeOff(state, slot) { if (!PET_SLOTS.includes(slot)) return false; state.pet.wear[slot] = null; return true; }
+// Put furniture in a room spot (moving it if it's elsewhere), or null to put the spot's item away.
+function placeFurniture(state, slot, id) {
+  if (!ROOM_SLOTS.some(s => s.id === slot)) return false;
+  const room = state.pet.room;
+  if (id === null) { delete room[slot]; return true; }
+  if (!state.owned.furniture.includes(id)) return false;
+  for (const k of Object.keys(room)) if (room[k] === id) delete room[k];
+  room[slot] = id; return true;
+}
+// Evolution celebration: true once for each newly unlocked form.
+function pendingCelebration(pet) { const n = unlockedForms(pet.xp).length; return n - 1 > pet.seenForm ? PET_FORMS[n - 1] : null; }

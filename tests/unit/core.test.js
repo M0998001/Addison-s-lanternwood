@@ -15,8 +15,10 @@ test('v1 fixtures migrate to v2 with every item intact', () => {
     const { state, issues, fromVersion } = G.loadFromRaw(raw);
     assert.strictEqual(fromVersion, 1, name); assert.strictEqual(state.v, 2);
     assert.deepStrictEqual(clone(issues), [], `${name}: ${issues}`);
-    for (const k of ['name', 'coins', 'tickets', 'totalCoins', 'prog', 'history', 'owned', 'inv', 'stickers', 'trophies', 'village', 'gallery', 'bestGame'])
+    for (const k of ['name', 'coins', 'tickets', 'totalCoins', 'prog', 'history', 'inv', 'stickers', 'trophies', 'village', 'gallery', 'bestGame'])
       assert.deepStrictEqual(clone(state[k]), v1[k], `${name}.${k}`);
+    for (const k of Object.keys(v1.owned)) assert.deepStrictEqual(clone(state.owned[k]), v1.owned[k], `${name}.owned.${k}`);
+    assert.deepStrictEqual(clone(state.owned.toys), ['pinecone']); assert.deepStrictEqual(clone(state.owned.furniture), []);
     for (const k of ['name', 'color', 'hearts', 'fedCount']) assert.deepStrictEqual(state.pet[k], v1.pet[k], `${name}.pet.${k}`);
     for (const [slot, id] of Object.entries(v1.pet.wear)) if (id) assert.strictEqual(state.pet.wear[slot], id);
     for (const [k, v] of Object.entries(v1.settings)) assert.deepStrictEqual(clone(state.settings[k]), v, `${name}.settings.${k}`);

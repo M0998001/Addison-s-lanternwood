@@ -217,7 +217,7 @@ function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.t
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
   Timers.reset(); stopSpeech(); closeModals(); stopGame(); document.querySelectorAll('.confetti').forEach(c => c.remove());
-  if (typeof petBusy !== 'undefined') { petBusy = false; petPose = null; } // a care reaction never outlives its screen
+  if (typeof resetMochi === 'function' && (cur.screen === 'pet' || screen === 'pet')) resetMochi(); // a care activity never outlives its screen
   if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
   if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
   if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
@@ -251,7 +251,7 @@ SCREENS.home = () => {
   <div class="grid treats">
     <button class="card treat" data-go="games"><span class="te">🎮</span>Games<small>${S.tickets} ticket${S.tickets === 1 ? '' : 's'}</small></button>
     <button class="card treat" data-go="shop"><span class="te">🛍️</span>Prize Shop<small>Spend your coins</small></button>
-    <button class="card treat" data-go="pet"><span class="te">🐾</span>${esc(S.pet.name)}<small>💚 Friend level ${petLevel(S.pet.xp)}</small></button>
+    <button class="card treat" data-go="pet"><span class="te">${typeof mochiSvg === 'function' && typeof MOCHI_ART === 'object' && MOCHI_ART['stage-1-idle'] ? `<span class="homemochi">${mochiSvg(formStage(currentForm(S.pet)), 'happy', S.pet.color)}</span>` : '🐾'}</span>${esc(S.pet.name)}<small>💚 Friend level ${petLevel(S.pet.xp)}</small></button>
     <button class="card treat" data-go="stickers"><span class="te">📒</span>Sticker Book<small>${Object.keys(S.stickers).length}/${STICKERS.length}</small></button>
     <button class="card treat" data-go="village"><span class="te">🏡</span>My Village<small>${S.village.plots.filter(Boolean).length}/12 spots</small></button>
     <button class="card treat" data-go="settings"><span class="te">🎵</span>Settings<small>Music, sounds, voice</small></button>
@@ -501,7 +501,7 @@ AFTER.rest = AFTER.home;
 document.addEventListener('click', e => {
   audio();
   const t = e.target.closest('button, [data-go], [data-subj]'); if (!t) return;
-  if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); return go(t.dataset.go); }
+  if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); go(t.dataset.go); if (t.dataset.mview2 && typeof M === 'object') { M.view = t.dataset.mview2; render(); } return; }
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }

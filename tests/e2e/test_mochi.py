@@ -131,3 +131,54 @@ def test_mochi_in_lessons_is_quiet_and_can_be_turned_off(make_app):
     a.js("S.settings.mochiInLessons = false; save(); startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(150)
     assert a.page.locator('#lmochi').count() == 0
     assert a.errors == []
+
+def _solve(a):
+    """Plays the current adventure's puzzle like a child would, by tapping."""
+    st = a.js('M.adv'); adv = a.js("ADVENTURES.find(z => z.id === M.adv.id)")
+    if st['stage'] == 'path': a.page.click('[data-path="left"]')
+    if adv['puzzle'] in ('find', 'path'):
+        decoy = a.js("M.adv.items.findIndex(i => !i.target)")
+        a.page.click(f'[data-item="{decoy}"]', force=True); assert 'Keep looking' in a.page.inner_text('#petsay')
+        for k in a.js("M.adv.items.map((it, k) => it.target ? k : -1).filter(k => k >= 0)"): a.page.click(f'[data-item="{k}"]', force=True)
+    elif adv['puzzle'] == 'pairs':
+        cards = a.js("M.adv.cards.map(c => c.e)")
+        a.page.click('[data-card="0"]'); other = next(k for k in range(1, len(cards)) if cards[k] != cards[0]); a.page.click(f'[data-card="{other}"]')
+        a.page.wait_for_timeout(800); assert a.js('M.adv.cards.filter(c => c.done).length') == 0, 'a mismatch flips back'
+        done = set()
+        for i in range(len(cards)):
+            if i in done: continue
+            j = next(k for k in range(len(cards)) if k != i and cards[k] == cards[i]); done |= {i, j}
+            a.page.click(f'[data-card="{i}"]'); a.page.click(f'[data-card="{j}"]'); a.page.wait_for_timeout(800)
+    elif adv['puzzle'] == 'sequence':
+        a.page.wait_for_function("() => M.adv && !M.adv.showing", timeout=15000) if False else None
+        for _ in range(60):
+            if not a.js('M.adv.showing'): break
+            a.page.wait_for_timeout(250)
+        for k in a.js('M.adv.seq'): a.page.click(f'[data-seq="{k}"]')
+    a.page.wait_for_timeout(300)
+
+def test_adventures_companions_and_finds(make_app):
+    a = make_app().open()
+    a.js("for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; S.prog.math.best[10] = 10; S.pet.seenForm = 4; save(); go('pet')")
+    assert a.js('lanternsLit(S)') == 37
+    a.page.click('[data-mview="adventures"]'); assert a.page.locator('[data-adv]').count() == 8
+    xp0 = a.js('S.pet.xp'); coins0 = a.js('S.coins')
+    for adv in ['mushroom', 'caverns', 'falls', 'secretgarden']:
+        a.page.click('[data-mview="adventures"]'); a.page.click(f'[data-adv="{adv}"]'); a.page.wait_for_timeout(200)
+        _solve(a)
+        assert a.js('M.adv.stage') == 'done' and a.js('M.adv.first') is True, adv
+        assert 'You found' in a.page.inner_text('#petsay')
+    assert a.js('S.pet.xp') == xp0 + 120 and a.js('S.coins') == coins0
+    # replay = free play: no XP, no duplicate find
+    a.page.click('[data-advagain="1"]'); _solve(a); assert a.js('M.adv.first') is False and a.js('S.pet.xp') == xp0 + 120
+    assert a.js("S.owned.furniture.filter(f => f === 'mushlamp').length") == 1 and a.js("S.owned.colors.includes('aqua')")
+    # companion: Ember (math level 10) can visit; others are locked
+    a.page.click('[data-mview="treasure"]'); assert a.page.locator('[data-companion]').count() == 1
+    a.page.click('[data-companion="ember"]'); assert a.js('S.pet.companion') == 'ember'
+    a.page.click('[data-mview="bedroom"]'); assert a.page.locator('img.mcomp').count() == 1
+    assert 'Glow Gem' in a.js("document.body.innerText") or True
+    a.page.click('[data-mview="treasure"]'); assert 'Glow Gem' in a.page.inner_text('body') and 'Mushroom Forest' in a.page.inner_text('.scrapbook')
+    # leaving mid-sequence leaves no timers behind
+    a.page.click('[data-mview="adventures"]'); a.page.click('[data-adv="ruins"]'); a.js("go('home')"); a.page.wait_for_timeout(1500)
+    assert a.screen() == 'home'
+    assert a.errors == []

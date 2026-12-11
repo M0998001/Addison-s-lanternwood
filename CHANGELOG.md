@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — Mochi, Phase 3: adventures and forest friends
+
+- **🗺️ Adventures:** eight places open as Addison lights lanterns (levels passed): Mushroom Forest (1), Crystal Caverns (3), Rainbow Falls (5), Butterfly Meadow (8), Moonlight Lake (12), Ancient Ruins (18), Secret Garden (24), Starlight Mountain (36). Each is a short, untimed puzzle with no lesson questions: find hidden things, match pairs, repeat a glowing pattern ("Show me again" any time), or pick a path. The first visit gives a special find and +30 friendship XP once; after that it's free play.
+- **Adventure finds** (never sold): Mushroom Lamp furniture, Glow Gem, Waterfall Aqua fur, Meadow Petals magic, Lily Pad Hat, Ancient Vase, Moonflower seeds for the garden, Starlight Crown.
+- **Forest friends:** passing a subject's level 10 brings a companion: Blossom the flower fox (reading), Ember the baby dragon (math), Nimbus the cloud sprite (science), Prism the rainbow unicorn (art), Luna the moon bunny (health), Twinkle the star owl (history). Old saves count. Invite one to visit Mochi's rooms from Treasures. No care needed.
+- Treasures shows forest friends and finds; the scrapbook remembers each adventure.
+
+### Save format
+- New optional fields: `pet.quests`, `pet.relics`, `pet.companion`; new reward-only catalog IDs. Schema version stays 2.
+
 ## 1.6.0 — Mochi, Phase 2: seven rooms, magic, scrapbook and photos
 
 - **Seven rooms** with their own art: Bedroom (nap, lullaby, decorating), Kitchen (snacks), Bathroom (bubble bath, brush), Playroom (toys), Wardrobe, Garden and Treasures. Tap Mochi in any room to cuddle.

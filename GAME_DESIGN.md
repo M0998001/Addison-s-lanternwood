@@ -83,6 +83,7 @@ Timed games run 45–60 seconds. Clocks pause while the app is in the background
 - **Friendship XP only goes up:** lesson finished +15, passed +10, perfect +10 (once per lesson), first mastery of a skill +25, care 2–5 (first time each day; 30 a day at most; cuddles always work). Friend level = 1 + XP/100 (up to 50). Forms unlock at 400, 1,400, 2,900 and 4,900 XP (art in Mochi P1). Old saves got a one-time welcome gift: 15 per past lesson (up to 1,400) + 5 per past feeding (up to 100). XP is not a currency and coins/tickets are unchanged.
 - **Mochi's home (1.5):** room with hands-on care, wardrobe (forms, colors, seven slots), boutique and decorating. Boutique prices follow the Mochi handoff: food 10–30, clothes 50–300, toys 40–350, furniture 40–500, magic effects 150–400; the pinecone toy and leafy snack are free.
 - **Mochi Phase 2 (1.6):** seven rooms; garden that grows by watering only; abilities at each subject's first level-5 pass; scrapbook of milestones (once each, dated); up to 12 local photos; a quiet Mochi in lessons (can be turned off).
+- **Mochi Phase 3 (1.7):** eight adventures unlocked by lanterns lit (1, 3, 5, 8, 12, 18, 24, 36); untimed non-lesson puzzles; fixed first-clear find + 30 XP once, then free play. Six companions at each subject's level-10 pass; optional visitors with no care.
 - The village has 12 ground plots plus sky decorations.
 
 ## Curriculum map (grades 1–3)

@@ -30,7 +30,7 @@ function freshState() {
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [], toys: ['pinecone'], furniture: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
-      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], mochiV: 1 },
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], quests: [], relics: [], companion: null, mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
       teach: 'first', mochiInLessons: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
@@ -156,6 +156,9 @@ function normalize(input, { strict = false } = {}) {
   s.pet.room = {};
   if (isObj(p.room)) for (const sl of ROOM_SLOTS) { const id = p.room[sl.id]; if (id === undefined || id === null) continue; if (s.owned.furniture.includes(id) && !Object.values(s.pet.room).includes(id)) s.pet.room[sl.id] = id; else note(`pet.room.${sl.id} invalid`); }
   else if (p.room !== undefined) note('pet.room invalid');
+  s.pet.quests = idList(p.quests, ADVENTURES.map(a => a.id), 'pet.quests');
+  s.pet.relics = idList(p.relics, Object.keys(MOCHI_RELICS), 'pet.relics');
+  s.pet.companion = p.companion === null || p.companion === undefined ? null : (MOCHI_COMPANIONS.some(c => c.id === p.companion) ? p.companion : (note('pet.companion invalid'), null));
   const dayRe = /^\d{4}-\d{1,2}-\d{1,2}$/, ms = milestoneIds();
   s.pet.scrapbook = {};
   if (isObj(p.scrapbook)) for (const [k, v] of Object.entries(p.scrapbook)) { if (ms.includes(k) && typeof v === 'string' && dayRe.test(v)) s.pet.scrapbook[k] = v; else note(`pet.scrapbook.${k} invalid`); }

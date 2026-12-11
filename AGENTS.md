@@ -28,7 +28,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `math.js` … `history.js` | Subject question generators, 10 levels each | no |
 | `explain.js` | Explanations (`FACT_WHY`, `GROUP_WHY`), Pip's level tips, the storybook text | no |
 | `catalog.js` | Subjects list, shop catalogs, stickers, trophies, ID lists | no |
-| `pet.js` | Mochi: care actions and meters, friendship XP, levels and forms (pure helpers) | no |
+| `pet.js` | Mochi rules (pure): care, XP, forms, boutique, wardrobe, furniture, abilities, scrapbook, garden, photos, companions, adventures | no |
 | `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
 | `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |

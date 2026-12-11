@@ -8,7 +8,7 @@ const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kit
 const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
 const CARE_SAY = { cuddle: ['I love cuddles!', 'You make me so happy!', "I'm so happy you're here!"], feed: ['Yum, yum!', 'Thank you, that was tasty!'], wash: ['Bubbles! So sparkly!'], brush: ['Ooh, so fluffy!'], play: ['Wheee! That was fun!', 'Again, again!'], rest: ['Sweet dreams!'] };
 const SLOT_NAMES = { head: '👒 Head', face: '👓 Face', neck: '🧣 Neck', body: '🧥 Outfit', wings: '🪽 Wings', friend: '🦋 Buddy', aura: '✨ Magic' };
-const AURA_PARTS = { sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
+const AURA_PARTS = { petalaura: '🌼', sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
 const hasMochiArt = () => typeof MOCHI_ART === 'object' && !!MOCHI_ART['stage-1-idle'];
 
 // Mochi with clothes, in a given mood. Falls back to the original drawing if the art pack is missing.
@@ -39,6 +39,7 @@ function mochiRoom(p, room = 'bedroom') {
   const food = M.act && M.act.kind === 'feed' && M.act.food ? `<div class="foodchip" id="foodchip" data-dragfood="1" role="img" aria-label="${esc(foodInfo(M.act.food).name)}, ready">${foodInfo(M.act.food).e}</div>` : '';
   return `<div class="mroom room-${room}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
     <button class="iconbtn camera" data-act="photo" aria-label="Take a photo of ${esc(p.name)}">📷</button>
+    ${p.companion && MOCHI_FILES.includes('mochi/companions/' + p.companion) ? `<img class="mcomp bob" src="art/mochi/companions/${p.companion}.svg" alt="${esc(MOCHI_COMPANIONS.find(c => c.id === p.companion).name)} is visiting">` : ''}
     <button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
     <div class="petsay" id="petsay" aria-live="polite">${esc(M.say || (M.sleeping ? 'Zzz… sweet dreams!' : petMoodLine(p)))}</div></div>`;
 }
@@ -65,7 +66,7 @@ function mochiHeader(p) {
   return `<div class="petlevel"><div><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}</div><div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div>
     <small>${prog.nextForm ? `${prog.toForm} more friendship XP until <b>${esc(prog.nextForm.name)}</b>` : `${esc(p.name)} is fully grown, and still learning with you!`}</small></div><div class="meters">${meters}</div>`;
 }
-const mochiNav = () => `<div class="mnav" role="tablist" aria-label="Rooms">${MOCHI_ROOMS.concat([['boutique', '🛍️', 'Boutique']]).map(([v, e, n]) => `<button class="tab ${M.view === v || (v === 'bedroom' && M.view === 'decorate') ? 'on' : ''}" role="tab" aria-selected="${M.view === v}" data-mview="${v}" aria-label="${n}"><span aria-hidden="true">${e}</span><span class="tn">${n}</span></button>`).join('')}</div>`;
+const mochiNav = () => `<div class="mnav" role="tablist" aria-label="Rooms">${MOCHI_ROOMS.concat([['adventures', '🗺️', 'Adventures'], ['boutique', '🛍️', 'Boutique']]).map(([v, e, n]) => `<button class="tab ${M.view === v || (v === 'bedroom' && M.view === 'decorate') ? 'on' : ''}" role="tab" aria-selected="${M.view === v}" data-mview="${v}" aria-label="${n}"><span aria-hidden="true">${e}</span><span class="tn">${n}</span></button>`).join('')}</div>`;
 
 // ---- Wardrobe ----
 function wardrobeView(p) {
@@ -83,10 +84,10 @@ function wardrobeView(p) {
 const BTABS = [['food', '🍎 Food'], ['clothes', '👒 Clothes'], ['toys', '🧸 Toys'], ['furniture', '🛋️ Furniture'], ['magic', '✨ Magic'], ['colors', '🎨 Colors']];
 function boutiqueItems(tab) {
   if (tab === 'food') return PET_FOOD.map(f => ({ kind: 'food', it: f, owned: false, note: `You have ${S.inv.food[f.id] || 0}` }));
-  if (tab === 'clothes') return PET_ACC.filter(a => a.slot !== 'aura').map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
-  if (tab === 'magic') return PET_ACC.filter(a => a.slot === 'aura').map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
+  if (tab === 'clothes') return PET_ACC.filter(a => a.slot !== 'aura' && !a.reward).map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
+  if (tab === 'magic') return PET_ACC.filter(a => a.slot === 'aura' && !a.reward).map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
   if (tab === 'toys') return MOCHI_TOYS.filter(t => t.price).map(t => ({ kind: 'toy', it: t, owned: S.owned.toys.includes(t.id) }));
-  if (tab === 'furniture') return MOCHI_FURNITURE.map(f => ({ kind: 'furniture', it: f, owned: S.owned.furniture.includes(f.id) }));
+  if (tab === 'furniture') return MOCHI_FURNITURE.filter(f => !f.reward).map(f => ({ kind: 'furniture', it: f, owned: S.owned.furniture.includes(f.id) }));
   return PET_COLORS.filter(c => c.price).map(c => ({ kind: 'color', it: Object.assign({ e: '🎨' }, c, { name: c.name + ' Fur' }), owned: S.owned.colors.includes(c.id) }));
 }
 function boutiqueView() {
@@ -121,6 +122,8 @@ SCREENS.pet = () => {
     : M.view === 'decorate' ? `${mochiRoom(p, 'bedroom')}<p class="center" style="font-size:18px">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<div class="card center">Buy furniture in the 🛍️ Boutique to decorate.</div>'}<div class="row center"><button class="btn" data-mview="bedroom">✔ Done</button></div>`
     : M.view === 'garden' ? `${mochiRoom(p, 'garden')}<p class="center caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p>${mochiHeader(p)}`
     : M.view === 'treasure' ? `${mochiRoom(p, 'treasure')}${treasureView(p)}`
+    : M.view === 'adventures' ? adventuresView(p)
+    : M.view === 'adv' ? adventureView(p)
     : `${mochiRoom(p, M.view)}${careBar()}${mochiHeader(p)}`;
   return topbar(`🐾 ${esc(p.name)}<small>Your forest friend</small>`, '', `<button class="btn small ghost" data-act="rename">✏️ Name</button>`) + mochiNav() + body;
 };
@@ -152,6 +155,9 @@ HANDLERS.pet = t => {
   if (d.magic) return useMagic(d.magic);
   if (d.photo !== undefined) return showPhoto(+d.photo);
   if (d.plot !== undefined) return gardenTap(+d.plot);
+  if (d.adv) { const a = ADVENTURES.find(z => z.id === d.adv); if (!a || !adventureOpen(S, a)) return; M.view = 'adv'; M.adv = startAdventure(a); render(); speak(a.intro); if (a.puzzle === 'sequence') Timers.later(playSequence, 1500); return; }
+  if (d.companion !== undefined) { setCompanion(S, d.companion === 'none' ? null : d.companion); save(); SFX.tap(); return render(); }
+  if (M.view === 'adv' && advHandle(d, t)) return;
   if (d.act === 'rename') return modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center" aria-label="Pet name"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (k === 'ok' && v) { p.name = v; save(); render(); } });
   // Wardrobe
   if (d.form) { setPetForm(S, d.form); save(); SFX.tap(); return render(); }
@@ -217,7 +223,7 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'auto
 // ---- Garden ----
 function gardenTap(i) {
   const pl = S.pet.garden[i], st = gardenStage(pl);
-  if (st === 'empty') return modal(`<h3>🌱 What will you plant?</h3><div class="grid treats">${GARDEN_FLOWERS.map(f => `<button class="card treat" data-m="${f.id}"><span class="te">${f.e}</span>${esc(f.name)}</button>`).join('')}</div><div class="row center"><button class="btn ghost" data-m="x">Not now</button></div>`, k => {
+  if (st === 'empty') return modal(`<h3>🌱 What will you plant?</h3><div class="grid treats">${flowersAvailable(S).map(f => `<button class="card treat" data-m="${f.id}"><span class="te">${f.e}</span>${esc(f.name)}</button>`).join('')}</div><div class="row center"><button class="btn ghost" data-m="x">Not now</button></div>`, k => {
     if (k && k !== 'x' && plantFlower(S, i, k)) { save(); SFX.pop(); render(); mochiSay('A seed! Let\'s give it water.'); } });
   if (st === 'bloom') { const f = GARDEN_FLOWERS.find(x => x.id === pl.f); pickFlower(S, i); save(); SFX.win(); render(); burst(f.e); return mochiSay(`A ${f.name.toLowerCase()} for you! It's so pretty.`); }
   if (waterFlower(S, i)) { save(); SFX.pop(); render(); burst('💧'); mochiSay(gardenStage(S.pet.garden[i]) === 'bloom' ? 'It bloomed! Tap it to pick it.' : 'Drip, drop! It\'s growing.'); }
@@ -231,6 +237,9 @@ function treasureView(p) {
   const pages = book.map(([id, day]) => { const m = milestoneInfo(id, p.name); return `<li class="spage"><span class="se" aria-hidden="true">${m.e}</span><span>${esc(m.caption)}<small>${esc(niceDay(day))}</small></span></li>`; }).join('');
   const photos = p.photos.map((u, k) => `<button class="galitem" data-photo="${k}" aria-label="Photo ${k + 1}"><img src="${u}" alt=""></button>`).join('');
   return `<div class="sectionh">✨ Mochi's magic</div><div class="grid treats">${abil}</div>
+    <div class="sectionh">🐾 Forest friends</div><div class="grid treats">${MOCHI_COMPANIONS.map(c => { const has = companionsEarned(S).some(z => z.id === c.id), on = p.companion === c.id, sub = SUBJECTS.find(z => z.key === c.subj);
+      return `<button class="card treat ${has ? (on ? 'sel' : '') : 'locked'}" ${has ? `data-companion="${on ? 'none' : c.id}" aria-pressed="${on}"` : 'disabled'} aria-label="${has ? `${c.name} the ${c.kind}${on ? ', visiting. Tap to say goodbye for now' : '. Tap to invite'}` : `${c.name}: master ${sub.name} (pass level 10) to meet them`}">${has && MOCHI_FILES.includes('mochi/companions/' + c.id) ? `<img class="compicon" src="art/mochi/companions/${c.id}.svg" alt="">` : `<span class="te">${has ? '🐾' : '🔒'}</span>`}${esc(c.name)}<small>${has ? (on ? 'Visiting ✓' : `The ${c.kind}`) : `${sub.emoji} Pass level 10`}</small></button>`; }).join('')}</div>
+    ${p.relics.length ? `<div class="sectionh">🏺 Treasures found</div><div class="row">${p.relics.map(r => `<span class="pill" style="font-size:20px">${MOCHI_RELICS[r].e} ${esc(MOCHI_RELICS[r].name)}</span>`).join('')}</div>` : ''}
     <div class="sectionh">📔 Friendship scrapbook</div>${pages ? `<ul class="scrapbook">${pages}</ul>` : '<div class="card">Your adventures together will be saved here.</div>'}
     <div class="sectionh">📷 Photos <small>(${p.photos.length} of ${PHOTO_MAX})</small></div>${photos ? `<div class="row">${photos}</div>` : '<div class="card">Tap 📷 in any room to take a photo of Mochi.</div>'}`;
 }
@@ -282,4 +291,66 @@ function lessonMochi() {
 function mochiReact(ok) {
   const el = $('#lmochi'); if (!el) return;
   el.innerHTML = `${mochiFigure(S.pet, ok ? 'happy' : 'curious')}<span class="lsay">${ok ? R.pick(['Yay!', 'You did it!', 'Great thinking!']) : 'We can learn together.'}</span>`;
+}
+
+// ---- Adventures: untimed puzzles with no lesson questions; first clear gives a find and +30 XP ----
+function adventuresView(p) {
+  const lit = lanternsLit(S);
+  return `<p class="center caremsg">🏮 You've lit ${lit} lantern${lit === 1 ? '' : 's'}. Light more by passing levels to open new places!</p><div class="grid treats advgrid">${ADVENTURES.map(a => { const open = adventureOpen(S, a), done = p.quests.includes(a.id);
+    return `<button class="card treat advcard ${open ? '' : 'locked'}" ${open ? `data-adv="${a.id}"` : 'disabled'} aria-label="${esc(a.name)}${open ? (done ? ', explored. Play again' : ', ready to explore') : `, light ${a.need} lanterns to open`}">${a.bg && ART_FILES.concat(MOCHI_FILES).includes(a.bg) ? `<img class="advbg" src="art/${a.bg}.${a.bg.startsWith('mochi/') ? 'svg' : 'webp'}" alt="" decoding="async">` : ''}<span class="te">${open ? a.e : '🔒'}</span>${esc(a.name)}<small>${open ? (done ? 'Explored ✓ · Play again' : 'New! Tap to explore') : `🏮 ${a.need} lanterns`}</small></button>`; }).join('')}</div>`;
+}
+function startAdventure(a) {
+  const st = { id: a.id, stage: 'play', tries: 0 };
+  if (a.puzzle === 'path') { st.stage = 'path'; }
+  if (a.puzzle === 'find' || a.puzzle === 'path') { const spots = R.shuffle(Array.from({ length: 15 }, (_, k) => k)); st.items = spots.map((k, j) => ({ e: j < 3 ? a.look : R.pick(a.decoys), x: 30 + (k % 5) * 16 + R.int(-3, 3), y: 26 + Math.floor(k / 5) * 25 + R.int(-4, 4), found: false, target: j < 3 })); }
+  if (a.puzzle === 'pairs') { st.cards = R.shuffle(a.icons.concat(a.icons)).map(e => ({ e, open: false, done: false })); st.flip = []; }
+  if (a.puzzle === 'sequence') { st.seq = Array.from({ length: a.steps || 3 }, () => R.int(0, a.icons.length - 1)); st.pos = 0; st.showing = true; }
+  return st;
+}
+function adventureView(p) {
+  const a = ADVENTURES.find(z => z.id === M.adv.id), st = M.adv;
+  const bg = a.bg ? `<img class="mbg" src="art/${a.bg}.${a.bg.startsWith('mochi/') ? 'svg' : 'webp'}" alt="" decoding="async">` : '';
+  let area = '', msg = a.intro;
+  if (st.stage === 'path') { msg = 'Which way should we go?'; area = `<div class="advchoice"><button class="btn" data-path="left">⬅️ The twisty path</button><button class="btn" data-path="right">The sunny path ➡️</button></div>`; }
+  else if (st.stage === 'done') { msg = st.first ? `You found ${st.reward.e} ${st.reward.name}! (+${st.xp} friendship XP)` : 'What a fun adventure! Want to play again?'; area = `<div class="advchoice"><button class="btn" data-advagain="1">🔁 Play again</button><button class="btn ghost" data-mview="adventures">🗺️ Back to the map</button></div>`; }
+  else if (a.puzzle === 'find' || a.puzzle === 'path') { const left = st.items.filter(i => i.target && !i.found).length; msg = `${a.intro.split('!')[0]}! ${left} to go.`;
+    area = st.items.map((it, k) => it.found ? `<span class="advitem found" style="left:${it.x}%;top:${it.y}%" aria-hidden="true">✨</span>` : `<button class="advitem" data-item="${k}" style="left:${it.x}%;top:${it.y}%" aria-label="${it.target ? 'Hidden ' : ''}${esc(it.e)}">${it.e}</button>`).join(''); }
+  else if (a.puzzle === 'pairs') { const left = st.cards.filter(c => !c.done).length / 2; msg = `Find the matching pairs. ${left} to go.`;
+    area = `<div class="pairs">${st.cards.map((c, k) => `<button class="pcard ${c.open || c.done ? 'open' : ''}" data-card="${k}" ${c.done ? 'disabled' : ''} aria-label="${c.open || c.done ? esc(c.e) : 'Card ' + (k + 1)}">${c.open || c.done ? c.e : '❔'}</button>`).join('')}</div>`; }
+  else if (a.puzzle === 'sequence') { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
+    area = `<div class="seqrow">${a.icons.map((e, k) => `<button class="seqbtn" data-seq="${k}" ${st.showing ? 'disabled' : ''} aria-label="Crystal ${k + 1}: ${esc(e)}">${e}<b>${k + 1}</b></button>`).join('')}</div>${st.showing ? '' : '<div class="advchoice"><button class="btn ghost" data-seqshow="1">👀 Show me again</button></div>'}`; }
+  return `<div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div>
+    ${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? `<div class="carebox">${area}</div>` : ''}
+    <div class="row center"><button class="btn ghost" data-mview="adventures">🗺️ Map</button></div>`;
+}
+function playSequence() {
+  const st = M.adv, a = ADVENTURES.find(z => z.id === st.id); st.showing = true; st.pos = 0; render();
+  st.seq.forEach((k, j) => Timers.later(() => { const b = document.querySelector(`[data-seq="${k}"]`); if (b) { b.classList.add('lit'); SFX.pop(); Timers.later(() => b.classList.remove('lit'), 550); } }, 700 + j * 900));
+  Timers.later(() => { st.showing = false; if (cur.screen === 'pet' && M.view === 'adv') render(); }, 700 + st.seq.length * 900);
+}
+function finishAdventure() {
+  const r = claimAdventure(S, M.adv.id); if (!r.ok) return;
+  syncScrapbook(S, today()); save(); SFX.win();
+  Object.assign(M.adv, { stage: 'done', first: r.first, reward: r.reward, xp: r.xp }); render();
+  speak(r.first ? `Hooray! We found the ${r.reward.name}!` : 'What a fun adventure!');
+  if (r.first) burst(r.reward.e);
+}
+function advHandle(d, t) {
+  const st = M.adv, a = ADVENTURES.find(z => z.id === st.id);
+  if (d.path) { st.stage = 'play'; render(); speak(d.path === 'left' ? 'Ooh, twisty! Look closely.' : 'So sunny! Look closely.'); return true; }
+  if (d.advagain) { M.adv = startAdventure(a); render(); if (a.puzzle === 'sequence') playSequence(); return true; }
+  if (d.item !== undefined) { const it = st.items[+d.item]; if (!it || it.found) return true;
+    if (!it.target) { SFX.tap(); mochiSay('Not that one. Keep looking!'); return true; }
+    it.found = true; SFX.pop(); if (st.items.every(i => !i.target || i.found)) finishAdventure(); else render(); return true; }
+  if (d.card !== undefined) { const k = +d.card, c = st.cards[k]; if (!c || c.done || c.open || st.flip.length >= 2) return true;
+    c.open = true; st.flip.push(k); SFX.tap(); render();
+    if (st.flip.length === 2) { const [x, y] = st.flip.map(i => st.cards[i]);
+      Timers.later(() => { if (x.e === y.e) { x.done = y.done = true; SFX.good(); } x.open = y.open = false; st.flip = []; if (st.cards.every(c => c.done)) finishAdventure(); else if (cur.screen === 'pet') render(); }, 700); }
+    return true; }
+  if (d.seqshow) { playSequence(); return true; }
+  if (d.seq !== undefined && !st.showing) { const k = +d.seq;
+    if (k === st.seq[st.pos]) { st.pos++; SFX.pop(); t.classList.add('lit'); Timers.later(() => t.classList.remove('lit'), 300); if (st.pos >= st.seq.length) finishAdventure(); else { const say = $('#petsay'); if (say) say.textContent = `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`; } }
+    else { SFX.tap(); st.pos = 0; mochiSay("Oops! Let's watch again."); Timers.later(playSequence, 900); }
+    return true; }
+  return false;
 }

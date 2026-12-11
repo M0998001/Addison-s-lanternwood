@@ -28,6 +28,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `math.js` … `history.js` | Subject question generators, 10 levels each | no |
 | `explain.js` | Explanations (`FACT_WHY`, `GROUP_WHY`), Pip's level tips, the storybook text | no |
 | `catalog.js` | Subjects list, shop catalogs, stickers, trophies, ID lists | no |
+| `pet.js` | Mochi: care actions and meters, friendship XP, levels and forms (pure helpers) | no |
 | `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
 | `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
@@ -47,6 +48,8 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 - All saving goes through `save()` → `Store.save()` (validate → keep last good → write → read back). Don't write `localStorage` directly.
 
 ## Rewards
+
+- **Mochi (pet.js):** nothing may decay with time away, and friendship XP never decreases. Care changes go through `careAction`, XP through `addPetXp` (lesson XP inside `applyLessonResult`, mastery XP via the `masteryXp` ledger). The one-time legacy welcome XP is guarded by `pet.mochiV`; `lanternwood_save_premochi` keeps the untouched pre-update save.
 
 - `applyLessonResult` in `core.js` is the only place lesson rewards are granted. It is idempotent per lesson ID (`state.rewarded`). Keep any new bonuses inside it and grant each qualifying event once.
 - Spend with `spendCoins` / `spendTicket`; balances must never go negative.

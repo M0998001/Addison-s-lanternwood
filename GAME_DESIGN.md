@@ -52,7 +52,7 @@ Each lesson is rewarded **once** (by lesson ID), even if it finishes twice.
 | Prize | Price (coins) |
 |---|---|
 | Mini-games (6) | 200–300 each; each play costs 1 ticket |
-| Pet snacks | 10–25 (consumable; restore hearts) |
+| Pet snacks | 10–25 (consumable; optional treats, a free leafy snack is always available) |
 | Pet accessories (14) | 90–300 |
 | Fur colors (5) | 150–400 |
 | Mystery sticker (40 to collect) | 50 (75% chance of a new one while any are missing) |
@@ -78,7 +78,9 @@ Timed games run 45–60 seconds. Clocks pause while the app is in the background
 
 ## Pet and village
 
-- Mochi has 0–5 hearts. Snacks add hearts; 1 heart fades every 8 hours away. (The handoff, P3-02, proposes replacing this with positive friendship bonuses. Not done yet.)
+- **Mochi never loses anything while Addison is away** (Mochi handoff P0). No hearts, decay, sadness, illness or deadlines; Mochi always welcomes her.
+- **Care is free:** cuddle, play, bubble bath, brush, nap (wake any time) and a free leafy snack. Four optional meters (tummy, play, sparkle, energy) range 40–100 and change only while playing with Mochi; nothing is ever locked by a low meter. A bought treat at a full tummy asks first.
+- **Friendship XP only goes up:** lesson finished +15, passed +10, perfect +10 (once per lesson), first mastery of a skill +25, care 2–5 (first time each day; 30 a day at most; cuddles always work). Friend level = 1 + XP/100 (up to 50). Forms unlock at 400, 1,400, 2,900 and 4,900 XP (art in Mochi P1). Old saves got a one-time welcome gift: 15 per past lesson (up to 1,400) + 5 per past feeding (up to 100). XP is not a currency and coins/tickets are unchanged.
 - The village has 12 ground plots plus sky decorations.
 
 ## Curriculum map (grades 1–3)

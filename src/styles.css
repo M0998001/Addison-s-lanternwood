@@ -320,3 +320,16 @@ body.calm *, body.calm *:before, body.calm *:after{animation:none!important;tran
 .blantern.calm{transition:filter 4s ease-in-out}.blantern.in.calm{transform:none}
 .bword{font-size:24px;font-weight:800;min-height:34px}
 .buildslots{position:relative}.buildslots.right:after{content:"✓";position:absolute;top:4px;right:10px;font-size:22px;color:var(--good)}.buildslots.wrong:after{content:"✗";position:absolute;top:4px;right:10px;font-size:22px;color:var(--bad)}
+/* Mochi care */
+.petsay{font-size:20px;font-weight:700;text-align:center;margin-top:6px;min-height:28px}
+.petlevel{background:rgba(255,255,255,.7);border-radius:16px;padding:10px 14px;margin:10px 0;font-size:18px}
+.xpbar{height:14px;border-radius:999px;background:#e7e1f6;overflow:hidden;margin:6px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#8fd19e,#f4b740);border-radius:999px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.meter{background:rgba(255,255,255,.7);border-radius:14px;padding:8px 10px;font-size:16px;font-weight:700}
+.meter b{display:block;height:10px;border-radius:999px;background:#e7e1f6;overflow:hidden;margin-top:4px}.meter b i{display:block;height:100%;background:#8fc7e8;border-radius:999px}
+.carebtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.carebtns .btn{min-height:56px;font-size:19px}
+.petstage{position:relative;overflow:hidden}
+.burst{position:absolute;bottom:30%;font-size:30px;pointer-events:none;animation:burstUp 1.4s ease-out forwards}
+@keyframes burstUp{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-140px) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion: reduce){.burst{animation:none;opacity:.9}}
+body.calm .burst{animation:none;opacity:.9}

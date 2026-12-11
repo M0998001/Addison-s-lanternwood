@@ -1,8 +1,8 @@
 // Loads the DOM-free game sources (same order as build.py) into an isolated VM context for tests.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', '..', 'src');
-const FILES = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js', 'catalog.js', 'core.js', 'skills.js'];
-const EXPORTS = ['R', 'MC', 'NUM', 'W', 'buildLesson', 'validQuestion', 'lessonKey', 'SUBJECTS', 'SUBJECT_KEYS', 'GAMES', 'PET_ACC', 'PET_COLORS', 'PET_FOOD', 'VILLAGE', 'SKY', 'STICKERS', 'TROPHIES', 'TRACK_IDS',
+const FILES = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js', 'catalog.js', 'pet.js', 'core.js', 'skills.js'];
+const EXPORTS = ['R', 'MC', 'NUM', 'W', 'buildLesson', 'validQuestion', 'lessonKey', 'SUBJECTS', 'SUBJECT_KEYS', 'GAMES', 'PET_ACC', 'PET_COLORS', 'PET_FOOD', 'VILLAGE', 'SKY', 'STICKERS', 'TROPHIES', 'TRACK_IDS', 'CARE_KEYS', 'CARE_START', 'CARE_ACTIONS', 'PET_FORMS', 'PET_XP', 'petLevel', 'unlockedForms', 'currentForm', 'petProgress', 'addPetXp', 'setPetForm', 'careAction', 'legacyPetXp', 'petMoodLine', 'awardMasteryXp', 'lessonPetXp',
   'SCHEMA_VERSION', 'KEYS', 'HISTORY_MAX', 'today', 'freshState', 'statsFromHistory', 'migrate', 'normalize', 'loadFromRaw', 'createStore', 'validLessonSnapshot', 'applyLessonResult', 'spendCoins', 'spendTicket',
   'choiceSpeech', 'noRead', 'exportBackup', 'backupCode', 'parseBackup', 'applyImport', 'backupSummary', 'newLessonId', 'lessonCoins', 'PASS_SCORE', 'SKILL_INFO', 'skillInfo', 'recordSkillOutcomes', 'skillStatus', 'recommendation', 'dayEntry', 'logLesson', 'weekSummary', 'lanternsLit', 'reportCSV', 'levelSkill', 'similarQ', 'lanternFrame', 'hintText', 'FACT_WHY', 'GROUP_WHY', 'likeQ', 'hintRemoves', 'stripTags', 'LEVEL_TIPS', 'voiceScore', 'voiceQuality', 'rankVoices'];
 function load() {

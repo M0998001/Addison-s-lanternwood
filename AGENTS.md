@@ -34,7 +34,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
 | `teach.js` | Pip's teaching intros (data + screen), `artImg` | yes |
 | `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/stickers/village/grown-ups, kid settings, mini-games | yes |
-| `mochi.js` | Mochi's home: room, care activities, wardrobe, boutique, decorating, evolution celebration | yes |
+| `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
 Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic that needs testing in those files.

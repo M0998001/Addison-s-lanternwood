@@ -30,10 +30,10 @@ function freshState() {
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [], toys: ['pinecone'], furniture: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
-      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, mochiV: 1 },
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
-      teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
+      teach: 'first', mochiInLessons: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -156,6 +156,15 @@ function normalize(input, { strict = false } = {}) {
   s.pet.room = {};
   if (isObj(p.room)) for (const sl of ROOM_SLOTS) { const id = p.room[sl.id]; if (id === undefined || id === null) continue; if (s.owned.furniture.includes(id) && !Object.values(s.pet.room).includes(id)) s.pet.room[sl.id] = id; else note(`pet.room.${sl.id} invalid`); }
   else if (p.room !== undefined) note('pet.room invalid');
+  const dayRe = /^\d{4}-\d{1,2}-\d{1,2}$/, ms = milestoneIds();
+  s.pet.scrapbook = {};
+  if (isObj(p.scrapbook)) for (const [k, v] of Object.entries(p.scrapbook)) { if (ms.includes(k) && typeof v === 'string' && dayRe.test(v)) s.pet.scrapbook[k] = v; else note(`pet.scrapbook.${k} invalid`); }
+  else if (p.scrapbook !== undefined) note('pet.scrapbook invalid');
+  s.pet.garden = Array(GARDEN_PLOTS).fill(null);
+  if (Array.isArray(p.garden)) p.garden.slice(0, GARDEN_PLOTS).forEach((pl, i) => { if (pl === null) return; if (isObj(pl) && GARDEN_FLOWERS.some(f => f.id === pl.f) && Number.isInteger(pl.w) && pl.w >= 0 && pl.w <= GARDEN_GROW) s.pet.garden[i] = { f: pl.f, w: pl.w }; else note(`pet.garden.${i} invalid`); });
+  else if (p.garden !== undefined) note('pet.garden invalid');
+  s.pet.picked = int(p.picked, 0, 9999, 0, 'pet.picked');
+  s.pet.photos = Array.isArray(p.photos) ? p.photos.filter(u => validPhoto(u) || (note('pet.photos item invalid'), false)).slice(0, PHOTO_MAX) : (p.photos !== undefined && note('pet.photos invalid'), []);
   s.pet.seenForm = int(p.seenForm, 0, PET_FORMS.length - 1, p.mochiV === 1 ? 0 : unlockedForms(s.pet.xp).length - 1, 'pet.seenForm');
   // One-time welcome gift for saves made before Mochi's update (marker stops it from ever repeating).
   if (p.mochiV === 1) s.pet.mochiV = 1;
@@ -185,6 +194,7 @@ function normalize(input, { strict = false } = {}) {
     gameMusic: bool(t.gameMusic, D.gameMusic, 'settings.gameMusic'), sfx: bool(t.sfx, D.sfx, 'settings.sfx'), sfxVol: num(t.sfxVol, 0, 1, D.sfxVol, 'settings.sfxVol'),
     autoRead: bool(t.autoRead, D.autoRead, 'settings.autoRead'), voice: str(t.voice, 120, '', 'settings.voice'),
     teach: ['first', 'always', 'off'].includes(t.teach) ? t.teach : (t.teach !== undefined && note('settings.teach invalid'), D.teach),
+    mochiInLessons: bool(t.mochiInLessons, D.mochiInLessons, 'settings.mochiInLessons'),
     reviewOn: bool(t.reviewOn, D.reviewOn, 'settings.reviewOn'),
     reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
     gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),

@@ -161,3 +161,54 @@ function placeFurniture(state, slot, id) {
 }
 // Evolution celebration: true once for each newly unlocked form.
 function pendingCelebration(pet) { const n = unlockedForms(pet.xp).length; return n - 1 > pet.seenForm ? PET_FORMS[n - 1] : null; }
+
+// ---------- Phase 2: abilities, scrapbook, garden, photos (no DOM) ----------
+// Abilities unlock the first time a subject's level 5 is passed (old saves count too).
+const MOCHI_ABILITIES = {
+  reading: { e: '📖', name: 'Story Magic', fx: ['📖', '✨', '📚'], line: 'Once upon a time… I can make stories glow!' },
+  math: { e: '🔷', name: 'Crystal Magic', fx: ['🔷', '🔶', '💠'], line: 'Look! Shapes and numbers, all sparkly!' },
+  science: { e: '🌿', name: 'Nature Magic', fx: ['🌸', '🍄', '🦋'], line: 'Flowers! Mushrooms! Butterflies! Nature is amazing!' },
+  art: { e: '🌈', name: 'Rainbow Magic', fx: ['🌈', '🎨', '💜'], line: 'Swirly rainbow colors, just for you!' },
+  health: { e: '💖', name: 'Friendship Magic', fx: ['💖', '🤝', '🐿️'], line: 'Being kind makes everyone glow!' },
+  history: { e: '⏳', name: 'Time Magic', fx: ['⏳', '🏺', '🗺️'], line: 'Whoosh! A peek at long, long ago!' },
+};
+const passedLevel = (state, subj, lvl) => (state.prog[subj] && state.prog[subj].best[lvl] || 0) >= PASS_SCORE;
+const abilitiesEarned = state => SUBJECT_KEYS.filter(k => passedLevel(state, k, 5));
+// Scrapbook milestones are IDs only; captions are made when shown, so nothing free-form is stored.
+const FORM_IDS = () => PET_FORMS.map(f => f.id);
+function milestoneIds() { return ['meet', 'outfit', 'perfect', ...FORM_IDS().slice(1).map(f => 'form:' + f), ...SUBJECT_KEYS.map(k => 'ability:' + k), ...SUBJECT_KEYS.map(k => 'mastery:' + k)]; }
+function milestoneInfo(id, petName = 'Mochi') {
+  const [kind, x] = id.split(':');
+  if (kind === 'meet') return { e: '🌱', caption: `The day you and ${petName} became friends` };
+  if (kind === 'outfit') return { e: '👒', caption: `${petName}'s first outfit` };
+  if (kind === 'perfect') return { e: '⭐', caption: 'Your first perfect lesson' };
+  if (kind === 'form') { const f = PET_FORMS.find(z => z.id === x); return { e: '🌟', caption: `${petName} grew into ${f.name}` }; }
+  if (kind === 'ability') return { e: MOCHI_ABILITIES[x].e, caption: `${petName} learned ${MOCHI_ABILITIES[x].name}` };
+  const s = SUBJECTS.find(z => z.key === x); return { e: '🏆', caption: `You mastered ${s.name}: all 10 lanterns lit` };
+}
+// Records every milestone that has happened and isn't in the book yet. Returns the new IDs.
+function syncScrapbook(state, day, { met = false } = {}) {
+  const p = state.pet, book = p.scrapbook, added = [];
+  const add = id => { if (!book[id]) { book[id] = day; added.push(id); } };
+  if (met) add('meet');
+  if (PET_SLOTS.some(s => p.wear[s])) add('outfit');
+  if (state.stats.perfect > 0) add('perfect');
+  unlockedForms(p.xp).slice(1).forEach(f => add('form:' + f.id));
+  abilitiesEarned(state).forEach(k => add('ability:' + k));
+  SUBJECT_KEYS.filter(k => passedLevel(state, k, 10)).forEach(k => add('mastery:' + k));
+  return added;
+}
+// Garden: plant a free flower in a plot, water it, and it grows one step per watering (never by time).
+const GARDEN_FLOWERS = [{ id: 'tulip', e: '🌷', name: 'Tulip' }, { id: 'sunflower', e: '🌻', name: 'Sunflower' }, { id: 'rose', e: '🌹', name: 'Rose' }, { id: 'daisy', e: '🌼', name: 'Daisy' }, { id: 'hibiscus', e: '🌺', name: 'Hibiscus' }, { id: 'blossom', e: '🌸', name: 'Blossom' }];
+const GARDEN_PLOTS = 6, GARDEN_GROW = 3; // 3 waterings: seed → sprout → bud → bloom
+const gardenStage = plot => !plot ? 'empty' : plot.w >= GARDEN_GROW ? 'bloom' : ['seed', 'sprout', 'bud'][plot.w];
+function plantFlower(state, i, flower) {
+  if (!(i >= 0 && i < GARDEN_PLOTS) || !GARDEN_FLOWERS.some(f => f.id === flower)) return false;
+  if (state.pet.garden[i]) return false; state.pet.garden[i] = { f: flower, w: 0 }; return true;
+}
+function waterFlower(state, i) { const pl = state.pet.garden[i]; if (!pl || pl.w >= GARDEN_GROW) return false; pl.w++; return true; }
+function pickFlower(state, i) { const pl = state.pet.garden[i]; if (!pl || pl.w < GARDEN_GROW) return false; state.pet.garden[i] = null; state.pet.picked = Math.min(9999, state.pet.picked + 1); return true; }
+// Photos: small JPEGs kept on the device only. Bounded in count and size; deleting a photo never touches milestones.
+const PHOTO_MAX = 12, PHOTO_BYTES = 120000;
+const validPhoto = u => typeof u === 'string' && u.length <= PHOTO_BYTES && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+function addPhoto(state, url) { if (!validPhoto(url)) return false; state.pet.photos.unshift(url); state.pet.photos = state.pet.photos.slice(0, PHOTO_MAX); return true; }

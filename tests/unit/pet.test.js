@@ -177,3 +177,42 @@ test('evolution celebration happens once per new form, and old saves with welcom
   s.pet.seenForm = 1; assert.strictEqual(G.pendingCelebration(s.pet), null);
   const old = G.loadFromRaw(LEGACY.rich).state; assert.strictEqual(G.pendingCelebration(old.pet).id, 'enchanted');
 });
+
+// ---------- Phase 2 ----------
+test('abilities unlock at the first level-5 pass, including old saves', () => {
+  const s = G.freshState(); assert.deepStrictEqual(clone(G.abilitiesEarned(s)), []);
+  G.applyLessonResult(s, lesson('math', 5, 7, 'x')); assert.deepStrictEqual(clone(G.abilitiesEarned(s)), []);
+  G.applyLessonResult(s, lesson('math', 5, 8, 'y')); assert.deepStrictEqual(clone(G.abilitiesEarned(s)), ['math']);
+  const old = G.loadFromRaw(LEGACY.rich).state; const v1 = JSON.parse(LEGACY.rich);
+  const expect = Object.keys(v1.prog).filter(k => (v1.prog[k].best[5] || 0) >= 8);
+  assert.deepStrictEqual(clone(G.abilitiesEarned(old)), clone(G.SUBJECT_KEYS.filter(k => expect.includes(k))));
+  for (const k of G.SUBJECT_KEYS) assert.ok(G.MOCHI_ABILITIES[k]);
+});
+test('scrapbook: each milestone recorded once with its date; photos can be removed without losing it', () => {
+  const s = G.freshState(); s.pet.xp = 1500; s.stats.perfect = 1; s.prog.art.best = { 5: 9, 10: 8 }; s.owned.acc = ['bow']; G.wearItem(s, 'bow');
+  const first = G.syncScrapbook(s, '2026-12-11', { met: true });
+  assert.deepStrictEqual(clone(first).sort(), ['ability:art', 'form:enchanted', 'form:forest', 'mastery:art', 'meet', 'outfit', 'perfect'].sort());
+  assert.deepStrictEqual(clone(G.syncScrapbook(s, '2026-12-12', { met: true })), [], 'never twice');
+  assert.strictEqual(s.pet.scrapbook.meet, '2026-12-11');
+  for (const id of Object.keys(s.pet.scrapbook)) assert.ok(G.milestoneInfo(id, 'Mochi').caption.length > 5, id);
+  const tiny = 'data:image/jpeg;base64,' + 'A'.repeat(200);
+  assert.ok(G.addPhoto(s, tiny)); assert.ok(!G.addPhoto(s, 'data:image/png;base64,AAAA')); assert.ok(!G.addPhoto(s, 'javascript:alert(1)'));
+  assert.ok(!G.addPhoto(s, 'data:image/jpeg;base64,' + 'A'.repeat(130000)), 'too big');
+  for (let k = 0; k < 20; k++) G.addPhoto(s, tiny);
+  assert.strictEqual(s.pet.photos.length, G.PHOTO_MAX);
+  s.pet.photos = []; const back = G.loadFromRaw(JSON.stringify(s)).state;
+  assert.strictEqual(Object.keys(back.pet.scrapbook).length, 7);
+  const bad = clone(s); bad.pet.scrapbook = { meet: '2026-12-11', 'hacked<script>': '2026-1-1', perfect: 'yesterday' }; bad.pet.photos = ['data:text/html,hi'];
+  const n = G.normalize(bad).state; assert.deepStrictEqual(clone(n.pet.scrapbook), { meet: '2026-12-11' }); assert.deepStrictEqual(clone(n.pet.photos), []);
+});
+test('garden: grows by watering, never by time; picking frees the spot', () => {
+  const s = G.freshState();
+  assert.ok(!G.plantFlower(s, 0, 'weed')); assert.ok(!G.plantFlower(s, 9, 'tulip'));
+  assert.ok(G.plantFlower(s, 0, 'tulip')); assert.ok(!G.plantFlower(s, 0, 'rose'), 'spot taken');
+  assert.strictEqual(G.gardenStage(s.pet.garden[0]), 'seed');
+  const later = G.loadFromRaw(JSON.stringify(Object.assign(clone(s), { updated: Date.now() - 30 * 864e5 }))).state;
+  assert.strictEqual(G.gardenStage(later.pet.garden[0]), 'seed', 'time away changes nothing');
+  assert.ok(!G.pickFlower(s, 0));
+  for (const st of ['sprout', 'bud', 'bloom']) { assert.ok(G.waterFlower(s, 0)); assert.strictEqual(G.gardenStage(s.pet.garden[0]), st); }
+  assert.ok(!G.waterFlower(s, 0)); assert.ok(G.pickFlower(s, 0)); assert.strictEqual(s.pet.garden[0], null); assert.strictEqual(s.pet.picked, 1);
+});

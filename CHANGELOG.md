@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — Mochi, Phase 2: seven rooms, magic, scrapbook and photos
+
+- **Seven rooms** with their own art: Bedroom (nap, lullaby, decorating), Kitchen (snacks), Bathroom (bubble bath, brush), Playroom (toys), Wardrobe, Garden and Treasures. Tap Mochi in any room to cuddle.
+- **Garden:** plant a free flower, water it 3 times to make it bloom, then pick it. Flowers grow only when watered, never with time away.
+- **Mochi's magic:** passing level 5 in a subject for the first time unlocks an ability (Story, Crystal, Nature, Rainbow, Friendship, Time Magic); old saves count too. Use it in the Treasures room for a short magic show.
+- **Friendship scrapbook:** the day you became friends, first outfit, first perfect lesson, each new form, each ability and each subject mastered, with the date. Each is recorded once.
+- **Photos:** 📷 in any room takes a photo of Mochi in the room (kept only on this device, up to 12, about 20 KB each). Download or remove them; removing a photo never removes a scrapbook memory. No camera, uploads or sharing.
+- **Mochi in lessons:** a small, quiet Mochi in the corner cheers at the start ("Let's learn together!") and after each answer ("Yay!" or "We can learn together."). It never speaks, shows answers or covers anything, and can be turned off in Settings.
+- Results show Mochi when friendship XP is earned, and say when Mochi is growing into a new form.
+
+### Save format
+- New optional fields: `pet.scrapbook`, `pet.garden`, `pet.picked`, `pet.photos`, `settings.mochiInLessons`. Schema version stays 2; older builds drop them.
+
 ## 1.5.0 — Mochi, Phase 1: Mochi's home
 
 - **New Mochi art** from the Mochi art pack: five forms (Baby Sprout → Legendary Mochi) in seven moods (idle, happy, curious, sleep, eat, play, cuddle), recolored for every fur color. Idle bob, happy hop and curious tilt; still in calm mode and with reduced motion.

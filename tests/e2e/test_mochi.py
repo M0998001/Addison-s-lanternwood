@@ -10,14 +10,14 @@ def test_care_is_free_positive_and_never_doubles(make_app):
     a.page.dblclick('#petsvg', force=True); assert a.js("S.pet.daily.counts.cuddle") == 1
     a.page.wait_for_timeout(1700)
     # bath: 3 bubbles, then rinse; leaving halfway changes nothing
-    a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)
+    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)
     a.page.click('[data-act=cancelcare]'); assert a.js("S.pet.daily.counts.wash") is None
     a.page.click('[data-care="wash"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     a.page.click('[data-act=rinse]'); assert a.js("S.pet.daily.counts.wash") == 1
     a.page.wait_for_timeout(1700)
     # feed: a treat at a full tummy asks first; "save it" keeps it; the free snack is always there
-    a.page.click('[data-care="feed"]'); a.page.click('[data-pickfood="cupcake"]'); a.page.click('[data-act=dofeed]'); a.page.click('.modal [data-m=no]')
+    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-pickfood="cupcake"]'); a.page.click('[data-act=dofeed]'); a.page.click('.modal [data-m=no]')
     assert a.js('S.inv.food.cupcake') == 1 and a.js('S.pet.fedCount') == 0
     a.page.click('[data-pickfood="basic"]')
     # drag the snack onto Mochi
@@ -26,21 +26,21 @@ def test_care_is_free_positive_and_never_doubles(make_app):
     assert a.js('S.pet.fedCount') == 1 and a.js('S.inv.food.cupcake') == 1
     a.page.wait_for_timeout(1700)
     # brush: 3 taps finishes it
-    a.page.click('[data-care="brush"]')
+    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="brush"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     assert a.js("S.pet.daily.counts.brush") == 1
     a.page.wait_for_timeout(1700)
     # play with the free pinecone
-    a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
+    a.page.click('[data-mview="playroom"]'); a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     assert a.js("S.pet.daily.counts.play") == 1
     a.page.wait_for_timeout(1700)
     # nap, then wake right away
-    a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')
+    a.page.click('[data-mview="bedroom"]'); a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')
     a.page.click('[data-care="rest"]'); assert 'Nap' in a.page.inner_text('[data-care="rest"]')
     # leaving mid-activity leaves nothing stuck
-    a.page.click('[data-care="brush"]'); a.js("go('home')"); a.js("go('pet')")
-    assert a.page.locator('[data-care="brush"]').count() == 1
+    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="brush"]'); a.js("go('home')"); a.js("go('pet')")
+    assert a.page.locator('[data-care="brush"]').count() == 1 and a.page.locator('[data-target]').count() == 0
     assert a.js('S.coins') == 0 and a.js('S.tickets') == 0
     assert a.errors == []
 
@@ -56,13 +56,13 @@ def test_boutique_wardrobe_decorate_and_evolution(make_app):
     a.page.click('[data-bitem="acc:wizard"]'); assert 'Finish a lesson' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=no]')
     a.page.click('[data-btab="furniture"]'); a.page.click('[data-bitem="furniture:plant"]'); a.page.click('.modal [data-m=buy]')
     assert a.js('S.coins') == 70
-    a.page.click('[data-mview="decorate"]'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
+    a.page.click('[data-mview="bedroom"]'); a.page.click('[data-mview="decorate"]'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
     assert a.js('S.pet.room.floorL') == 'plant'
     a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="__away"]'); assert a.js('S.pet.room') == {} and a.js('S.owned.furniture') == ['plant']
     a.page.click('[data-mview="wardrobe"]'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
     assert a.page.locator('[data-form="forest"]').count() == 0, 'locked forms cannot be picked'
     # growing: celebration once, then the newest form shows
-    a.js("addPetXp(S, 400); save(); M.view = 'room'; render()"); a.page.wait_for_timeout(700)
+    a.js("addPetXp(S, 400); save(); M.view = 'bedroom'; render()"); a.page.wait_for_timeout(700)
     assert 'Forest Sprout' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
     assert a.js('S.pet.seenForm') == 1 and a.js('currentForm(S.pet).id') == 'forest'
     a.js("render(); celebrate()"); a.page.wait_for_timeout(700); assert a.page.locator('.modal').count() == 0
@@ -75,6 +75,7 @@ def test_mochi_screens_work_by_keyboard_and_have_labels(make_app):
     a.js("S.pet.seenForm = 4; save(); go('pet')")
     unlabeled = a.js("[...document.querySelectorAll('button')].filter(b => !(b.innerText.trim() || b.getAttribute('aria-label'))).length")
     assert unlabeled == 0
+    a.page.focus('[data-mview="bathroom"]'); a.page.keyboard.press('Enter')
     a.page.focus('[data-care="wash"]'); a.page.keyboard.press('Enter')
     for k in range(3): a.page.focus(f'[data-target="{k}"]'); a.page.keyboard.press('Enter')
     a.page.focus('[data-act=rinse]'); a.page.keyboard.press('Enter')
@@ -90,4 +91,43 @@ def test_lesson_results_show_friendship_xp_and_home_badge(make_app):
     assert a.screen() == 'results' and f'+{xp} friendship XP' in a.page.inner_text('body')
     assert xp == 35 + 25 * a.js('S.pet.masteryXp.length')
     a.js("go('home')"); assert 'Friend level' in a.page.inner_text('body')
+    assert a.errors == []
+
+
+def test_rooms_garden_treasures_photos(make_app):
+    a = make_app().open()
+    a.js("S.pet.seenForm = 4; S.prog.math.best = {5: 9}; S.stats.perfect = 1; save(); go('pet')")
+    for room in ['bedroom', 'kitchen', 'bathroom', 'playroom', 'wardrobe', 'garden', 'treasure']:
+        a.page.click(f'[data-mview="{room}"]'); a.page.wait_for_timeout(150)
+        assert a.page.locator(f'.mroom.room-{room} img.mbg').count() == 1, room
+        assert a.js(f"document.querySelector('.mroom img.mbg').complete && document.querySelector('.mroom img.mbg').naturalWidth > 0"), f'{room} backdrop loads'
+    # garden: plant, water 3 times, pick
+    a.page.click('[data-mview="garden"]'); a.page.click('[data-plot="0"]'); a.page.click('.modal [data-m="tulip"]')
+    for _ in range(3): a.page.click('[data-plot="0"]', force=True)
+    assert a.js("gardenStage(S.pet.garden[0])") == 'bloom'
+    a.page.click('[data-plot="0"]', force=True); assert a.js('S.pet.picked') == 1 and a.js('S.pet.garden[0]') is None
+    # treasure room: math magic unlocked, others locked; scrapbook has milestones
+    a.page.click('[data-mview="treasure"]')
+    assert a.page.locator('[data-magic="math"]').count() == 1 and a.page.locator('[data-magic="reading"]').count() == 0
+    a.page.click('[data-magic="math"]'); assert a.page.locator('.magicfx').count() == 1
+    txt = a.page.inner_text('.scrapbook')
+    assert 'became friends' in txt and 'perfect lesson' in txt and 'Crystal Magic' in txt
+    a.page.wait_for_timeout(3400)
+    # photo: made, kept, downloadable, removable without losing milestones
+    a.page.click('[data-act=photo]'); a.page.wait_for_timeout(800)
+    assert a.js('S.pet.photos.length') == 1 and a.js("S.pet.photos[0].startsWith('data:image/jpeg;base64,')")
+    with a.page.expect_download() as dl: a.page.click('.modal [data-m=down]')
+    assert dl.value.suggested_filename.endswith('.jpg')
+    a.page.click('[data-photo="0"]'); a.page.click('.modal [data-m=del]')
+    assert a.js('S.pet.photos.length') == 0 and a.js("Object.keys(S.pet.scrapbook).length") >= 3
+    assert a.errors == []
+
+def test_mochi_in_lessons_is_quiet_and_can_be_turned_off(make_app):
+    a = make_app().open()
+    a.js("startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(150)
+    assert a.page.locator('#lmochi').count() == 1 and a.js("document.getElementById('lmochi').getAttribute('aria-hidden')") == 'true'
+    a.answer(False, wait=False)
+    assert 'learn together' in a.page.inner_text('#lmochi')
+    a.js("S.settings.mochiInLessons = false; save(); startLesson('math',1,{skipTeach:true})"); a.page.wait_for_timeout(150)
+    assert a.page.locator('#lmochi').count() == 0
     assert a.errors == []

@@ -328,7 +328,7 @@ SCREENS.lesson = () => {
   } else {
     body = `<div class="numdisp" id="nd">${L.typed || '&nbsp;'}</div><div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Delete">⌫</button><button data-d="0">0</button><button data-d="ok" aria-label="Check answer" style="background:var(--moss);color:#fff">✔</button></div>${q.hint && S.settings.hints !== false ? `<div class="lessonactions" id="acts">${hintBtn()}</div>` : ''}`;
   }
-  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>
+  return `<div class="lessonwrap"><div class="topbar"><button class="iconbtn" data-act="quit" aria-label="Quit lesson">✖️</button><div class="dots" role="img" aria-label="Question ${L.i + 1} of ${QCOUNT}">${dots}</div><span class="pill">${s.emoji} ${L.lvl}</span></div>${lessonMochi()}
   <div class="qcard"><div class="qtop"><div class="qtext reading">${q.prompt}</div><button class="speak" data-act="say" aria-label="Read to me">🔊</button></div>
   ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}<div id="hintbox">${L.hinted[L.i] && q.hint ? hintBox(q) : ''}</div>${body}<div id="fb" aria-live="polite"></div></div></div>`;
 };
@@ -414,7 +414,7 @@ function answer(ok, chosenEl) {
   Timers.reset(); stopSpeech(); // stop "Read the answers" if it is still going
   document.querySelectorAll('.choice').forEach(b => { b.classList.remove('sel', 'reading'); b.removeAttribute('aria-pressed'); b.disabled = true; });
   const q = L.qs[L.i]; L.marks[L.i] = ok;
-  Store.saveLesson(L);
+  Store.saveLesson(L); mochiReact(ok);
   const fb = $('#fb');
   if (q.type === 'mc') {
     document.querySelectorAll('.choice').forEach((b, k) => { const v = q.choices[k].value; if (v === q.answer) b.classList.add('right'); else if (b === chosenEl) b.classList.add('wrong'); else b.classList.add('dim'); });
@@ -483,7 +483,7 @@ SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl, petXp, 
   return `<div class="result"><div class="card" style="text-align:center;padding:24px">
   ${pipArt(passed ? 'pip_cheer' : 'pip_hello', 'mascot bob', 140)}
   <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
-  ${petXp && petXp.xp ? `<p class="petxp" style="font-size:18px;margin:6px 0">🐾 ${esc(S.pet.name)} learned with you! <b>+${petXp.xp + (masteryXp || 0)} friendship XP</b>${petXp.levelUp ? ` · Friend level ${petXp.level}!` : ''}</p>` : ''}
+  ${petXp && petXp.xp ? `<p class="petxp" style="font-size:18px;margin:6px 0">${typeof hasMochiArt === 'function' && hasMochiArt() ? `<span class="rmochi" aria-hidden="true">${mochiFigure(S.pet, 'happy')}</span>` : '🐾'} ${esc(S.pet.name)} learned with you! <b>+${petXp.xp + (masteryXp || 0)} friendship XP</b>${petXp.levelUp ? ` · Friend level ${petXp.level}!` : ''}${petXp.newForm ? `<br>🌟 ${esc(S.pet.name)} is growing into <b>${esc(petXp.newForm.name)}</b>! Visit ${esc(S.pet.name)} to see.` : ''}</p>` : ''}
   <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS_COINS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
   <div class="row center">
     <button class="btn amber" data-go="games">🎮 Play a game</button>

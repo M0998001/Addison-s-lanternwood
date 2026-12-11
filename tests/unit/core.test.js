@@ -157,7 +157,7 @@ test('balances never go negative', () => {
 });
 test('lifetime totals keep counting past 300 lessons while history stays bounded', () => {
   const s = G.freshState();
-  for (let i = 0; i < 450; i++) G.applyLessonResult(s, lesson(G.SUBJECT_KEYS[i % 6], 1, i % 3 === 0 ? 10 : 7));
+  for (let i = 0; i < 450; i++) G.applyLessonResult(s, lesson(G.SUBJECT_KEYS[i % 6], 1, i % 3 === 0 ? 10 : 7, 'life' + i));
   assert.strictEqual(s.history.length, 300); assert.strictEqual(s.stats.lessons, 450);
   assert.strictEqual(s.stats.questions, 4500); assert.strictEqual(s.stats.correct, 150 * 10 + 300 * 7);
   assert.strictEqual(s.stats.perfect, 150); assert.strictEqual(s.stats.bySubj.math.lessons, 75);

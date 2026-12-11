@@ -18,6 +18,9 @@ SCREENS.settings = () => {
     <div class="setrow"><span class="lbl">Music during lessons</span>${seg('lm', [['normal', 'Normal'], ['quiet', 'Quiet'], ['off', 'Off']], st.lessonMusic)}</div>
     <div class="setrow"><span class="lbl">Bouncy music in games 🐸</span>${tog('gameMusic')}</div>
   </div>
+  <div class="set"><h3>🐾 ${esc(S.pet.name)}</h3>
+    <div class="setrow"><span class="lbl">${esc(S.pet.name)} cheers me on during lessons</span>${tog('mochiInLessons')}</div>
+  </div>
   <div class="set"><h3>🌙 Calm mode</h3>
     <div class="setrow"><span class="lbl">Less movement (no bouncing, sparkles or confetti)</span>${tog('calm')}</div>
   </div>

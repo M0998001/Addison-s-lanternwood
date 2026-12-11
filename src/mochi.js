@@ -1,8 +1,11 @@
 // ---------- MOCHI'S HOME (DOM) ----------
 // Room, care activities, wardrobe, boutique and decorating. Rules live in pet.js; this file only draws and
 // calls them. Every care action finishes with one tap-able step and commits once; leaving cancels for free.
-let M = { view: 'room', tab: 'food', act: null, mood: null, busy: false, sleeping: false };
-const resetMochi = () => { M = { view: 'room', tab: M.tab || 'food', act: null, mood: null, busy: false, sleeping: false }; };
+let M = { view: 'bedroom', tab: 'food', act: null, mood: null, busy: false, sleeping: false };
+const resetMochi = () => { M = { view: M.view && MOCHI_ROOMS.some(r => r[0] === M.view) ? M.view : 'bedroom', tab: M.tab || 'food', act: null, mood: null, busy: false, sleeping: false }; };
+// The seven rooms (art/mochi/rooms/<id>.svg) and what happens in each.
+const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kitchen'], ['bathroom', '🛁', 'Bathroom'], ['playroom', '🧸', 'Playroom'], ['wardrobe', '👒', 'Wardrobe'], ['garden', '🌷', 'Garden'], ['treasure', '💎', 'Treasures']];
+const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
 const CARE_SAY = { cuddle: ['I love cuddles!', 'You make me so happy!', "I'm so happy you're here!"], feed: ['Yum, yum!', 'Thank you, that was tasty!'], wash: ['Bubbles! So sparkly!'], brush: ['Ooh, so fluffy!'], play: ['Wheee! That was fun!', 'Again, again!'], rest: ['Sweet dreams!'] };
 const SLOT_NAMES = { head: '👒 Head', face: '👓 Face', neck: '🧣 Neck', body: '🧥 Outfit', wings: '🪽 Wings', friend: '🦋 Buddy', aura: '✨ Magic' };
 const AURA_PARTS = { sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
@@ -23,13 +26,19 @@ function mochiFigure(p, mood = 'idle', cls = '') {
 }
 function mochiLabel(p) { const worn = PET_SLOTS.map(s => p.wear[s] && PET_ACC.find(a => a.id === p.wear[s])).filter(Boolean).map(a => a.name); return `${p.name}, ${currentForm(p).name}${worn.length ? ', wearing ' + worn.join(', ') : ''}`; }
 
-function mochiRoom(p) {
-  const furn = ROOM_SLOTS.map(sl => { const f = p.room[sl.id] && MOCHI_FURNITURE.find(x => x.id === p.room[sl.id]); const deco = M.view === 'decorate';
+function mochiRoom(p, room = 'bedroom') {
+  const furn = room !== 'bedroom' ? '' : ROOM_SLOTS.map(sl => { const f = p.room[sl.id] && MOCHI_FURNITURE.find(x => x.id === p.room[sl.id]); const deco = M.view === 'decorate';
     return f || deco ? `<${deco ? 'button' : 'span'} class="rslot ${f ? 'full' : 'empty'}" ${deco ? `data-rslot="${sl.id}" aria-label="${esc(sl.name)}: ${f ? esc(f.name) : 'empty'}"` : 'aria-hidden="true"'} style="left:${sl.x}%;top:${sl.y}%;font-size:${sl.size}cqw">${f ? f.e : '＋'}</${deco ? 'button' : 'span'}>` : ''; }).join('');
-  const mood = M.sleeping ? 'sleep' : M.mood || (M.view === 'wardrobe' ? 'curious' : 'idle');
+  const mood = M.sleeping ? 'sleep' : M.mood || (room === 'wardrobe' ? 'curious' : 'idle');
+  const garden = room === 'garden' ? p.garden.map((pl, i) => { const st = gardenStage(pl), f = pl && GARDEN_FLOWERS.find(x => x.id === pl.f);
+    const icon = { empty: '🕳️', seed: '🌰', sprout: '🌱', bud: '🌿', bloom: f && f.e }[st];
+    const label = st === 'empty' ? 'Empty spot: plant a flower' : st === 'bloom' ? `${f.name} in bloom: tap to pick` : `${f.name} ${st}: tap to water`;
+    return `<button class="gplot ${st}" data-plot="${i}" style="left:${12 + i * 15.2}%" aria-label="${label}">${icon}</button>`; }).join('') : '';
+  const magic = M.magic ? `<div class="magicfx ${M.magic}" aria-hidden="true">${MOCHI_ABILITIES[M.magic].fx.map((e, k) => `<span style="left:${10 + k * 30}%;animation-delay:${k * .2}s">${e}</span><span style="left:${25 + k * 30}%;animation-delay:${.5 + k * .2}s">${e}</span>`).join('')}</div>` : '';
   const targets = M.act && M.act.targets ? M.act.targets.map((t, k) => t.done ? '' : `<button class="ctarget" data-target="${k}" style="left:${t.x}%;top:${t.y}%" aria-label="${M.act.kind === 'brush' ? 'Brush here' : M.act.kind === 'play' ? 'Catch it' : 'Pop the bubble'} (${k + 1} of ${M.act.targets.length})">${M.act.icon}</button>`).join('') : '';
   const food = M.act && M.act.kind === 'feed' && M.act.food ? `<div class="foodchip" id="foodchip" data-dragfood="1" role="img" aria-label="${esc(foodInfo(M.act.food).name)}, ready">${foodInfo(M.act.food).e}</div>` : '';
-  return `<div class="mroom" id="stage">${MOCHI_FILES.includes('mochi/rooms/bedroom') ? '<img class="mbg" src="art/mochi/rooms/bedroom.svg" alt="" decoding="async">' : ''}${furn}
+  return `<div class="mroom room-${room}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
+    <button class="iconbtn camera" data-act="photo" aria-label="Take a photo of ${esc(p.name)}">📷</button>
     <button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
     <div class="petsay" id="petsay" aria-live="polite">${esc(M.say || (M.sleeping ? 'Zzz… sweet dreams!' : petMoodLine(p)))}</div></div>`;
 }
@@ -46,7 +55,8 @@ function careBar() {
       <button class="btn ghost" data-act="cancelcare">✖ Not now</button></div></div>`;
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
-  return `<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${b('feed', '🍎', 'Feed')}${b('wash', '🫧', 'Bath')}${b('brush', '🪮', 'Brush')}${b('play', '🎾', 'Play')}${b('rest', '🌙', 'Nap')}</div>`;
+  const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Play with a toy') }[M.view] || '';
+  return btns ? `<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div>` : '';
 }
 
 function mochiHeader(p) {
@@ -55,7 +65,7 @@ function mochiHeader(p) {
   return `<div class="petlevel"><div><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}</div><div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div>
     <small>${prog.nextForm ? `${prog.toForm} more friendship XP until <b>${esc(prog.nextForm.name)}</b>` : `${esc(p.name)} is fully grown, and still learning with you!`}</small></div><div class="meters">${meters}</div>`;
 }
-const mochiNav = () => `<div class="mnav" role="tablist">${[['room', '🏡 Home'], ['wardrobe', '👒 Wardrobe'], ['boutique', '🛍️ Boutique'], ['decorate', '🪑 Decorate']].map(([v, n]) => `<button class="tab ${M.view === v ? 'on' : ''}" role="tab" aria-selected="${M.view === v}" data-mview="${v}">${n}</button>`).join('')}</div>`;
+const mochiNav = () => `<div class="mnav" role="tablist" aria-label="Rooms">${MOCHI_ROOMS.concat([['boutique', '🛍️', 'Boutique']]).map(([v, e, n]) => `<button class="tab ${M.view === v || (v === 'bedroom' && M.view === 'decorate') ? 'on' : ''}" role="tab" aria-selected="${M.view === v}" data-mview="${v}" aria-label="${n}"><span aria-hidden="true">${e}</span><span class="tn">${n}</span></button>`).join('')}</div>`;
 
 // ---- Wardrobe ----
 function wardrobeView(p) {
@@ -106,10 +116,12 @@ function previewBuy(kind, id) {
 // ---- Screen ----
 SCREENS.pet = () => {
   const p = S.pet;
-  const body = M.view === 'wardrobe' ? `<div class="mprev">${mochiFigure(p, 'curious')}</div>${wardrobeView(p)}`
+  const body = M.view === 'wardrobe' ? `${mochiRoom(p, 'wardrobe')}${wardrobeView(p)}`
     : M.view === 'boutique' ? boutiqueView()
-    : M.view === 'decorate' ? `${mochiRoom(p)}<p class="center" style="font-size:18px">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<div class="card center">Buy furniture in the 🛍️ Boutique to decorate.</div>'}`
-    : `${mochiRoom(p)}${careBar()}${mochiHeader(p)}`;
+    : M.view === 'decorate' ? `${mochiRoom(p, 'bedroom')}<p class="center" style="font-size:18px">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<div class="card center">Buy furniture in the 🛍️ Boutique to decorate.</div>'}<div class="row center"><button class="btn" data-mview="bedroom">✔ Done</button></div>`
+    : M.view === 'garden' ? `${mochiRoom(p, 'garden')}<p class="center caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p>${mochiHeader(p)}`
+    : M.view === 'treasure' ? `${mochiRoom(p, 'treasure')}${treasureView(p)}`
+    : `${mochiRoom(p, M.view)}${careBar()}${mochiHeader(p)}`;
   return topbar(`🐾 ${esc(p.name)}<small>Your forest friend</small>`, '', `<button class="btn small ghost" data-act="rename">✏️ Name</button>`) + mochiNav() + body;
 };
 function mochiSay(line, xp) { M.say = line + (xp ? ` (+${xp} friendship XP)` : ''); const el = $('#petsay'); if (el) el.textContent = M.say; speak(line); }
@@ -118,7 +130,7 @@ function finishCare(action, opts = {}) {
   if (res.needsConfirm) { const f = foodInfo(opts.food); return modal(`<div class="bigemoji">${f.e}</div><h3>${esc(S.pet.name)}'s tummy is full. Give the ${esc(f.name)} anyway?</h3><div class="row center"><button class="btn ghost" data-m="no">Save it for later</button><button class="btn" data-m="yes">Yes, a treat!</button></div>`, k => { if (k === 'yes') finishCare(action, Object.assign({}, opts, { confirmTreat: true })); }); }
   if (!res.ok) return;
   save(); checkTrophies();
-  M.act = null; M.mood = { feed: 'eat', play: 'play', cuddle: 'cuddle', rest: 'sleep' }[action] || 'happy'; M.sleeping = action === 'rest';
+  M.act = M.view === 'kitchen' && action === 'feed' ? { kind: 'feed', food: null } : null; M.mood = { feed: 'eat', play: 'play', cuddle: 'cuddle', rest: 'sleep' }[action] || 'happy'; M.sleeping = action === 'rest';
   M.say = null; render(); mochiSay(R.pick(CARE_SAY[action]), res.xp); SFX.good();
   const fx = { cuddle: '💕', feed: opts.food ? foodInfo(opts.food).e : '🍃', wash: '🫧', brush: '✨', play: '⭐' }[action]; if (fx) burst(fx);
   if (action !== 'rest') { M.busy = true; Timers.later(() => { M.busy = false; M.mood = null; M.say = null; if (cur.screen === 'pet') render(); }, 1500); }
@@ -134,7 +146,12 @@ function celebrate() {
 const startTargets = (kind, icon, n = 3) => ({ kind, icon, targets: Array.from({ length: n }, (_, k) => ({ x: [36, 58, 47, 40, 62][k], y: [38, 46, 60, 52, 34][k], done: false })) });
 HANDLERS.pet = t => {
   const p = S.pet, d = t.dataset;
-  if (d.mview) { if (M.busy) return; M.view = d.mview; M.act = null; return render(); }
+  if (d.mview) { if (M.busy) return; M.view = d.mview; M.act = d.mview === 'kitchen' ? { kind: 'feed', food: null } : null; M.sleeping = false; M.magic = null; return render(); }
+  if (d.act === 'photo') return takePhoto();
+  if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }
+  if (d.magic) return useMagic(d.magic);
+  if (d.photo !== undefined) return showPhoto(+d.photo);
+  if (d.plot !== undefined) return gardenTap(+d.plot);
   if (d.act === 'rename') return modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center" aria-label="Pet name"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (k === 'ok' && v) { p.name = v; save(); render(); } });
   // Wardrobe
   if (d.form) { setPetForm(S, d.form); save(); SFX.tap(); return render(); }
@@ -153,7 +170,7 @@ HANDLERS.pet = t => {
   }
   if (M.busy) return;
   // Care
-  if (d.act === 'cuddle') { if (M.view !== 'room' || M.act) return; if (M.sleeping) { M.sleeping = false; return render(); } return finishCare('cuddle'); }
+  if (d.act === 'cuddle') { if (!isRoom(M.view) || (M.act && M.act.targets)) return; if (M.sleeping) { M.sleeping = false; return render(); } return finishCare('cuddle'); }
   if (d.care) {
     const a = d.care;
     if (a === 'rest') { if (M.sleeping) { M.sleeping = false; M.mood = 'happy'; render(); mochiSay('Good morning! I feel rested!'); Timers.later(() => { M.mood = null; if (cur.screen === 'pet') render(); }, 1200); return; } return finishCare('rest'); }
@@ -161,7 +178,7 @@ HANDLERS.pet = t => {
     M.act = a === 'feed' ? { kind: 'feed', food: null } : a === 'wash' ? startTargets('wash', '🫧') : a === 'brush' ? startTargets('brush', '✨') : { kind: 'play', toy: null };
     return render();
   }
-  if (d.act === 'cancelcare') { M.act = null; return render(); } // nothing was used or changed
+  if (d.act === 'cancelcare') { M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; return render(); } // nothing was used or changed
   if (d.pickfood) { M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
   if (d.act === 'dofeed' && M.act && M.act.food) return finishCare('feed', { food: M.act.food });
   if (d.picktoy) { const toy = MOCHI_TOYS.find(x => x.id === d.picktoy); if (!toy || !S.owned.toys.includes(toy.id)) return; M.act = Object.assign(startTargets('play', toy.e), { toy: toy.id }); return render(); }
@@ -176,7 +193,8 @@ HANDLERS.pet = t => {
   if (d.act === 'rinse' && M.act && M.act.kind === 'wash' && M.act.targets.every(x => x.done)) return finishCare('wash');
 };
 AFTER.pet = () => {
-  const cel = M.view === 'room' && pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 400);
+  const added = syncScrapbook(S, today(), { met: true }); if (added.length) save();
+  const cel = isRoom(M.view) && pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 400);
   // Swiping across bubbles or brush spots works as well as tapping them.
   const st = $('#stage'); if (!st) return;
   let down = false;
@@ -195,3 +213,73 @@ AFTER.pet = () => {
 };
 // Wardrobe checkbox ("always show the newest form").
 document.addEventListener('change', e => { if (e.target && e.target.id === 'autoform' && cur.screen === 'pet') { if (e.target.checked) setPetForm(S, null); else setPetForm(S, currentForm(S.pet).id); save(); render(); } });
+
+// ---- Garden ----
+function gardenTap(i) {
+  const pl = S.pet.garden[i], st = gardenStage(pl);
+  if (st === 'empty') return modal(`<h3>🌱 What will you plant?</h3><div class="grid treats">${GARDEN_FLOWERS.map(f => `<button class="card treat" data-m="${f.id}"><span class="te">${f.e}</span>${esc(f.name)}</button>`).join('')}</div><div class="row center"><button class="btn ghost" data-m="x">Not now</button></div>`, k => {
+    if (k && k !== 'x' && plantFlower(S, i, k)) { save(); SFX.pop(); render(); mochiSay('A seed! Let\'s give it water.'); } });
+  if (st === 'bloom') { const f = GARDEN_FLOWERS.find(x => x.id === pl.f); pickFlower(S, i); save(); SFX.win(); render(); burst(f.e); return mochiSay(`A ${f.name.toLowerCase()} for you! It's so pretty.`); }
+  if (waterFlower(S, i)) { save(); SFX.pop(); render(); burst('💧'); mochiSay(gardenStage(S.pet.garden[i]) === 'bloom' ? 'It bloomed! Tap it to pick it.' : 'Drip, drop! It\'s growing.'); }
+}
+// ---- Treasure room: abilities, scrapbook, photos ----
+function treasureView(p) {
+  const earned = abilitiesEarned(S);
+  const abil = SUBJECTS.map(s => { const a = MOCHI_ABILITIES[s.key], has = earned.includes(s.key);
+    return `<button class="card treat ${has ? '' : 'locked'}" ${has ? `data-magic="${s.key}"` : 'disabled'} aria-label="${has ? `${a.name}: tap to use` : `${a.name}: pass ${s.name} level 5 to unlock`}"><span class="te">${has ? a.e : '🔒'}</span>${esc(a.name)}<small>${has ? 'Tap for magic!' : `${s.emoji} Pass level 5`}</small></button>`; }).join('');
+  const book = Object.entries(p.scrapbook).sort((a, b) => milestoneIds().indexOf(a[0]) - milestoneIds().indexOf(b[0]));
+  const pages = book.map(([id, day]) => { const m = milestoneInfo(id, p.name); return `<li class="spage"><span class="se" aria-hidden="true">${m.e}</span><span>${esc(m.caption)}<small>${esc(niceDay(day))}</small></span></li>`; }).join('');
+  const photos = p.photos.map((u, k) => `<button class="galitem" data-photo="${k}" aria-label="Photo ${k + 1}"><img src="${u}" alt=""></button>`).join('');
+  return `<div class="sectionh">✨ Mochi's magic</div><div class="grid treats">${abil}</div>
+    <div class="sectionh">📔 Friendship scrapbook</div>${pages ? `<ul class="scrapbook">${pages}</ul>` : '<div class="card">Your adventures together will be saved here.</div>'}
+    <div class="sectionh">📷 Photos <small>(${p.photos.length} of ${PHOTO_MAX})</small></div>${photos ? `<div class="row">${photos}</div>` : '<div class="card">Tap 📷 in any room to take a photo of Mochi.</div>'}`;
+}
+const niceDay = d => { const [y, m, dd] = d.split('-').map(Number); try { return new Date(y, m - 1, dd).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); } catch (e) { return d; } };
+function useMagic(subj) {
+  if (!abilitiesEarned(S).includes(subj) || M.busy) return;
+  const a = MOCHI_ABILITIES[subj]; M.magic = subj; M.mood = 'happy'; M.busy = true; render(); mochiSay(a.line);
+  Timers.later(() => { M.magic = null; M.mood = null; M.busy = false; if (cur.screen === 'pet') render(); }, 3200);
+}
+// ---- Photos: the room, the furniture and Mochi drawn into a small JPEG kept only on this device ----
+function figureSvgString(p, mood) {
+  // One self-contained SVG of Mochi with clothes (no aura sparkles), for drawing into the photo.
+  const html = mochiFigure(p, mood), parts = [...html.matchAll(/<svg[^>]*viewBox="0 0 320 320"[^>]*>([\s\S]*?)<\/svg>/g)].map(m => m[1]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">${parts.join('')}</svg>`;
+}
+function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+async function takePhoto() {
+  if (M.busy || !hasMochiArt()) return;
+  const p = S.pet, room = M.view === 'decorate' ? 'bedroom' : isRoom(M.view) ? M.view : 'bedroom';
+  try {
+    const W = 480, H = 288, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    x.fillStyle = '#d9e9d9'; x.fillRect(0, 0, W, H);
+    try { x.drawImage(await loadImg(`art/mochi/rooms/${room}.svg`), 0, 0, W, H); } catch (e) { }
+    if (room === 'bedroom') { x.textAlign = 'center'; x.textBaseline = 'middle'; for (const sl of ROOM_SLOTS) { const f = p.room[sl.id] && MOCHI_FURNITURE.find(z => z.id === p.room[sl.id]); if (f) { x.font = `${sl.size * W / 100}px serif`; x.fillText(f.e, sl.x * W / 100, sl.y * H / 100); } } }
+    const url = URL.createObjectURL(new Blob([figureSvgString(p, 'happy')], { type: 'image/svg+xml' }));
+    try { const im = await loadImg(url); const s = H * 0.72; x.drawImage(im, (W - s) / 2, H * 0.96 - s, s, s); } finally { URL.revokeObjectURL(url); }
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(0, H - 26, W, 26); x.fillStyle = '#2e2552'; x.font = 'bold 15px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(`${p.name} · ${niceDay(today())}`, W / 2, H - 9);
+    const data = cv.toDataURL('image/jpeg', 0.72);
+    if (!addPhoto(S, data)) return toast('That photo was too big to keep.');
+    if (!save()) { S.pet.photos.shift(); save(); return toast('There is no room for more photos on this device. Remove some in 💎 Treasures.'); }
+    SFX.pop(); if (!calm()) { const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); Timers.later(() => fl.remove(), 400); }
+    render(); mochiSay('Say cheese! 📷'); showPhoto(0);
+  } catch (e) { toast("Couldn't make a photo on this device."); }
+}
+function showPhoto(k) {
+  const u = S.pet.photos[k]; if (!u) return;
+  modal(`<img src="${u}" alt="Photo of ${esc(S.pet.name)}" style="width:100%;border-radius:14px"><div class="row center" style="margin-top:10px"><button class="btn" data-m="down">⬇️ Download</button><button class="btn rose" data-m="del">🗑️ Remove</button><button class="btn ghost" data-m="x">Close</button></div>`, m => {
+    if (m === 'down') { const a = document.createElement('a'); a.href = u; a.download = `${S.pet.name}-photo-${k + 1}.jpg`; document.body.appendChild(a); a.click(); a.remove(); }
+    if (m === 'del') { S.pet.photos.splice(k, 1); save(); render(); }
+  });
+}
+
+// ---- Mochi in lessons: small, quiet and out of the way. Never speaks, never shows answers, never blocks. ----
+function lessonMochi() {
+  if (!S.settings.mochiInLessons || !hasMochiArt() || !L) return '';
+  const first = L.i === 0 && !L.answered;
+  return `<div class="lmochi" id="lmochi" aria-hidden="true">${mochiFigure(S.pet, first ? 'happy' : 'idle')}<span class="lsay" id="lsay">${first ? "Let's learn together!" : ''}</span></div>`;
+}
+function mochiReact(ok) {
+  const el = $('#lmochi'); if (!el) return;
+  el.innerHTML = `${mochiFigure(S.pet, ok ? 'happy' : 'curious')}<span class="lsay">${ok ? R.pick(['Yay!', 'You did it!', 'Great thinking!']) : 'We can learn together.'}</span>`;
+}

@@ -371,3 +371,24 @@ button.rslot{cursor:pointer;min-width:56px;min-height:56px}button.rslot.empty{co
 .btabs{flex-wrap:wrap}.bitem.owned{opacity:.75}
 .homemochi{display:inline-block;width:64px;height:64px}.homemochi svg{width:100%;height:100%}
 @media (prefers-reduced-motion: reduce){.mfig,.mpet.bob .mfig,.ctarget,.apart,.celebrate .grow{animation:none!important}}
+
+/* Mochi Phase 2 */
+.mnav .tab{display:inline-flex;align-items:center;gap:4px}
+@media (max-width:600px){.mnav .tab .tn{display:none}.mnav .tab{font-size:22px;padding:6px 10px}}
+.mroom .camera{position:absolute;right:2%;top:3%;z-index:6;background:rgba(255,255,255,.85)}
+.gplot{position:absolute;bottom:6%;transform:translateX(-50%);font-size:clamp(26px,7cqw,48px);min-width:56px;min-height:56px;border:0;background:rgba(255,255,255,.35);border-radius:50% 50% 14px 14px;cursor:pointer;z-index:4}
+.gplot.empty{opacity:.75}.gplot.bloom{animation:tpulse 1.6s ease-in-out infinite}
+.room-garden .mpet{width:30%;bottom:30%}
+.magicfx{position:absolute;inset:0;z-index:4;pointer-events:none}.magicfx span{position:absolute;bottom:10%;font-size:clamp(26px,7cqw,50px);animation:burstUp 2.6s ease-out forwards}
+.scrapbook{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.spage{display:flex;gap:12px;align-items:center;background:#fffaf0;border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);font-size:18px;font-weight:700}
+.spage .se{font-size:30px}.spage small{display:block;font-weight:500;color:var(--ink2,#6a5d8f);font-size:14px}
+.card.treat.locked{opacity:.6}
+.flash{position:fixed;inset:0;background:#fff;opacity:.8;z-index:999;pointer-events:none;animation:flash .4s ease-out forwards}@keyframes flash{to{opacity:0}}
+.lmochi{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:74px;z-index:3;pointer-events:none;opacity:.95}
+.lessonwrap{position:relative}
+.lmochi .lsay{position:absolute;left:70px;top:14px;white-space:nowrap;background:rgba(255,255,255,.92);border-radius:12px;padding:3px 9px;font-size:14px;font-weight:700;color:#2e2552;box-shadow:var(--shadow)}
+.lmochi .lsay:empty{display:none}
+@media (max-width:600px){.lmochi{width:54px}.lmochi .lsay{left:50px;font-size:12px}}
+.rmochi{display:inline-block;width:64px;vertical-align:middle;margin-right:6px}
+@media (prefers-reduced-motion: reduce){.magicfx span,.gplot.bloom,.flash{animation:none!important}.flash{display:none}}

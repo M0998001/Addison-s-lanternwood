@@ -123,11 +123,11 @@ function lanternSVG(n, color, locked, stars) {
   <rect x="23" y="64" width="16" height="6" rx="2" fill="#4a3d5c"/><line x1="31" y1="70" x2="31" y2="76" stroke="#f2a33a" stroke-width="3"/>
   <text x="31" y="47" text-anchor="middle" font-size="${locked ? 18 : 22}" font-weight="700" fill="#fff" font-family="ui-rounded,sans-serif" stroke="#4a3d5c" stroke-width="0.8">${locked ? '🔒' : n}</text></svg>`;
 }
-function petSVG(p, cls = '') {
+function petSVG(p, cls = '', opts = {}) {
   const col = PET_COLORS.find(c => c.id === p.color) || PET_COLORS[0];
   const acc = id => PET_ACC.find(a => a.id === id);
   const head = acc(p.wear.head), face = acc(p.wear.face), neck = acc(p.wear.neck), friend = acc(p.wear.friend);
-  const happy = p.hearts >= 3;
+  const happy = opts.pose === 'joy' || opts.pose === 'sleep';
   return `<svg class="${cls}" viewBox="0 0 200 200">
   <ellipse cx="100" cy="182" rx="56" ry="9" fill="#000" opacity=".12"/>
   <path d="M100 38 q-6 -20 -24 -22 q4 16 24 22Z" fill="#6fae63"/><path d="M100 38 q8 -24 30 -22 q-6 18 -30 22Z" fill="#86c47a"/>
@@ -138,7 +138,7 @@ function petSVG(p, cls = '') {
   ${happy ? `<path d="M64 102 q10 -12 20 0" stroke="#2f2540" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 102 q10 -12 20 0" stroke="#2f2540" stroke-width="5" fill="none" stroke-linecap="round"/>`
       : `<circle cx="74" cy="100" r="8" fill="#2f2540"/><circle cx="126" cy="100" r="8" fill="#2f2540"/><circle cx="77" cy="97" r="3" fill="#fff"/><circle cx="129" cy="97" r="3" fill="#fff"/>`}
   <ellipse cx="58" cy="118" rx="10" ry="6" fill="#f59fb0" opacity=".7"/><ellipse cx="142" cy="118" rx="10" ry="6" fill="#f59fb0" opacity=".7"/>
-  ${happy ? `<path d="M88 118 q12 14 24 0" fill="#e86a7f" stroke="#2f2540" stroke-width="3"/>` : `<path d="M90 122 q10 ${p.hearts <= 1 ? -6 : 4} 20 0" fill="none" stroke="#2f2540" stroke-width="3" stroke-linecap="round"/>`}
+  ${opts.pose === 'sleep' ? `<path d="M92 122 q8 6 16 0" fill="none" stroke="#2f2540" stroke-width="3" stroke-linecap="round"/><text x="150" y="60" font-size="26">💤</text>` : opts.pose === 'eat' ? `<ellipse cx="100" cy="122" rx="10" ry="8" fill="#e86a7f" stroke="#2f2540" stroke-width="3"/>` : `<path d="M88 118 q12 14 24 0" fill="#e86a7f" stroke="#2f2540" stroke-width="3"/>`}
   <ellipse cx="76" cy="178" rx="14" ry="7" fill="${col.d}"/><ellipse cx="124" cy="178" rx="14" ry="7" fill="${col.d}"/>
   ${neck ? `<text x="100" y="168" font-size="40" text-anchor="middle">${neck.e}</text>` : ''}
   ${face ? `<text x="100" y="114" font-size="64" text-anchor="middle">${face.e}</text>` : ''}
@@ -190,7 +190,8 @@ function checkTrophies() {
   TROPHIES.forEach(t => { if (!S.trophies.includes(t.id) && t.test(S)) { S.trophies.push(t.id); got.push(t); } });
   if (got.length) { save(); Timers.later(() => { SFX.win(); toast(`🏆 New trophy: ${got.map(t => t.e + ' ' + t.name).join(', ')}`, 3200); }, 600); }
 }
-function tickPet() { const p = S.pet; const hrs = (Date.now() - (p.lastTick || Date.now())) / 36e5; const drop = Math.floor(hrs / 8); if (drop > 0) { p.hearts = Math.max(0, p.hearts - drop); p.lastTick = Date.now(); save(); } }
+// Mochi never loses anything while Addison is away (no heart decay). Kept as a no-op for old callers.
+function tickPet() { }
 
 // ---------- Time limit ----------
 // Learning-time counter. Grown-up screens (PIN entry and the dashboard) never count and are never interrupted,
@@ -216,6 +217,7 @@ function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.t
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
   Timers.reset(); stopSpeech(); closeModals(); stopGame(); document.querySelectorAll('.confetti').forEach(c => c.remove());
+  if (typeof petBusy !== 'undefined') { petBusy = false; petPose = null; } // a care reaction never outlives its screen
   if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
   if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
   if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
@@ -237,7 +239,6 @@ const SCREENS = {};
 // ---------- HOME ----------
 const GREETS = n => [`Hi ${n}! Pick a lesson to earn coins.`, `Welcome back, ${n}! The lanterns are glowing for you.`, `Ready to learn, ${n}? Every lesson earns a game ticket!`, `${n}, you're a superstar learner!`, `Let's light up a new lantern today, ${n}!`];
 SCREENS.home = () => {
-  tickPet();
   const subj = SUBJECTS.map(s => { const pr = S.prog[s.key]; const done = Object.keys(pr.best).filter(k => pr.best[k] >= PASS).length; const img = ART_FILES.includes('region_' + s.key); return `<button class="card subj ${img ? 'hasart' : ''}" style="--tint:${s.tint}" data-subj="${s.key}" aria-label="${s.name}, level ${Math.min(pr.unlocked, 10)} of 10">${img ? `<img class="sart" src="art/region_${s.key}.webp" alt="" decoding="async">` : ''}<span class="se">${s.emoji}</span><span class="sn">${s.name}</span><span class="sl">${s.region} · Level ${Math.min(pr.unlocked, 10)} of 10</span><span class="bar"><i style="width:${done * 10}%"></i></span></button>`; }).join('');
   const rec = recommendation(S);
   const suggest = rec ? `<div class="suggest card"><span class="se">${rec.kind === 'assigned' ? '📌' : rec.kind === 'practice' ? '💪' : '🔁'}</span><div class="stext"><b>Pip suggests: ${esc(rec.label)}</b><small>${esc(rec.why)}</small></div><button class="btn amber" data-start="${rec.subj}:${rec.lvl}" data-kind="${rec.kind}">Let's go ➜</button></div>` : '';
@@ -250,7 +251,7 @@ SCREENS.home = () => {
   <div class="grid treats">
     <button class="card treat" data-go="games"><span class="te">🎮</span>Games<small>${S.tickets} ticket${S.tickets === 1 ? '' : 's'}</small></button>
     <button class="card treat" data-go="shop"><span class="te">🛍️</span>Prize Shop<small>Spend your coins</small></button>
-    <button class="card treat" data-go="pet"><span class="te">🐾</span>${esc(S.pet.name)}<small>${'❤️'.repeat(S.pet.hearts)}${'🤍'.repeat(5 - S.pet.hearts)}</small></button>
+    <button class="card treat" data-go="pet"><span class="te">🐾</span>${esc(S.pet.name)}<small>💚 Friend level ${petLevel(S.pet.xp)}</small></button>
     <button class="card treat" data-go="stickers"><span class="te">📒</span>Sticker Book<small>${Object.keys(S.stickers).length}/${STICKERS.length}</small></button>
     <button class="card treat" data-go="village"><span class="te">🏡</span>My Village<small>${S.village.plots.filter(Boolean).length}/12 spots</small></button>
     <button class="card treat" data-go="settings"><span class="te">🎵</span>Settings<small>Music, sounds, voice</small></button>
@@ -468,12 +469,13 @@ function finishLesson() {
   if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
   const outcomes = L.qs.map((q, k) => ({ skill: q.skill, ok: L.marks[k] === true, hinted: !!L.hinted[k] }));
   const newly = recordSkillOutcomes(S, L.subj, L.lvl, outcomes); logLesson(S, outcomes);
+  r.masteryXp = awardMasteryXp(S, newly);
   if (S.assignment && S.assignment.subj === L.subj && S.assignment.lvl === L.lvl) S.assignment.doneDay = today();
   save(); Store.clearLesson(); checkTrophies();
   if (newly.length) Timers.later(() => toast(`🌟 Skill mastered: ${newly.map(id => esc(skillInfo(id).name)).join(', ')}!`, 3500), 1200);
   go('results', Object.assign(done, r));
 }
-SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
+SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl, petXp, masteryXp }) => {
   const s = SUBJ[subj];
   const stars = score >= 10 ? '⭐⭐⭐' : score >= PASS ? '⭐⭐' : score >= 5 ? '⭐' : '';
   const msg = perfect ? 'PERFECT! Every single one!' : passed ? 'You did it!' : 'Good practice!';
@@ -481,6 +483,7 @@ SCREENS.results = ({ score, coins, passed, perfect, unlocked, subj, lvl }) => {
   return `<div class="result"><div class="card" style="text-align:center;padding:24px">
   ${pipArt(passed ? 'pip_cheer' : 'pip_hello', 'mascot bob', 140)}
   <div class="stars">${stars || '💪'}</div><h2>${msg}</h2><p style="font-size:24px;margin:4px">You got <b>${score} out of ${QCOUNT}</b></p><p style="font-size:19px">${sub}</p>
+  ${petXp && petXp.xp ? `<p class="petxp" style="font-size:18px;margin:6px 0">🐾 ${esc(S.pet.name)} learned with you! <b>+${petXp.xp + (masteryXp || 0)} friendship XP</b>${petXp.levelUp ? ` · Friend level ${petXp.level}!` : ''}</p>` : ''}
   <div class="earn"><span class="pill">🪙 +${coins}${perfect ? ' <small>(+' + PERFECT_BONUS_COINS + ' perfect bonus)</small>' : ''}</span><span class="pill">🎟️ +1 game ticket</span></div>
   <div class="row center">
     <button class="btn amber" data-go="games">🎮 Play a game</button>

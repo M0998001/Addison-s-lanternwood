@@ -8,6 +8,7 @@ const KEYS = {
   lesson: 'lanternwood_lesson_v1',        // unfinished lesson (exact questions, position and answers)
   preMigration: 'lanternwood_save_premigration_v1', // untouched copy of a v1 save, written once before first v2 write
   preImport: 'lanternwood_save_preimport', // state just before the latest backup import (for "Undo import")
+  preMochi: 'lanternwood_save_premochi',   // untouched copy written once before the Mochi friendship update
   corruptPrefix: 'lanternwood_corrupt_',   // quarantined unreadable saves, never deleted automatically
 };
 const HISTORY_MAX = 300;
@@ -28,7 +29,8 @@ function freshState() {
     v: SCHEMA_VERSION, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
-    pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0 },
+    pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
       teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
@@ -138,6 +140,20 @@ function normalize(input, { strict = false } = {}) {
   s.pet.hearts = int(p.hearts, 0, 5, 3, 'pet.hearts');
   s.pet.lastTick = num(p.lastTick, 0, 1e14, Date.now(), 'pet.lastTick');
   s.pet.fedCount = int(p.fedCount, 0, 1e7, 0, 'pet.fedCount');
+  // Mochi friendship (additive). hearts/lastTick above are kept only so older builds still open the save.
+  s.pet.xp = int(p.xp, 0, PET_XP_MAX, 0, 'pet.xp');
+  s.pet.activeForm = p.activeForm === null || p.activeForm === undefined ? null : (PET_FORMS.some(f => f.id === p.activeForm) && unlockedForms(s.pet.xp).some(f => f.id === p.activeForm) ? p.activeForm : (note('pet.activeForm invalid'), null));
+  const pc = isObj(p.care) ? p.care : (p.care !== undefined && note('pet.care invalid'), {});
+  s.pet.care = {}; for (const k of CARE_KEYS) s.pet.care[k] = int(pc[k], CARE_FLOOR, CARE_MAX, CARE_START[k], `pet.care.${k}`);
+  s.pet.daily = null;
+  if (isObj(p.daily) && typeof p.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.daily.day)) {
+    const counts = {}; if (isObj(p.daily.counts)) for (const k of Object.keys(CARE_ACTIONS)) { const v = p.daily.counts[k]; if (Number.isInteger(v) && v >= 0 && v <= 9999) counts[k] = v; else if (v !== undefined) note(`pet.daily.counts.${k} invalid`); }
+    s.pet.daily = { day: p.daily.day, xp: int(p.daily.xp, 0, CARE_XP_DAILY_CAP, 0, 'pet.daily.xp'), counts };
+  } else if (p.daily !== undefined && p.daily !== null) note('pet.daily invalid');
+  s.pet.masteryXp = Array.isArray(p.masteryXp) ? [...new Set(p.masteryXp.filter(id => typeof id === 'string' && id.length <= 40))].slice(0, 500) : (p.masteryXp !== undefined && note('pet.masteryXp invalid'), []);
+  // One-time welcome gift for saves made before Mochi's update (marker stops it from ever repeating).
+  if (p.mochiV === 1) s.pet.mochiV = 1;
+  else { if (p.mochiV !== undefined) note('pet.mochiV invalid'); s.pet.xp = Math.min(PET_XP_MAX, s.pet.xp + legacyPetXp(s.stats.lessons, s.pet.fedCount)); s.pet.mochiV = 1; }
   s.pet.wear = {};
   if (p.wear !== undefined && !isObj(p.wear)) note('pet.wear invalid');
   for (const slot of PET_SLOTS) { const id = isObj(p.wear) ? p.wear[slot] : null; if (id === null || id === undefined) continue; const a = PET_ACC.find(x => x.id === id); if (a && a.slot === slot && s.owned.acc.includes(id)) s.pet.wear[slot] = id; else note(`pet.wear.${slot} invalid`); }
@@ -239,6 +255,7 @@ function createStore(storage) {
       try {
         const r = loadFromRaw(raw);
         if (r.fromVersion < SCHEMA_VERSION && st.get(KEYS.preMigration) === null) { try { storage.setItem(KEYS.preMigration, raw); } catch (e) { } }
+        if (!/"mochiV":1/.test(raw) && st.get(KEYS.preMochi) === null) { try { storage.setItem(KEYS.preMochi, raw); } catch (e) { } }
         return { state: r.state, status: r.fromVersion < SCHEMA_VERSION ? 'migrated' : 'ok', issues: r.issues };
       } catch (err) {
         const qk = st.quarantine(raw, String(err));
@@ -301,10 +318,11 @@ function applyLessonResult(state, { id, subj, lvl, marks, t = Date.now() }) {
   state.history.unshift({ t, subj, lvl, score, coins });
   if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
   const S2 = state.stats, b = S2.bySubj[subj];
+  const petXp = addPetXp(state, lessonPetXp(passed, perfect));
   S2.lessons++; S2.questions += QUESTIONS_PER_LESSON; S2.correct += score; if (passed) S2.passed++; if (perfect) S2.perfect++;
   b.lessons++; b.questions += QUESTIONS_PER_LESSON; b.correct += score; if (passed) b.passed++;
   state.rewarded.push(id); if (state.rewarded.length > REWARDED_MAX) state.rewarded.splice(0, state.rewarded.length - REWARDED_MAX);
-  return { duplicate: false, score, coins, passed, perfect, unlocked, perfectBonus: perfect ? PERFECT_BONUS_COINS : 0 };
+  return { duplicate: false, score, coins, passed, perfect, unlocked, perfectBonus: perfect ? PERFECT_BONUS_COINS : 0, petXp };
 }
 // Spending never goes below zero
 function spendCoins(state, price) { if (!Number.isInteger(price) || price < 0 || state.coins < price) return false; state.coins -= price; return true; }

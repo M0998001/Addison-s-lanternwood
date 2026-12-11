@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 — Mochi, Phase 0: a friend who never fades
+
+Coins, tickets, prices and lesson rewards are unchanged.
+
+- **No more heart decay.** Mochi no longer loses hearts while Addison is away and never looks sad; hearts are gone from the home screen and the pet screen.
+- **Free, positive care:** cuddle (or tap Mochi), play, bubble bath, brush, nap (wake any time) and a free leafy snack. Four friendly meters (tummy, play, sparkle, energy) stay between 40 and 100 and only change while playing. A bought treat at a full tummy asks first, so nothing is used up by accident.
+- **Friendship XP and levels:** lessons give friendship XP (15 finished, +10 passed, +10 perfect), first-time skill mastery +25, daily care 2–5 (30 a day at most). Results show "Mochi learned with you! +N friendship XP"; the home card shows Mochi's friend level. Forms unlock at 400 / 1,400 / 2,900 / 4,900 XP (their art comes in Phase 1).
+- **Existing saves** keep everything (name, colors, accessories, food, feed count, coins, tickets, progress) and get a one-time welcome gift: 15 XP per past lesson (up to 1,400) plus 5 per past feeding (up to 100). An untouched copy of the save is kept under `lanternwood_save_premochi`.
+
+### Save format
+- New optional pet fields: `xp`, `activeForm`, `care`, `daily`, `masteryXp`, `mochiV`. `hearts` and `lastTick` are still saved (unused) so older builds open the save. Schema version stays 2.
+- Rollback: an older build drops the new fields; updating again gives the welcome gift again from scratch (no double count, because the old build also dropped the XP).
+
 ## 1.3.1 — A more natural voice
 
 - Pip now picks the most natural English voice on the device automatically: Apple's downloadable Premium and Enhanced voices (and Edge's Natural voices when online) come first, then the nicer standard voices. Novelty voices (Zarvox, Fred, Grandma…) and non-English voices are never used.

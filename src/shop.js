@@ -52,26 +52,56 @@ HANDLERS.games = t => {
 };
 
 // ---------- PET ----------
+// ---------- MOCHI ----------
+// Care is free and always works. Nothing goes down while Addison is away; friendship XP only grows.
+let petBusy = false, petPose = null;
+const CARE_BTNS = [['cuddle', '🤗', 'Cuddle'], ['play', '🎾', 'Play'], ['wash', '🫧', 'Bubble bath'], ['brush', '🪮', 'Brush'], ['rest', '🌙', 'Nap']];
+const CARE_SAY = { cuddle: ['I love cuddles!', 'You make me so happy!'], feed: ['Yum, yum!', 'Thank you, that was tasty!'], wash: ['Bubbles! So sparkly!'], brush: ['Ooh, so fluffy!'], play: ['Wheee! That was fun!'], rest: ['Sweet dreams!'] };
 SCREENS.pet = () => {
-  tickPet();
-  const p = S.pet;
-  const foods = PET_FOOD.filter(f => S.inv.food[f.id]).map(f => `<button class="card treat" data-feed="${f.id}" style="min-height:96px"><span class="te">${f.e}</span>${f.name}<small>× ${S.inv.food[f.id]}</small></button>`).join('') || `<div class="card" style="grid-column:1/-1">No snacks yet. Buy some in the Prize Shop! 🍓</div>`;
-  const slots = ['head', 'face', 'neck', 'friend'];
-  const wear = S.owned.acc.length ? slots.map(sl => { const own = PET_ACC.filter(a => a.slot === sl && S.owned.acc.includes(a.id)); if (!own.length) return ''; return own.map(a => `<button class="card treat" data-wear="${a.id}" style="min-height:96px;${p.wear[sl] === a.id ? 'outline:4px solid var(--amber)' : ''}"><span class="te">${a.e}</span>${a.name}<small>${p.wear[sl] === a.id ? 'Wearing ✓' : 'Tap to wear'}</small></button>`).join(''); }).join('') : `<div class="card" style="grid-column:1/-1">Buy hats, glasses and buddies in the Prize Shop! 🎀</div>`;
+  const p = S.pet, prog = petProgress(p.xp), form = currentForm(p);
+  const meters = CARE_KEYS.map(k => `<div class="meter" role="img" aria-label="${CARE_LABELS[k][1]}: ${p.care[k]} out of 100"><span>${CARE_LABELS[k][0]} ${CARE_LABELS[k][1]}</span><b><i style="width:${p.care[k]}%"></i></b></div>`).join('');
+  const foods = [`<button class="card treat" data-feed="basic" style="min-height:96px"><span class="te">${BASIC_SNACK.e}</span>${BASIC_SNACK.name}<small>Free, any time</small></button>`]
+    .concat(PET_FOOD.filter(f => S.inv.food[f.id]).map(f => `<button class="card treat" data-feed="${f.id}" style="min-height:96px"><span class="te">${f.e}</span>${f.name}<small>× ${S.inv.food[f.id]}</small></button>`)).join('');
+  const slots = PET_SLOTS, wear = S.owned.acc.length ? slots.map(sl => { const own = PET_ACC.filter(a => a.slot === sl && S.owned.acc.includes(a.id)); if (!own.length) return ''; return own.map(a => `<button class="card treat" data-wear="${a.id}" style="min-height:96px;${p.wear[sl] === a.id ? 'outline:4px solid var(--amber)' : ''}"><span class="te">${a.e}</span>${a.name}<small>${p.wear[sl] === a.id ? 'Wearing ✓' : 'Tap to wear'}</small></button>`).join(''); }).join('') : `<div class="card" style="grid-column:1/-1">Buy hats, glasses and buddies in the Prize Shop! 🎀</div>`;
   const colors = S.owned.colors.length > 1 ? `<div class="sectionh">🎨 Fur color</div><div class="row">${S.owned.colors.map(id => { const c = PET_COLORS.find(x => x.id === id); return `<button data-color="${id}" style="width:56px;height:56px;border-radius:50%;background:${c.c};border:4px solid ${p.color === id ? 'var(--amber)' : '#fff'}"></button>`; }).join('')}</div>` : '';
-  return topbar(`🐾 ${esc(p.name)}<small>Feed and dress up your forest friend</small>`) + `<div class="petstage" id="stage"><span class="hearts">${'❤️'.repeat(p.hearts)}${'🤍'.repeat(5 - p.hearts)}</span><button class="petname" data-act="rename">✏️ ${esc(p.name)}</button><div class="bob" id="petsvg">${petSVG(p)}</div></div>
+  const xpbar = `<div class="petlevel"><div><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}</div><div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div>
+    <small>${prog.nextForm ? `${prog.toForm} more friendship XP until <b>${esc(prog.nextForm.name)}</b>` : 'Mochi is fully grown, and still learning with you!'}</small></div>`;
+  return topbar(`🐾 ${esc(p.name)}<small>Your forest friend</small>`) + `<div class="petstage" id="stage"><button class="petname" data-act="rename">✏️ ${esc(p.name)}</button><div class="${petPose === 'sleep' ? '' : 'bob'}" id="petsvg">${petSVG(p, '', { pose: petPose })}</div><div class="petsay" id="petsay" aria-live="polite">${esc(petPose === 'sleep' ? 'Zzz… sweet dreams!' : petMoodLine(p))}</div></div>
+  ${xpbar}<div class="meters">${meters}</div>
+  <div class="carebtns" role="group" aria-label="Care">${CARE_BTNS.map(([a, e, n]) => `<button class="btn ${a === 'rest' && petPose === 'sleep' ? 'amber' : 'ghost'}" data-care="${a}">${a === 'rest' && petPose === 'sleep' ? '☀️ Wake up' : `${e} ${n}`}</button>`).join('')}</div>
   <div class="sectionh">🍽️ Snacks</div><div class="grid treats">${foods}</div>
   <div class="sectionh">👒 Wardrobe</div><div class="grid treats">${wear}</div>${colors}`;
 };
+function petReact(action, res, food) {
+  const p = S.pet, line = R.pick(CARE_SAY[action] || ['Yay!']);
+  petPose = action === 'rest' ? 'sleep' : action === 'feed' ? 'eat' : 'joy';
+  render();
+  const say = $('#petsay'); if (say) say.textContent = line + (res.xp ? ` (+${res.xp} friendship XP)` : '');
+  const fx = { cuddle: '💕', feed: food ? (PET_FOOD.find(f => f.id === food) || BASIC_SNACK).e : BASIC_SNACK.e, wash: '🫧', brush: '✨', play: '🎾', rest: '' }[action];
+  if (fx) burst(fx);
+  speak(line); SFX.good();
+  if (action !== 'rest') { petBusy = true; Timers.later(() => { petBusy = false; petPose = null; if (cur.screen === 'pet') render(); }, 1400); }
+}
+function burst(e) { const st = $('#stage'); if (!st) return; for (let k = 0; k < 6; k++) { const b = document.createElement('span'); b.className = 'burst'; b.textContent = e; b.style.left = (30 + Math.random() * 40) + '%'; b.style.animationDelay = (k * 0.08) + 's'; st.appendChild(b); Timers.later(() => b.remove(), 1600); } }
 HANDLERS.pet = t => {
   const p = S.pet;
-  if (t.dataset.feed) { const id = t.dataset.feed; if (!S.inv.food[id]) return; if (p.hearts >= 5) { toast(`${esc(p.name)} is full and happy! 💕`); return; } S.inv.food[id]--; if (!S.inv.food[id]) delete S.inv.food[id]; p.hearts = Math.min(5, p.hearts + (id === 'cupcake' ? 2 : 1)); p.lastTick = Date.now(); p.fedCount = (p.fedCount || 0) + 1; SFX.good(); save(); checkTrophies(); render(); const s = $('#petsvg'); s.classList.remove('bob'); s.classList.add('happyjump'); return; }
+  if (petBusy) return;
+  if (t.dataset.care) {
+    const a = t.dataset.care;
+    if (a === 'rest' && petPose === 'sleep') { petPose = null; speak("Good morning! I feel rested!"); return render(); } // wake any time
+    const res = careAction(S, a); if (!res.ok) return; save(); return petReact(a, res);
+  }
+  if (t.dataset.feed) {
+    const id = t.dataset.feed;
+    const go = confirmTreat => { const res = careAction(S, 'feed', { food: id, confirmTreat }); if (res.needsConfirm) return askTreat(); if (!res.ok) return; save(); checkTrophies(); petReact('feed', res, id); };
+    const askTreat = () => { const f = PET_FOOD.find(x => x.id === id); modal(`<div class="bigemoji">${f.e}</div><h3>${esc(p.name)}'s tummy is full. Give the ${esc(f.name)} anyway?</h3><div class="row center"><button class="btn ghost" data-m="no">Save it for later</button><button class="btn" data-m="yes">Yes, a treat!</button></div>`, k => { if (k === 'yes') go(true); }); };
+    return go(false);
+  }
   if (t.dataset.wear) { const a = PET_ACC.find(x => x.id === t.dataset.wear); p.wear[a.slot] = p.wear[a.slot] === a.id ? null : a.id; SFX.tap(); save(); return render(); }
   if (t.dataset.color) { p.color = t.dataset.color; SFX.tap(); save(); return render(); }
   if (t.dataset.act === 'rename') { modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (v) { p.name = v; save(); render(); } }); setTimeout(() => document.getElementById('pn')?.focus(), 50); }
-  if (t.closest('#stage') && !t.dataset.act) { }
 };
-AFTER.pet = () => { $('#stage').addEventListener('click', e => { if (e.target.closest('button')) return; const s = $('#petsvg'); s.classList.remove('happyjump'); void s.offsetWidth; s.classList.add('happyjump'); SFX.pop(); }); };
+AFTER.pet = () => { $('#stage').addEventListener('click', e => { if (e.target.closest('button') || petBusy) return; HANDLERS.pet({ dataset: { care: 'cuddle' } }); }); };
 
 // ---------- STICKERS ----------
 SCREENS.stickers = () => {

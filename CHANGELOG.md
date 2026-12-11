@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 — Mochi, Phase 1: Mochi's home
+
+- **New Mochi art** from the Mochi art pack: five forms (Baby Sprout → Legendary Mochi) in seven moods (idle, happy, curious, sleep, eat, play, cuddle), recolored for every fur color. Idle bob, happy hop and curious tilt; still in calm mode and with reduced motion.
+- **Mochi's room** (the cozy bedroom) with tap-to-cuddle and hands-on care: pick a snack and tap Feed or drag it to Mochi; pop 3 bubbles then Rinse; brush 3 times; pick a toy and catch 3; nap and wake any time. "Not now" cancels with nothing used. One activity at a time; leaving the screen cancels it.
+- **Growing up:** a short, skippable "Mochi grew into …!" celebration once per new form. The wardrobe shows every form; choose any form you've earned, or "always show the newest".
+- **Wardrobe:** forms, fur colors and every slot (head, face, neck, outfit, wings, buddy, magic), each worn or taken off on its own.
+- **Mochi's Boutique** (from Mochi's screen or the Prize Shop): food, clothes, toys, furniture, magic effects and fur colors at the handoff's prices, with a preview, one confirmation, owned labels and a friendly "not enough coins" note. Old items keep their IDs and prices.
+- **Decorate:** put owned furniture in four spots in the room, move it or put it away.
+- Home card shows Mochi's current form.
+
+### Save format
+- New optional fields: `owned.toys` (starts with the free pinecone), `owned.furniture`, `pet.room`, `pet.seenForm`; new wear slots `body`, `wings`, `aura`. Schema version stays 2.
+- Rollback: an older build ignores the new fields and drops boutique-only items it doesn't know (their coins are not refunded).
+
 ## 1.4.0 — Mochi, Phase 0: a friend who never fades
 
 Coins, tickets, prices and lesson rewards are unchanged.

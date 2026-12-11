@@ -28,9 +28,9 @@ function freshState() {
   return {
     v: SCHEMA_VERSION, name: 'Addison', coins: 0, tickets: 0, totalCoins: 0, prog, history: [],
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
-    owned: { games: [], acc: [], colors: ['mint'], sky: [] }, inv: { food: {}, village: {} },
+    owned: { games: [], acc: [], colors: ['mint'], sky: [], toys: ['pinecone'], furniture: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
-      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], mochiV: 1 },
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
       teach: 'first', reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
@@ -128,6 +128,8 @@ function normalize(input, { strict = false } = {}) {
   const o = isObj(input.owned) ? input.owned : (input.owned === undefined ? {} : (note('owned invalid'), {}));
   s.owned.games = idList(o.games, GAMES.map(g => g.id), 'owned.games');
   s.owned.acc = idList(o.acc, PET_ACC.map(a => a.id), 'owned.acc');
+  s.owned.toys = o.toys === undefined ? ['pinecone'] : idList(o.toys, MOCHI_TOYS.map(t => t.id), 'owned.toys'); if (!s.owned.toys.includes('pinecone')) s.owned.toys.unshift('pinecone');
+  s.owned.furniture = o.furniture === undefined ? [] : idList(o.furniture, MOCHI_FURNITURE.map(t => t.id), 'owned.furniture');
   s.owned.colors = idList(o.colors, PET_COLORS.map(c => c.id), 'owned.colors'); if (!s.owned.colors.includes('mint')) s.owned.colors.unshift('mint');
   s.owned.sky = idList(o.sky, SKY.map(k => k.id), 'owned.sky');
   const inv = isObj(input.inv) ? input.inv : (input.inv === undefined ? {} : (note('inv invalid'), {}));
@@ -151,6 +153,10 @@ function normalize(input, { strict = false } = {}) {
     s.pet.daily = { day: p.daily.day, xp: int(p.daily.xp, 0, CARE_XP_DAILY_CAP, 0, 'pet.daily.xp'), counts };
   } else if (p.daily !== undefined && p.daily !== null) note('pet.daily invalid');
   s.pet.masteryXp = Array.isArray(p.masteryXp) ? [...new Set(p.masteryXp.filter(id => typeof id === 'string' && id.length <= 40))].slice(0, 500) : (p.masteryXp !== undefined && note('pet.masteryXp invalid'), []);
+  s.pet.room = {};
+  if (isObj(p.room)) for (const sl of ROOM_SLOTS) { const id = p.room[sl.id]; if (id === undefined || id === null) continue; if (s.owned.furniture.includes(id) && !Object.values(s.pet.room).includes(id)) s.pet.room[sl.id] = id; else note(`pet.room.${sl.id} invalid`); }
+  else if (p.room !== undefined) note('pet.room invalid');
+  s.pet.seenForm = int(p.seenForm, 0, PET_FORMS.length - 1, p.mochiV === 1 ? 0 : unlockedForms(s.pet.xp).length - 1, 'pet.seenForm');
   // One-time welcome gift for saves made before Mochi's update (marker stops it from ever repeating).
   if (p.mochiV === 1) s.pet.mochiV = 1;
   else { if (p.mochiV !== undefined) note('pet.mochiV invalid'); s.pet.xp = Math.min(PET_XP_MAX, s.pet.xp + legacyPetXp(s.stats.lessons, s.pet.fedCount)); s.pet.mochiV = 1; }

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "characterViewBox": [
+    0,
+    0,
+    320,
+    320
+  ],
+  "roomViewBox": [
+    0,
+    0,
+    800,
+    480
+  ],
+  "stages": 5,
+  "moods": [
+    "idle",
+    "happy",
+    "curious",
+    "sleep",
+    "eat",
+    "play",
+    "cuddle"
+  ],
+  "rooms": [
+    "bedroom",
+    "kitchen",
+    "bathroom",
+    "playroom",
+    "wardrobe",
+    "garden",
+    "treasure"
+  ],
+  "props": [
+    "heart",
+    "sparkle",
+    "ball",
+    "bubble",
+    "lantern",
+    "bow",
+    "brush",
+    "strawberry"
+  ],
+  "companions": [
+    "blossom",
+    "ember",
+    "luna",
+    "nimbus",
+    "twinkle",
+    "prism"
+  ],
+  "anchors": {
+    "head": [
+      160,
+      75
+    ],
+    "face": [
+      160,
+      153
+    ],
+    "neck": [
+      160,
+      203
+    ],
+    "friend": [
+      266,
+      98
+    ]
+  },
+  "recolorClasses": [
+    "mochi-fur",
+    "mochi-paw"
+  ]
+}

@@ -2,26 +2,83 @@
 
 def test_care_is_free_positive_and_never_doubles(make_app):
     a = make_app().open()
-    a.js("S.coins = 0; S.tickets = 0; S.inv.food = {cupcake: 1}; S.pet.care.fullness = 100; save(); go('pet')")
+    a.js("S.coins = 0; S.tickets = 0; S.inv.food = {cupcake: 1}; S.pet.care.fullness = 100; S.pet.seenForm = 4; save(); go('pet')")
     body = a.page.inner_text('body')
-    assert 'Friend level' in body and '🤍' not in body and '❤️' not in body
-    assert a.page.locator('.meter').count() == 4
-    # double tap = one action
-    a.page.dblclick('[data-care="play"]')
-    assert a.js("S.pet.daily.counts.play") == 1 and a.js('S.pet.xp') == 5
-    a.page.wait_for_timeout(1600)
-    # treat at a full tummy asks first; "save it" keeps it
-    a.page.click('[data-feed="cupcake"]'); a.page.click('.modal [data-m=no]')
-    assert a.js('S.inv.food.cupcake') == 1
-    a.page.click('[data-feed="basic"]'); a.page.wait_for_timeout(1600)
-    assert a.js('S.inv.food.cupcake') == 1 and a.js('S.pet.fedCount') == 1
+    assert 'Friend level' in body and '🤍' not in body
+    assert a.page.locator('.meter').count() == 4 and a.page.locator('.mochi-body').count() == 1
+    # cuddle: tap Mochi; double tap = one action
+    a.page.dblclick('#petsvg', force=True); assert a.js("S.pet.daily.counts.cuddle") == 1
+    a.page.wait_for_timeout(1700)
+    # bath: 3 bubbles, then rinse; leaving halfway changes nothing
+    a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)
+    a.page.click('[data-act=cancelcare]'); assert a.js("S.pet.daily.counts.wash") is None
+    a.page.click('[data-care="wash"]')
+    for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
+    a.page.click('[data-act=rinse]'); assert a.js("S.pet.daily.counts.wash") == 1
+    a.page.wait_for_timeout(1700)
+    # feed: a treat at a full tummy asks first; "save it" keeps it; the free snack is always there
+    a.page.click('[data-care="feed"]'); a.page.click('[data-pickfood="cupcake"]'); a.page.click('[data-act=dofeed]'); a.page.click('.modal [data-m=no]')
+    assert a.js('S.inv.food.cupcake') == 1 and a.js('S.pet.fedCount') == 0
+    a.page.click('[data-pickfood="basic"]')
+    # drag the snack onto Mochi
+    chip = a.page.locator('#foodchip').bounding_box(); pet = a.page.locator('#petsvg').bounding_box()
+    a.page.mouse.move(chip['x'] + 10, chip['y'] + 10); a.page.mouse.down(); a.page.mouse.move(pet['x'] + pet['width'] / 2, pet['y'] + pet['height'] / 2, steps=8); a.page.mouse.up()
+    assert a.js('S.pet.fedCount') == 1 and a.js('S.inv.food.cupcake') == 1
+    a.page.wait_for_timeout(1700)
+    # brush: 3 taps finishes it
+    a.page.click('[data-care="brush"]')
+    for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
+    assert a.js("S.pet.daily.counts.brush") == 1
+    a.page.wait_for_timeout(1700)
+    # play with the free pinecone
+    a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
+    for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
+    assert a.js("S.pet.daily.counts.play") == 1
+    a.page.wait_for_timeout(1700)
     # nap, then wake right away
     a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')
     a.page.click('[data-care="rest"]'); assert 'Nap' in a.page.inner_text('[data-care="rest"]')
-    # leaving mid-reaction leaves nothing stuck
-    a.page.click('[data-care="wash"]'); a.js("go('home')"); a.js("go('pet')")
-    a.page.click('[data-care="brush"]'); assert a.js("S.pet.daily.counts.brush") == 1
+    # leaving mid-activity leaves nothing stuck
+    a.page.click('[data-care="brush"]'); a.js("go('home')"); a.js("go('pet')")
+    assert a.page.locator('[data-care="brush"]').count() == 1
     assert a.js('S.coins') == 0 and a.js('S.tickets') == 0
+    assert a.errors == []
+
+def test_boutique_wardrobe_decorate_and_evolution(make_app):
+    a = make_app().open()
+    a.js("S.coins = 160; S.pet.seenForm = 0; save(); go('pet')")
+    a.page.wait_for_timeout(300); assert a.page.locator('.modal').count() == 0, 'no celebration at level 1'
+    a.page.click('[data-mview="boutique"]'); a.page.click('[data-btab="clothes"]')
+    a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=no]'); assert a.js('S.coins') == 160
+    a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=buy]')
+    assert a.js('S.coins') == 110 and a.js('S.pet.wear.head') == 'rbow'
+    a.page.click('[data-bitem="acc:rbow"]'); assert 'already have' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
+    a.page.click('[data-bitem="acc:wizard"]'); assert 'Finish a lesson' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=no]')
+    a.page.click('[data-btab="furniture"]'); a.page.click('[data-bitem="furniture:plant"]'); a.page.click('.modal [data-m=buy]')
+    assert a.js('S.coins') == 70
+    a.page.click('[data-mview="decorate"]'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
+    assert a.js('S.pet.room.floorL') == 'plant'
+    a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="__away"]'); assert a.js('S.pet.room') == {} and a.js('S.owned.furniture') == ['plant']
+    a.page.click('[data-mview="wardrobe"]'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
+    assert a.page.locator('[data-form="forest"]').count() == 0, 'locked forms cannot be picked'
+    # growing: celebration once, then the newest form shows
+    a.js("addPetXp(S, 400); save(); M.view = 'room'; render()"); a.page.wait_for_timeout(700)
+    assert 'Forest Sprout' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
+    assert a.js('S.pet.seenForm') == 1 and a.js('currentForm(S.pet).id') == 'forest'
+    a.js("render(); celebrate()"); a.page.wait_for_timeout(700); assert a.page.locator('.modal').count() == 0
+    a.page.click('[data-mview="wardrobe"]'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
+    a.page.reload(); a.page.wait_for_timeout(500); assert a.js('S.pet.activeForm') == 'baby' and a.js('S.pet.xp') >= 400
+    assert a.errors == []
+
+def test_mochi_screens_work_by_keyboard_and_have_labels(make_app):
+    a = make_app().open()
+    a.js("S.pet.seenForm = 4; save(); go('pet')")
+    unlabeled = a.js("[...document.querySelectorAll('button')].filter(b => !(b.innerText.trim() || b.getAttribute('aria-label'))).length")
+    assert unlabeled == 0
+    a.page.focus('[data-care="wash"]'); a.page.keyboard.press('Enter')
+    for k in range(3): a.page.focus(f'[data-target="{k}"]'); a.page.keyboard.press('Enter')
+    a.page.focus('[data-act=rinse]'); a.page.keyboard.press('Enter')
+    assert a.js("S.pet.daily.counts.wash") == 1
     assert a.errors == []
 
 def test_lesson_results_show_friendship_xp_and_home_badge(make_app):

@@ -87,7 +87,7 @@ def test_local_back_routes_and_free_cancel(make_app):
     # Rooms picker (labeled) goes anywhere
     a.page.click('.roomsbtn'); assert 'Garden' in a.page.inner_text('.modal'); a.page.click('.modal [data-m="garden"]'); assert a.js('M.view') == 'garden'
     # Boutique from the Prize Shop returns to the Prize Shop (a true return route)
-    a.page.click('.pethead .menubtn'); a.page.click('[data-go="shop"]'); a.page.click('[data-pview="boutique"]')
+    a.page.click('.pethead .menubtn'); a.page.click('[data-go="shop"]'); a.page.click('[data-tab="pet"]'); a.page.click('[data-pview="boutique"]')
     assert a.screen() == 'pet' and a.js('M.view') == 'boutique' and 'Back to Prize Shop' in a.page.inner_text('.psub .backbtn')
     a.page.click('.psub .backbtn'); assert a.screen() == 'shop'
     # ...but from Mochi's Home it returns home
@@ -144,11 +144,12 @@ def test_first_viewport_layout(make_app, W, H):
 # ---------- NAV-05: a new place starts at the top; small updates keep scroll and focus ----------
 def test_scroll_resets_on_room_change_and_focus_survives_small_updates(make_app):
     a = mochi(make_app, viewport={'width': 390, 'height': 700})
-    visit(a, 'boutique'); a.js("window.scrollTo(0, 400)"); a.page.wait_for_timeout(50)
+    visit(a, 'boutique'); a.page.click('[data-btab="clothes"]'); a.js("window.scrollTo(0, 400)"); a.page.wait_for_timeout(50)
     y = a.js('scrollY'); assert y > 100
-    a.page.click('[data-btab="toys"]'); assert abs(a.js('scrollY') - y) <= 2  # small update keeps the place
-    a.page.focus('[data-btab="clothes"]'); a.page.keyboard.press('Enter')
-    assert a.js("document.activeElement.dataset.btab") == 'clothes'
+    a.js("document.querySelector('[data-btab=\"clothes\"]').click(); 0")  # same-size re-render (a real tap doesn't scroll first)
+    assert abs(a.js('scrollY') - y) <= 2  # small update keeps the place
+    a.page.focus('[data-btab="toys"]'); a.page.keyboard.press('Enter')
+    assert a.js("M.tab") == 'toys' and a.js("document.activeElement.dataset.btab") == 'toys'  # focus kept after re-render
     a.page.click('.psub .backbtn'); assert a.js('scrollY') == 0  # new place starts at the top
     assert a.errors == []
 
@@ -202,9 +203,9 @@ def test_photo_one_at_a_time_and_stale_photos_dropped(make_app):
     a.js("takePhoto(); takePhoto(); takePhoto(); 0"); a.page.wait_for_timeout(1500)
     assert a.js('S.pet.photos.length') == n + 1
     a.page.click('.modal [data-m="x"]')
-    a.js("takePhoto(); 0"); a.page.click('.psub .backbtn'); a.page.wait_for_timeout(1500)  # left before it finished
+    a.js("takePhoto(); document.querySelector('.psub .backbtn').click(); 0"); a.page.wait_for_timeout(1500)  # left before it finished
     assert a.js('S.pet.photos.length') == n + 1 and a.page.locator('.modal').count() == 0 and a.js('M.view') == 'home'
-    a.js("takePhoto(); 0"); a.page.click('.pethead .menubtn'); a.page.wait_for_timeout(1500)  # left Mochi entirely
+    visit(a, 'bedroom'); a.js("takePhoto(); document.querySelector('.pethead .menubtn').click(); 0"); a.page.wait_for_timeout(1500)  # left Mochi entirely
     assert a.screen() == 'home' and a.page.locator('.modal').count() == 0 and a.js('S.pet.photos.length') == n + 1
     assert a.errors == []
 

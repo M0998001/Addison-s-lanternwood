@@ -74,8 +74,10 @@ def test_cafe_stir_by_circling_and_leaving_mid_order(make_app):
         a.page.mouse.move(cx + r, cy); a.page.mouse.down()
         for i in range(1, 40): a.page.mouse.move(cx + r * math.cos(i / 36 * 2 * math.pi), cy + r * math.sin(i / 36 * 2 * math.pi))
         a.page.mouse.up(); assert a.js('PG.d.progress') >= 1 or a.js('PG.ready')
+    finished = a.js('PG.over')  # a day may have no stirring step; then it was played to the end
     a.page.click('.pethead .menubtn'); a.page.wait_for_timeout(300)
-    assert a.screen() == 'home' and a.js('PG') is None and a.js("S.pet.games.cafe") is None and a.errors == []
+    assert a.screen() == 'home' and a.js('PG') is None and a.errors == []
+    if not finished: assert a.js("S.pet.games.cafe") is None  # leaving mid-order saves nothing
 
 @pytest.mark.parametrize('W,H', SIZES)
 def test_cafe_fits_first_viewport(make_app, W, H):

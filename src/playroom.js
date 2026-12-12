@@ -104,6 +104,14 @@ function drawStar(x, cx, cy, r, fill = '#f7c948') {
   x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
   x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = Math.max(1, r * 0.18); x.strokeStyle = '#b8862a'; x.stroke();
 }
+// Draw a picture at its own proportions, w wide, standing on `bottom`.
+function sprite(x, im, left, bottom, w) { const h = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, left, bottom - h, w, h); return h; }
+// Three-slice: the ends keep their shape and the middle stretches, so a stump can be any width.
+function sprite3(x, im, left, top, w, h) {
+  const iw = im.naturalWidth, ih = im.naturalHeight, cap = Math.min(w / 2, h * (iw * 0.3) / ih), sc = iw * 0.3;
+  x.drawImage(im, 0, 0, sc, ih, left, top, cap, h); x.drawImage(im, iw - sc, 0, sc, ih, left + w - cap, top, cap, h);
+  if (w > cap * 2) x.drawImage(im, sc, 0, iw - sc * 2, ih, left + cap - 0.5, top, w - cap * 2 + 1, h);
+}
 const rrect = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
 
 // ================= Forest Dash =================
@@ -138,15 +146,15 @@ function startDash() {
     const vis = o => sx(o.x + (o.w || 1)) > -U && sx(o.x) < W + U;
     // checkpoints and finish
     for (const cp of c.checkpoints) if (vis({ x: cp, w: 1 })) { const fl = artImage('dash_flag'), on = st.cp >= cp;
-      if (fl) x.drawImage(fl, sx(cp), sy(1.8), U * 1.0, U * 1.8); else { x.fillStyle = '#6b5a4a'; x.fillRect(sx(cp), sy(1.8), U * 0.12, U * 1.8); x.fillStyle = on ? '#f08aa8' : '#ddd'; x.beginPath(); x.moveTo(sx(cp) + U * 0.12, sy(1.8)); x.lineTo(sx(cp) + U * 0.9, sy(1.55)); x.lineTo(sx(cp) + U * 0.12, sy(1.3)); x.fill(); }
+      if (fl) { const fh = U * 1.9; x.drawImage(fl, sx(cp) - U * 0.2, sy(0) - fh, fh * fl.naturalWidth / fl.naturalHeight, fh); } else { x.fillStyle = '#6b5a4a'; x.fillRect(sx(cp), sy(1.8), U * 0.12, U * 1.8); x.fillStyle = on ? '#f08aa8' : '#ddd'; x.beginPath(); x.moveTo(sx(cp) + U * 0.12, sy(1.8)); x.lineTo(sx(cp) + U * 0.9, sy(1.55)); x.lineTo(sx(cp) + U * 0.12, sy(1.3)); x.fill(); }
       if (on) drawStar(x, sx(cp) + U * 0.5, sy(2.2), U * 0.18, '#ffe27a'); }
     if (vis({ x: c.finish, w: 2 })) { const fx0 = sx(c.finish); x.fillStyle = '#8a6a4a'; x.fillRect(fx0, sy(3), U * 0.18, U * 3); x.fillRect(fx0 + U * 2, sy(3), U * 0.18, U * 3);
       for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? '#fff' : '#f08aa8'; x.fillRect(fx0 + k * U * 0.36, sy(3), U * 0.36, U * 0.45); } drawStar(x, fx0 + U * 1.1, sy(3.5), U * 0.35); }
     // stumps, logs, mushrooms
     const stumpI = artImage('dash_stump'), logI = artImage('dash_log'), mushI = artImage('dash_mushroom');
-    for (const o of c.solids) if (vis(o)) { if (stumpI) x.drawImage(stumpI, sx(o.x) - U * 0.05, sy(o.h) - U * 0.1, o.w * U + U * 0.1, o.h * U + U * 0.2); else { x.fillStyle = '#a07650'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U + 2, U * 0.12); x.fill(); x.fillStyle = '#d9b48a'; rrect(x, sx(o.x), sy(o.h), o.w * U, U * 0.25, U * 0.12); x.fill(); } }
-    for (const o of c.logs) if (vis(o)) { if (logI) x.drawImage(logI, sx(o.x) - U * 0.2, sy(o.h) - U * 0.05, o.w * U + U * 0.4, o.h * U + U * 0.1); else { x.fillStyle = '#9b6b43'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U, U * 0.2); x.fill(); x.fillStyle = '#e2c08f'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U * 0.5, sy(o.h) + U * 0.18, o.w * U * 0.32, U * 0.12, 0, 0, 7); x.fill(); } }
-    for (const o of c.mush) if (vis(o)) { if (mushI) x.drawImage(mushI, sx(o.x) - U * 0.1, sy(o.h + 0.5), o.w * U + U * 0.2, (o.h + 0.5) * U); else { x.fillStyle = '#fff3e0'; x.fillRect(sx(o.x) + o.w * U * 0.35, sy(o.h), o.w * U * 0.3, o.h * U); x.fillStyle = '#e8545a'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U / 2, sy(o.h), o.w * U * 0.6, U * 0.5, 0, Math.PI, 0); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(sx(o.x) + o.w * U * 0.35, sy(o.h) - U * 0.25, U * 0.09, 0, 7); x.arc(sx(o.x) + o.w * U * 0.7, sy(o.h) - U * 0.2, U * 0.08, 0, 7); x.fill(); } }
+    for (const o of c.solids) if (vis(o)) { if (stumpI) sprite3(x, stumpI, sx(o.x) - U * 0.06, sy(o.h) - U * 0.12, o.w * U + U * 0.12, o.h * U + U * 0.2); else { x.fillStyle = '#a07650'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U + 2, U * 0.12); x.fill(); x.fillStyle = '#d9b48a'; rrect(x, sx(o.x), sy(o.h), o.w * U, U * 0.25, U * 0.12); x.fill(); } }
+    for (const o of c.logs) if (vis(o)) { if (logI) { const lh = (o.h + 0.15) * U, lw = lh * logI.naturalWidth / logI.naturalHeight; x.drawImage(logI, sx(o.x + o.w / 2) - lw / 2, sy(0) - lh + U * 0.05, lw, lh); } else { x.fillStyle = '#9b6b43'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U, U * 0.2); x.fill(); x.fillStyle = '#e2c08f'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U * 0.5, sy(o.h) + U * 0.18, o.w * U * 0.32, U * 0.12, 0, 0, 7); x.fill(); } }
+    for (const o of c.mush) if (vis(o)) { if (mushI) sprite(x, mushI, sx(o.x) - U * 0.15, sy(0) + U * 0.05, o.w * U + U * 0.3); else { x.fillStyle = '#fff3e0'; x.fillRect(sx(o.x) + o.w * U * 0.35, sy(o.h), o.w * U * 0.3, o.h * U); x.fillStyle = '#e8545a'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U / 2, sy(o.h), o.w * U * 0.6, U * 0.5, 0, Math.PI, 0); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(sx(o.x) + o.w * U * 0.35, sy(o.h) - U * 0.25, U * 0.09, 0, 7); x.arc(sx(o.x) + o.w * U * 0.7, sy(o.h) - U * 0.2, U * 0.08, 0, 7); x.fill(); } }
     // stars
     const starI = artImage('dash_star'), t = performance.now() / 1000;
     c.stars.forEach((s, i) => { if (st.got.has(i) || !vis({ x: s.x - 0.5, w: 1 })) return; const bob = calmish ? 0 : Math.sin(t * 3 + i) * 0.06;

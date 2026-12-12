@@ -34,6 +34,8 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
 | `teach.js` | Pip's teaching intros (data + screen), `artImg` | yes |
 | `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/stickers/village/grown-ups, kid settings, mini-games | yes |
+| `minigames.js` | Playroom game rules (pure): Forest Dash courses and physics, Bubble Magic boards, shots and matching, game records | no |
+| `playroom.js` | Playroom game picker and the Forest Dash / Bubble Magic screens (canvas) | yes |
 | `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
@@ -68,6 +70,7 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 - Open Mochi at a place with `go('pet', {view, from})`; `from: 'shop'` makes Back return to the Prize Shop.
 - Every activity panel starts with `actHead(title)` (title + exit). Keep primary controls in `.mctl` and the scene in `.mscene` inside `.mlayout`; long lists go in `.mscroll`.
 - Browser tests must move with visible controls (Main Menu, Back, tiles); `go()` only for setup. `tests/e2e/test_release20.py` checks the first viewport at five sizes; set `LW_SHOTS=<dir>` to keep screenshots.
+- Playroom games: rules in `minigames.js` (no DOM, unit-tested with seeded automatic play-throughs), screens in `playroom.js`. A game is the `game` view (`M.game = {id, mode, layout}`); the loop uses fixed 1/120 s steps, pauses while hidden or paused, and stops when `M.sid` changes. Don't call `render()` while a game runs. New games need a card, How to play, pause, results, replay and records, and a drawn fallback for every picture.
 - Day keys: use `today()` and `normDay()`; one form, `YYYY-M-D`, local time.
 
 ## Questions

@@ -16,7 +16,7 @@ function playroomPanel() {
     const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
       return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
     const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
-    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
+    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
     return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
@@ -31,7 +31,10 @@ function startGame(id, mode, layout) {
 }
 function playGameView() {
   const g = M.game, def = PLAY_GAMES.find(x => x.id === g.id), mode = PLAY_MODES.find(m => m[0] === g.mode);
-  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  if (g.id === 'cafe') return `<div class="gwrap game-cafe"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
+      <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
+    <div class="gstage cafestage" id="gstage"${ART_FILES.includes('cafe_bg') ? ` style="background:linear-gradient(rgba(255,248,236,.78),rgba(255,248,236,.86)),url(art/cafe_bg.webp) center/cover"` : ''}><div class="cafe" id="cafe"></div><div class="gover" id="gover"></div></div></div>`;
   const ctl = g.id === 'forestdash'
     ? `<button class="btn amber bigjump" data-gact="jump" aria-label="Jump (or press Space)">⬆️ JUMP</button>`
     : `<div class="bubctl"><button class="btn ghost" data-gact="left" aria-label="Aim left">◀</button><button class="btn amber" data-gact="fire" aria-label="Launch the bubble (or press Space)">🫧 Launch</button><button class="btn ghost" data-gact="right" aria-label="Aim right">▶</button><button class="btn ghost" data-gact="swap" aria-label="Swap with the next bubble" title="Swap">🔄</button>${g.mode !== 'guardian' ? '<button class="btn ghost" data-gact="hint" aria-label="Help me aim" title="Help me aim">✨</button>' : ''}</div>`;
@@ -44,6 +47,7 @@ function playGameView() {
 function gOverlay(html) { const o = $('#gover'); if (!o) return; o.innerHTML = html ? `<div class="gcardo" role="dialog" aria-modal="false">${html}</div>` : ''; o.classList.toggle('on', !!html); const b = o.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }
 const HOWTO = {
   forestdash: [['⬆️', 'Tap JUMP (or press Space, or tap the picture) to hop.'], ['🪵', 'Hop over logs and onto tree stumps.'], ['🍄', 'Mushrooms bounce you up high. Grab the ⭐ stars!'], ['🚩', 'Flags save your place. Reach the finish!']],
+  cafe: [['🐰', 'A forest friend orders a dish. Look at the picture!'], ['🧺', 'Tap the glowing foods to put them in the bowl.'], ['🥄', 'Then cut, pour to the line, stir, bake or decorate, one step at a time.'], ['🍽️', 'Serve it and make your friend happy!']],
   bubblemagic: [['👆', 'Point where to shoot: touch the picture, or use ◀ ▶.'], ['🫧', 'Tap Launch (or lift your finger). Bubbles bounce off the sides.'], ['★', 'Join 3 or more with the same symbol to pop them.'], ['🐰', 'Pop the bubbles holding forest babies to rescue them all!']],
 };
 function showHowTo(first) {
@@ -327,4 +331,119 @@ document.addEventListener('keydown', e => {
   if (PG.id === 'bubblemagic') { const m = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', ArrowUp: 'fire', s: 'swap' }[k]; if (m) { gameAction(m); e.preventDefault(); } }
 });
 document.addEventListener('visibilitychange', () => { if (isHidden() && gameRunning()) pauseGame(); });
-function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else startBubbles(); }
+function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else startBubbles(); }
+
+// ================= Mochi's Café =================
+// A DOM game (no canvas): one customer at a time, one step at a time, every step with its own picture, words and voice.
+const CAFE_ICONS = { gather: '🧺', slice: '🔪', pour: '🥛', stir: '🥄', bake: '♨️', decorate: '✨', serve: '🍽️' };
+const critterName = c => ({ bunny: 'Bunny', hedgehog: 'Hedgehog', fox: 'Fox', owl: 'Owlet', squirrel: 'Squirrel' })[c] || 'Friend';
+const ingrE = id => (COOK_INGREDIENTS.find(i => i.id === id) || { e: '❔' }).e, ingrN = id => (COOK_INGREDIENTS.find(i => i.id === id) || { name: id }).name;
+const FRAC_SIGN = { 0.25: '¼', 0.5: '½', 0.75: '¾', 1: 'full' };
+function startCafe() {
+  const g = M.game, d = makeCafeDay(g.layout, g.mode, Date.now() % 100000 + 1);
+  PG = { id: 'cafe', mode: g.mode, sid: M.sid, d, paused: false, over: false, pour: 0, holding: false, baking: false, ready: false, card: false, t0: performance.now(), pausedMs: 0 };
+  Timers.every(() => { // pouring while the button is held (and the time clock for records)
+    if (!PG || PG.id !== 'cafe' || PG.paused || PG.over || isHidden()) return;
+    if (PG.holding && !PG.ready) { PG.pour = Math.min(1.12, PG.pour + 0.35 * 0.05); const c = $('#cupfill'); if (c) c.style.height = Math.min(100, PG.pour * 100) + '%'; if (PG.pour >= 1.1) { PG.holding = false; cafeSay('Whoa, it spilled! Tap Start over.'); } }
+  }, 50);
+  cafeDraw(true);
+  if (g.tutorial) showHowTo(true);
+}
+function cafeSay(t) { const b = $('#cafemsg'); if (b) b.textContent = t; speak(t); }
+function stepText(st, o) {
+  const w = critterName(o.who);
+  const item = st.item ? ingrN(st.item).toLowerCase() : '';
+  return { gather: `Put the things for ${RECIPES.find(r => r.id === o.recipe).name} in the bowl.`, slice: `Cut the ${item} into ${st.n} pieces.`, pour: `Pour the milk ${FRACTION_NAMES[st.fill]} to the line.`, stir: `Stir ${st.n} times.`, bake: 'Bake it in the oven!', decorate: `Put ${st.n} ${item} on top.`, serve: `Give it to ${w}!` }[st.k];
+}
+function cafeDraw(say) {
+  const box = $('#cafe'); if (!box || !PG) return; const d = PG.d, o = cafeOrder(d); if (!o) return;
+  const st = cafeStep(d), r = RECIPES.find(x => x.id === o.recipe), face = ART_FILES.includes('bub_' + o.who) ? `<img class="cfface" src="art/bub_${o.who}.webp" alt="">` : `<span class="cfface emo">${(BUB_CRITTERS.find(c => c[0] === o.who) || [, '🐾'])[1]}</span>`;
+  const queue = d.orders.map((q, i) => `<span class="cq ${i < d.at ? 'done' : i === d.at ? 'now' : ''}" aria-hidden="true">${i < d.at ? '💚' : (BUB_CRITTERS.find(c => c[0] === q.who) || [, '🐾'])[1]}</span>`).join('');
+  const steps = o.steps.map((s, i) => `<span class="cstep ${i < d.step ? 'done' : i === d.step ? 'now' : ''}" title="${s.k}">${i < d.step ? '✔' : CAFE_ICONS[s.k]}</span>`).join('');
+  let work = '';
+  const next = PG.ready ? `<button class="btn amber cnext" data-cact="next">${st.k === 'serve' ? (d.at + 1 >= d.orders.length ? '🎉 Finish' : '➡️ Next friend') : '✔ Next step'}</button>` : '';
+  if (st.k === 'gather') {
+    const showNeed = CAFE_MODES[d.mode].glow || PG.card;
+    const need = Object.entries(o.items).map(([id, n]) => { const g = d.got[id] || 0; return `<span class="cneed ${g >= n ? 'ok' : ''}">${ingrE(id)} ${g}/${n}${g >= n ? ' ✓' : ''}</span>`; }).join('');
+    const bowl = Object.entries(d.got).flatMap(([id, n]) => Array(n).fill(ingrE(id))).join('');
+    work = `<div class="crow">${showNeed ? `<div class="cneeds" aria-label="You need">${need}</div>` : `<button class="btn ghost small" data-cact="card">📖 Recipe card</button>`}<div class="cbowl" aria-label="In the bowl">${bowl || '<small>bowl</small>'}</div></div>
+      <div class="cshelf" role="group" aria-label="Pantry">${COOK_INGREDIENTS.map(i => `<button class="cing ${showNeed && o.items[i.id] && (d.got[i.id] || 0) < o.items[i.id] ? 'glow' : ''}" data-cing="${i.id}" ${PG.ready ? 'disabled' : ''}><span>${i.e}</span><small>${esc(i.name)}</small></button>`).join('')}</div>`;
+  } else if (st.k === 'slice') {
+    const cuts = d.progress, pieces = cuts + 1;
+    work = `<button class="cbig cslice" data-cact="tap" aria-label="Cut (${pieces} of ${st.n} pieces)" ${PG.ready ? 'disabled' : ''}><span class="cfood">${ingrE(st.item)}</span>${Array.from({ length: cuts }, (_, k) => `<i class="ccut" style="left:${(k + 1) * 100 / st.n}%"></i>`).join('')}</button><p class="ccount">${pieces} of ${st.n} pieces</p>`;
+  } else if (st.k === 'pour') {
+    work = `<div class="crow cpourrow"><div class="ccup" aria-label="Cup, filled ${Math.round(Math.min(1, PG.pour) * 100)} percent; the line is at ${FRAC_SIGN[st.fill]}"><i id="cupfill" style="height:${Math.min(100, PG.pour * 100)}%"></i><b class="cline" style="bottom:${st.fill * 100}%"><span>${FRAC_SIGN[st.fill]}</span></b></div>
+      <div class="cpourbtns"><button class="btn" data-cact="pour" ${PG.ready ? 'disabled' : ''}>🥛 Hold to pour</button><button class="btn ghost" data-cact="drop" ${PG.ready ? 'disabled' : ''}>💧 A little</button><button class="btn ghost" data-cact="empty" ${PG.ready ? 'disabled' : ''}>↺ Start over</button><button class="btn amber" data-cact="check" ${PG.ready ? 'disabled' : ''}>✔ Done pouring</button></div></div>`;
+  } else if (st.k === 'stir') {
+    work = `<div class="cbig cstir" id="cstir" role="img" aria-label="Bowl: stir around with your finger">🥣<span class="cspoon" style="transform:rotate(${d.progress * 90}deg)">🥄</span></div><p class="ccount">${d.progress} of ${st.n} stirs</p><button class="btn" data-cact="tap" ${PG.ready ? 'disabled' : ''}>🥄 Stir</button>`;
+  } else if (st.k === 'bake') {
+    work = `<div class="cbig coven ${PG.baking ? 'hot' : ''}" role="img" aria-label="Oven">🔲<span>${PG.ready ? '🧁' : PG.baking ? '♨️' : ''}</span></div><button class="btn" data-cact="bake" ${PG.baking || PG.ready ? 'disabled' : ''}>♨️ Bake!</button>`;
+  } else if (st.k === 'decorate') {
+    const spots = Array.from({ length: st.n }, (_, k) => { const a = k / st.n * Math.PI * 2, on = k < d.progress; return `<button class="cspot ${on ? 'on' : ''}" data-cact="tap" style="left:${50 + Math.cos(a) * 30}%;top:${50 + Math.sin(a) * 30}%" aria-label="Topping spot ${k + 1}" ${on || PG.ready ? 'disabled' : ''}>${on ? ingrE(st.item) : '＋'}</button>`; }).join('');
+    work = `<div class="cplate">${dishPic(r, 'dishpic cdish')}${spots}</div><p class="ccount">${d.progress} of ${st.n} ${ingrE(st.item)}</p>`;
+  } else {
+    work = `<div class="cserve">${dishPic(r, 'dishpic big')}</div>${PG.ready ? '' : `<button class="btn amber" data-cact="serve">🍽️ Give it to ${critterName(o.who)}</button>`}`;
+  }
+  box.innerHTML = `<div class="cafetop"><div class="cfriend">${face}<div class="cbubble"><b>${esc(r.name)}, please!</b>${dishPic(r, 'dishpic csmall')}</div></div><div class="cqueue" aria-label="Customer ${d.at + 1} of ${d.orders.length}">${queue}</div></div>
+    <div class="csteps" aria-label="Step ${d.step + 1} of ${o.steps.length}">${steps}</div><p class="cmsg" id="cafemsg" aria-live="polite">${esc(stepText(st, o))}</p>
+    <div class="cwork">${work}</div>${next}`;
+  const s = $('#gstat'); if (s) s.textContent = `${d.at + 1}/${d.orders.length} friends`;
+  if (say) speak(stepText(st, o));
+  if (st.k === 'stir') bindStir();
+}
+function bindStir() { // circular stirring: every full turn of a finger around the bowl counts as one stir
+  const el = $('#cstir'); if (!el) return; let last = null, acc = 0;
+  const ang = e => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+  el.addEventListener('pointerdown', e => { if (!PG || PG.paused || PG.ready) return; last = ang(e); acc = 0; try { el.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (last === null || !PG || PG.paused) return; let a = ang(e), da = a - last; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; acc += Math.abs(da); last = a;
+    const sp = el.querySelector('.cspoon'); if (sp) sp.style.transform = `rotate(${a * 180 / Math.PI + 90}deg)`;
+    if (acc >= Math.PI * 2) { acc -= Math.PI * 2; cafeAction('tap'); } });
+  ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, () => { last = null; }));
+}
+function cafeAction(a, t) {
+  if (!PG || PG.id !== 'cafe' || PG.over || PG.paused) return;
+  const d = PG.d, st = cafeStep(d), o = cafeOrder(d); if (!st) return;
+  if (a === 'next' && PG.ready) {
+    PG.ready = false; PG.pour = 0; PG.card = false; PG.baking = false;
+    const r = cafeNext(d); if (r === 'day') return cafeFinish();
+    SFX.tap(); return cafeDraw(true);
+  }
+  if (PG.ready) return;
+  const done = () => { PG.ready = true; SFX.good(); cafeDraw(false); };
+  if (a === 'ing' && st.k === 'gather') {
+    const id = t.dataset.cing, res = cafeGather(d, id);
+    if (res === 'wrong') { SFX.tap(); cafeSay(`Hmm, no ${ingrN(id).toLowerCase()} in this one. ${CAFE_MODES[d.mode].glow ? 'Look for the glowing ones!' : 'Tap 📖 Recipe card for help.'}`); return; }
+    if (res === 'enough') { cafeSay(`That's enough ${ingrN(id).toLowerCase()}!`); return; }
+    SFX.pop(); speak(ingrN(id)); if (res === 'done') { cafeSay('All in the bowl!'); return done(); } return cafeDraw(false);
+  }
+  if (a === 'card') { PG.card = true; SFX.tap(); return cafeDraw(false); }
+  if (a === 'tap' && ['slice', 'stir', 'decorate'].includes(st.k)) { SFX.pop(); if (cafeTap(d)) { cafeSay({ slice: 'Nice cutting!', stir: 'All mixed!', decorate: 'So pretty!' }[st.k]); return done(); } return cafeDraw(false); }
+  if (st.k === 'pour') {
+    if (a === 'drop') { PG.pour = Math.min(1.12, PG.pour + 1 / 16); SFX.tap(); return cafeDraw(false); }
+    if (a === 'empty') { PG.pour = 0; PG.holding = false; return cafeDraw(false); }
+    if (a === 'check') {
+      if (cafePourOk(st.fill, PG.pour)) { PG.pour = st.fill; cafeSay('Right on the line!'); return done(); }
+      d.mistakes++; SFX.tap(); return cafeSay(PG.pour < st.fill ? 'A little more!' : 'Too much! Tap Start over.');
+    }
+  }
+  if (a === 'bake' && st.k === 'bake' && !PG.baking) {
+    PG.baking = true; SFX.tap(); cafeDraw(false); cafeSay('Into the warm oven…');
+    const sid = M.sid; Timers.later(() => { if (!PG || PG.sid !== sid || PG.id !== 'cafe') return; PG.baking = false; cafeSay('Ding! All done!'); done(); }, calm() ? 600 : 1600);
+  }
+  if (a === 'serve' && st.k === 'serve') {
+    PG.ready = true; SFX.win(); cafeDraw(false);
+    cafeSay(`${R.pick(['Yum!', 'Mmm, delicious!', 'Thank you, Mochi!'])} ${critterName(o.who)} loves it!`);
+    if (!calm()) { const b = $('.cserve'); if (b) { b.insertAdjacentHTML('beforeend', '<span class="chearts" aria-hidden="true">💚💛💗</span>'); } }
+  }
+}
+function cafeFinish() {
+  const d = PG.d; PG.over = true; SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = cafeRating(d), secs = (performance.now() - PG.t0) / 1000;
+  const { rec, xp } = gameDone('cafe', PG.mode, { score: rating, time: secs * 1000 });
+  showResults(`<h3>☕ The café is closed. Great job, chef!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p><p>💚 ${d.served} happy friends${d.mistakes ? '' : ' · not one mix-up!'}${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next café</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak(`The café is closed. You made ${d.served} friends happy!`);
+}
+// Hold-to-pour reacts to the finger going down and up.
+document.addEventListener('pointerdown', e => { if (!PG || PG.id !== 'cafe' || PG.paused || PG.ready) return; if (e.target.closest && e.target.closest('[data-cact="pour"]')) { PG.holding = true; e.preventDefault(); } });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (PG && PG.id === 'cafe' && PG.holding) { PG.holding = false; cafeDraw(false); } }));

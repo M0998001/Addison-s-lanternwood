@@ -244,6 +244,8 @@ HANDLERS.pet = t => {
   // Playroom games (2.1)
   if (d.gplay) { const m = playModeChoice[d.gplay]; SFX.tap(); return startGame(d.gplay, m && modeOpen(S, d.gplay, m) ? m : 'sprout'); }
   if (d.gmode) { const [g, m] = d.gmode.split(':'); if (modeOpen(S, g, m)) { playModeChoice[g] = m; SFX.tap(); render(); } return; }
+  if (d.cact) return cafeAction(d.cact, t);
+  if (d.cing) return cafeAction('ing', t);
   if (d.gact) { if (d.gact !== 'jump') gameAction(d.gact); return; } // Jump reacts on touch-down
   if (d.act === 'photo') return takePhoto();
   if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }

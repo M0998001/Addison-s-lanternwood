@@ -548,3 +548,51 @@ body.calm .stirbtn{transform:none!important}
   .gpicker{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gpicker .acttitle{grid-column:1/-1}
 }
 @media (max-height:500px){.game-bubblemagic .gstage{height:calc(100dvh - 190px)}.gpicker .acttitle{display:none}.gcard{padding:6px;gap:8px}.gcart{width:80px;height:56px}.gcbody small:nth-of-type(1){display:none}.gplay{min-height:48px;padding:6px 14px}}
+
+/* ---------- Mochi's Café (PLAY-04) ---------- */
+.cafestage{height:auto!important;max-width:none!important;background:linear-gradient(180deg,#fff6e6,#f6e3c4);touch-action:manipulation;overflow:visible}
+.cafe{padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;min-height:300px}
+.cafetop{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+.cfriend{display:flex;align-items:center;gap:8px;min-width:0}
+.cfface{width:64px;height:64px;object-fit:contain;flex:none;display:grid;place-items:center;font-size:48px}
+.cbubble{background:#fff;border-radius:16px;padding:6px 10px;box-shadow:0 2px 0 #e3d3b5;display:flex;align-items:center;gap:6px;font-size:17px;min-width:0}
+.cbubble b{line-height:1.15}
+.dishpic.csmall{width:44px;height:44px}
+.cqueue{display:flex;gap:4px;font-size:22px;flex:none}.cq{opacity:.45}.cq.now{opacity:1;transform:scale(1.15)}.cq.done{opacity:1}
+.csteps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cstep{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#efe2c8;font-size:18px}
+.cstep.now{background:var(--amber);box-shadow:0 0 0 3px #fff}.cstep.done{background:var(--moss);color:#fff}
+.cmsg{margin:0;font-size:20px;font-weight:700;text-align:center}
+.cwork{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.crow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.cneeds{display:flex;gap:6px;flex-wrap:wrap}.cneed{background:#fff;border-radius:999px;padding:6px 12px;font-size:20px;font-weight:700}.cneed.ok{background:#d9f0d4}
+.cbowl{min-width:120px;min-height:56px;padding:4px 14px;border-radius:0 0 60px 60px;background:#fffaf0;border:4px solid #c9a87a;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:26px}
+.cshelf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:560px}
+.cing{background:var(--paper);border-radius:14px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #d8c6a6;padding:4px}
+.cing span{font-size:30px;line-height:1}.cing small{font-size:12px}
+.cing.glow{outline:4px solid var(--amber);animation:tpulse 1.6s ease-in-out infinite}
+.cbig{position:relative;width:min(220px,60vw);height:min(160px,40vw);border-radius:24px;background:#fffaf0;border:4px solid #e3d3b5;display:grid;place-items:center;font-size:84px;overflow:hidden}
+.ccut{position:absolute;top:8%;bottom:8%;width:4px;margin-left:-2px;background:#7a5c3c;border-radius:2px}
+.ccount{margin:0;font-size:19px;font-weight:700}
+.cpourrow{align-items:stretch}
+.ccup{position:relative;width:110px;height:170px;border:5px solid #9ec7e6;border-top:0;border-radius:0 0 26px 26px;background:#fff;overflow:visible}
+.ccup i{position:absolute;left:0;right:0;bottom:0;background:#f4f8ff;background:linear-gradient(#ffffff,#e9f1fb);border-top:3px solid #c9dcf0;border-radius:0 0 20px 20px;transition:height .05s linear}
+.cline{position:absolute;left:-12px;right:-12px;border-top:4px dashed #e0685a}
+.cline span{position:absolute;right:-44px;top:-16px;background:#e0685a;color:#fff;border-radius:10px;padding:2px 8px;font-size:18px}
+.cpourbtns{display:flex;flex-direction:column;gap:6px;margin-left:30px}.cpourbtns .btn{min-height:52px;font-size:18px;padding:8px 14px}
+.cstir{touch-action:none;cursor:grab}.cspoon{position:absolute;font-size:46px;left:50%;top:50%;margin:-24px 0 0 -24px;transform-origin:50% 50%}
+.coven{background:#d9cbb8}.coven span{position:absolute;font-size:44px}.coven.hot{background:#f7c9a0;box-shadow:inset 0 0 30px #f08a5a}
+.cplate{position:relative;width:min(240px,64vw);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #e3d3b5;display:grid;place-items:center}
+.dishpic.cdish{width:55%;height:55%}
+.cspot{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75);border:3px dashed #c9a87a;font-size:26px;display:grid;place-items:center;padding:0}
+.cspot.on{border-style:solid;background:#fff}
+.cserve{position:relative}.chearts{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:32px;animation:mgrow .8s ease-out}
+.cnext{min-height:60px;font-size:22px}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.game-cafe{display:flex}.cafe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"top work" "steps work" "msg work" "next work";align-items:start}
+  .cafetop{grid-area:top;flex-direction:column;align-items:flex-start}.csteps{grid-area:steps;justify-content:flex-start}.cmsg{grid-area:msg;text-align:left}.cwork{grid-area:work}.cnext{grid-area:next;justify-self:start}}
+@media (max-height:500px){.cfface{width:44px;height:44px;font-size:34px}.cmsg{font-size:17px}.cing{min-height:50px}.cing span{font-size:24px}.cing small{display:none}.cbig{height:110px;font-size:60px}.ccup{height:120px}.cplate{width:min(180px,40vh)}.cpourbtns .btn{min-height:44px}}
+.gpicker .gcard{min-width:0}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker{grid-template-columns:repeat(3,minmax(0,1fr))}.gpicker .gcard{grid-template-columns:auto 1fr}.gpicker .gplay{grid-column:1/-1}}
+.cafestage{min-height:440px}.cafestage .gover{align-items:start;overflow:auto}
+.cline span{right:auto;left:-50px}
+.cpourbtns{margin-left:16px}

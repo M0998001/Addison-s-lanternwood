@@ -601,3 +601,4 @@ body.calm .stirbtn{transform:none!important}
 @media (prefers-reduced-motion: reduce){.cing.glow{animation:none}}
 body.calm .cing.glow{animation:none}
 @media (max-height:500px){.cafe{padding:6px;gap:4px;min-height:0}.cafetop{flex-direction:row!important;align-items:center!important}.cqueue{display:none}.cbubble{font-size:15px;padding:4px 8px}.dishpic.csmall{width:32px;height:32px}.cstep{width:28px;height:28px;font-size:14px}.cafestage{min-height:0}}
+@media (min-aspect-ratio:4/3) and (min-width:700px) and (max-height:500px){.gpicker .gcart,.gpicker .gcrec{display:none}.gpicker .gcard{grid-template-columns:1fr}.gmode{min-height:44px;padding:4px 8px;font-size:13px}.gpicker .gcname{font-size:17px}}

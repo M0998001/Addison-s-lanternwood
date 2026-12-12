@@ -596,3 +596,8 @@ body.calm .stirbtn{transform:none!important}
 .cafestage{min-height:440px}.cafestage .gover{align-items:start;overflow:auto}
 .cline span{right:auto;left:-50px}
 .cpourbtns{margin-left:16px}
+.cing.glow{animation:cglow 1.6s ease-in-out infinite}
+@keyframes cglow{0%,100%{box-shadow:0 3px 0 #d8c6a6,0 0 0 0 rgba(244,185,66,.0)}50%{box-shadow:0 3px 0 #d8c6a6,0 0 14px 4px rgba(244,185,66,.85)}}
+@media (prefers-reduced-motion: reduce){.cing.glow{animation:none}}
+body.calm .cing.glow{animation:none}
+@media (max-height:500px){.cafe{padding:6px;gap:4px;min-height:0}.cafetop{flex-direction:row!important;align-items:center!important}.cqueue{display:none}.cbubble{font-size:15px;padding:4px 8px}.dishpic.csmall{width:32px;height:32px}.cstep{width:28px;height:28px;font-size:14px}.cafestage{min-height:0}}

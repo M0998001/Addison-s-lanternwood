@@ -16,7 +16,7 @@ function playroomPanel() {
     const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
       return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
     const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
-    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
+    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
     return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
@@ -31,7 +31,10 @@ function startGame(id, mode, layout) {
 }
 function playGameView() {
   const g = M.game, def = PLAY_GAMES.find(x => x.id === g.id), mode = PLAY_MODES.find(m => m[0] === g.mode);
-  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : g.id === 'treasure' ? HUNT_SCENES[g.layout] : BUB_LAYOUTS[g.layout];
+  if (g.id === 'treasure') return `<div class="gwrap game-treasure"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
+      <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
+    <div class="gstage huntstage" id="gstage"><div class="hunt" id="hunt"></div><div class="gover" id="gover"></div></div></div>`;
   if (g.id === 'cafe') return `<div class="gwrap game-cafe"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
       <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
     <div class="gstage cafestage" id="gstage"${ART_FILES.includes('cafe_bg') ? ` style="background:linear-gradient(rgba(255,248,236,.78),rgba(255,248,236,.86)),url(art/cafe_bg.webp) center/cover"` : ''}><div class="cafe" id="cafe"></div><div class="gover" id="gover"></div></div></div>`;
@@ -47,6 +50,7 @@ function playGameView() {
 function gOverlay(html) { const o = $('#gover'); if (!o) return; o.innerHTML = html ? `<div class="gcardo" role="dialog" aria-modal="false">${html}</div>` : ''; o.classList.toggle('on', !!html); const b = o.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }
 const HOWTO = {
   forestdash: [['⬆️', 'Tap JUMP (or press Space, or tap the picture) to hop.'], ['🪵', 'Hop over logs and onto tree stumps.'], ['🍄', 'Mushrooms bounce you up high. Grab the ⭐ stars!'], ['🚩', 'Flags save your place. Reach the finish!']],
+  treasure: [['📜', 'Look at the list: those are the things to find.'], ['🔍', 'Tap a thing in the picture when you spot it.'], ['🍃', 'Some are peeking out from behind leaves and grass!'], ['✨', 'Stuck? Tap Hint for a clue.']],
   cafe: [['🐰', 'A forest friend orders a dish. Look at the picture!'], ['🧺', 'Tap the glowing foods to put them in the bowl.'], ['🥄', 'Then cut, pour to the line, stir, bake or decorate, one step at a time.'], ['🍽️', 'Serve it and make your friend happy!']],
   bubblemagic: [['👆', 'Point where to shoot: touch the picture, or use ◀ ▶.'], ['🫧', 'Tap Launch (or lift your finger). Bubbles bounce off the sides.'], ['★', 'Join 3 or more with the same symbol to pop them.'], ['🐰', 'Pop the bubbles holding forest babies to rescue them all!']],
 };
@@ -303,6 +307,7 @@ function bubbleFinish(won) {
 function gameAction(a) {
   if (!PG) return;
   if (a === 'pause') return PG.paused ? resumeGame() : pauseGame();
+  if (a === 'hhint') return huntHintShow();
   if (a === 'resume') return resumeGame();
   if (a === 'help') { if (!PG.over) showHowTo(false); return; }
   if (a === 'restart' || a === 'again') { const g = M.game; g.tutorial = false; return startGame(g.id, g.mode, g.layout); }
@@ -331,7 +336,7 @@ document.addEventListener('keydown', e => {
   if (PG.id === 'bubblemagic') { const m = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', ArrowUp: 'fire', s: 'swap' }[k]; if (m) { gameAction(m); e.preventDefault(); } }
 });
 document.addEventListener('visibilitychange', () => { if (isHidden() && gameRunning()) pauseGame(); });
-function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else startBubbles(); }
+function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else if (M.game.id === 'treasure') startHunt(); else startBubbles(); }
 
 // ================= Mochi's Café =================
 // A DOM game (no canvas): one customer at a time, one step at a time, every step with its own picture, words and voice.
@@ -447,3 +452,61 @@ function cafeFinish() {
 // Hold-to-pour reacts to the finger going down and up.
 document.addEventListener('pointerdown', e => { if (!PG || PG.id !== 'cafe' || PG.paused || PG.ready) return; if (e.target.closest && e.target.closest('[data-cact="pour"]')) { PG.holding = true; e.preventDefault(); } });
 ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (PG && PG.id === 'cafe' && PG.holding) { PG.holding = false; cafeDraw(false); } }));
+
+// ================= Treasure Hunt =================
+// The scene is a picture with the objects placed on top (in % of the picture); leaves/grass tufts are drawn over some
+// of them but let taps through. A tap anywhere is checked against the objects (minimum 26 px around each).
+const huntInfo = id => HUNT_ITEMS.find(i => i[0] === id);
+const huntPic = (id, cls = '') => ART_FILES.includes('hunt_' + id) ? `<img class="hpic ${cls}" src="art/hunt_${id}.webp" alt="" draggable="false">` : `<span class="hpic emo ${cls}" aria-hidden="true">${huntInfo(id)[1]}</span>`;
+function startHunt() {
+  const g = M.game, h = makeHunt(g.layout, g.mode, Date.now() % 100000 + 1);
+  PG = { id: 'treasure', mode: g.mode, sid: M.sid, h, paused: false, over: false, t0: performance.now() };
+  huntDraw(); speak(`Find the ${h.list.map(id => huntInfo(id)[2]).join(', ')}!`);
+  const sc = $('#hscene');
+  sc.addEventListener('pointerdown', e => {
+    if (!PG || PG.id !== 'treasure' || PG.paused || PG.over) return;
+    const r = sc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const res = huntTap(PG.h, x, y, 26 / r.height);
+    if (res.k === 'found') {
+      SFX.good(); const el = sc.querySelector(`[data-hid="${res.id}"]`); if (el) el.classList.add('found');
+      const chip = $(`#hlist [data-hl="${res.id}"]`); if (chip) chip.classList.add('got');
+      speak(`You found the ${huntInfo(res.id)[2]}!`); huntStat();
+      if (res.done) Timers.later(() => huntFinish(), 700);
+    } else if (res.k === 'decoy') { SFX.tap(); speak(`That's a ${huntInfo(res.id)[2]}, but it's not on the list.`); ripple(sc, x, y, '❔'); }
+    else if (res.k === 'miss') { ripple(sc, x, y, '·'); }
+  });
+  if (g.tutorial) showHowTo(true);
+}
+function ripple(sc, x, y, e) { const s = document.createElement('span'); s.className = 'hripple'; s.textContent = e; s.style.left = (x * 100) + '%'; s.style.top = (y * 100) + '%'; sc.appendChild(s); Timers.later(() => s.remove(), 600); }
+function huntStat() { const s = $('#gstat'); if (s && PG) s.textContent = `🔍 ${PG.h.found.length}/${PG.h.list.length}`; }
+function huntDraw() {
+  const box = $('#hunt'); if (!box || !PG) return; const h = PG.h, sc = HUNT_SCENES[h.scene], M2 = HUNT_MODES[h.mode];
+  const bg = ART_FILES.includes('hunt_' + sc.id) ? `<img class="hbg" src="art/hunt_${sc.id}.webp" alt="" draggable="false">` : `<div class="hbg" style="background:linear-gradient(${sc.sky[0]},${sc.sky[1]})">${huntFiller(h)}</div>`;
+  const cov = it => { if (!it.cover) return ''; const k = it.cover.k, w = it.s * 100, pic = it.cover.side === 0 ? 'grass' : 'leaves';
+    const art = ART_FILES.includes('hunt_' + pic) ? `<img src="art/hunt_${pic}.webp" alt="" draggable="false">` : `<span>${pic === 'grass' ? '🌿' : '🍃'}</span>`;
+    const pos = it.cover.side === 0 ? `left:${it.x * 100}%;top:${(it.y + it.s * (0.5 - k)) * 100}%;transform:translate(-50%,0)` : `left:${(it.x + (it.cover.side === 1 ? -1 : 1) * it.s / 1.5 * (0.5 - k)) * 100}%;top:${it.y * 100}%;transform:translate(${it.cover.side === 1 ? '-100%' : '0'},-50%)${it.cover.side === 2 ? ' scaleX(-1)' : ''}`;
+    return `<span class="hcover ${pic}" style="${pos};width:${w * 1.1 / 1.5}%" aria-hidden="true">${art}</span>`; };
+  const items = h.items.map(it => `<span class="hitem ${it.found ? 'found' : ''}" data-hid="${it.id}" style="left:${it.x * 100}%;top:${it.y * 100}%;width:${it.s * 100 / 1.5}%;height:${it.s * 100}%;--hs:${it.s / 0.1}">${huntPic(it.id)}</span>${cov(it)}`).join('');
+  const list = h.list.map(id => `<span class="hchip ${M2.list === 'shape' ? 'shape' : ''} ${h.found.includes(id) ? 'got' : ''}" data-hl="${id}">${huntPic(id)}<small>${esc(huntInfo(id)[2])}</small></span>`).join('');
+  box.innerHTML = `<div class="hscene" id="hscene" role="img" aria-label="${esc(sc.name)}: find the hidden things">${bg}${items}</div>
+    <div class="hside"><div class="hlist" id="hlist" aria-label="Things to find">${list}</div>${M2.hint ? '<button class="btn ghost" data-gact="hhint">✨ Hint</button>' : ''}</div>`;
+  huntStat();
+}
+// Without the painted scene: a bed of flowers and leaves so things still have somewhere to hide.
+function huntFiller(h) { const rnd = bubRng(h.scene * 99 + 5), set = ['🌼', '🍀', '🌸', '🌱', '🌾', '🪨'];
+  let s = ''; for (let i = 0; i < 60; i++) { const x = rnd() * 100, y = HUNT_SCENES[h.scene].zone[1] * 100 - 5 + rnd() * (100 - HUNT_SCENES[h.scene].zone[1] * 100); s += `<span class="hfill" style="left:${x}%;top:${y}%">${set[Math.floor(rnd() * set.length)]}</span>`; } return s; }
+function huntHintShow() {
+  if (!PG || PG.id !== 'treasure' || PG.paused || PG.over) return; const it = huntHint(PG.h); if (!it) return;
+  const sc = $('#hscene'), ring = document.createElement('span'); ring.className = 'hring'; ring.style.left = (it.x * 100) + '%'; ring.style.top = (it.y * 100) + '%'; ring.style.width = ring.style.height = '0';
+  ring.style.setProperty('--r', (it.s * 1.6 * sc.clientHeight) + 'px'); sc.appendChild(ring); Timers.later(() => ring.remove(), 2200);
+  SFX.tap(); speak(`Look here for the ${huntInfo(it.id)[2]}.`);
+}
+function huntFinish() {
+  if (!PG || PG.id !== 'treasure' || PG.over) return;
+  const h = PG.h; PG.over = true; SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = huntRating(h), secs = (performance.now() - PG.t0) / 1000;
+  const { rec, xp } = gameDone('treasure', PG.mode, { score: rating, time: secs * 1000 });
+  showResults(`<h3>🔍 You found them all!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p><p>${h.list.map(id => huntInfo(id)[1]).join(' ')}<br>⏱️ ${Math.round(secs)} s${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next place</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak('You found them all!');
+}

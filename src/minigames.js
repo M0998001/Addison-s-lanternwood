@@ -8,6 +8,7 @@ const PLAY_GAMES = [
   { id: 'cafe', e: '☕', name: "Mochi's Café", art: 'game_cafe', blurb: 'Cook what the forest babies order!' },
   { id: 'treasure', e: '🔍', name: 'Treasure Hunt', art: 'game_treasure', blurb: 'Find the hidden treasures!' },
   { id: 'music', e: '🎵', name: 'Music Party', art: 'game_music', blurb: 'Play back Mochi\'s songs!' },
+  { id: 'crystal', e: '💎', name: 'Crystal Quest', art: 'game_crystal', blurb: 'Match 3 crystals to light up the cave!' },
 ];
 const PLAY_GAME_IDS = PLAY_GAMES.map(g => g.id), PLAY_MODE_IDS = PLAY_MODES.map(m => m[0]);
 // A mode opens after finishing the one before it once, in that game. Sprout is always open and free.
@@ -409,3 +410,126 @@ function musicTap(m, k) {
   return m.round >= m.rounds.length ? 'done' : 'round';
 }
 const musicRating = m => m.mistakes <= 1 ? 3 : m.mistakes <= 4 ? 2 : 1;
+
+// ================= Crystal Quest =================
+// Match-three: swap two neighbors to line up 3+ crystals of a kind. 4 in a row makes a line crystal (clears its row or
+// column when matched), 5 makes a burst crystal (clears around it). Ice sits over a crystal until a match cracks it;
+// rocks don't move and break when a match happens next to them. Holes are not part of the board.
+// Cells: null (hole) or { k: kind 0-4, sp: 'line-h' | 'line-v' | 'burst' | undefined, rock: true }.
+const CRYSTAL_LAYOUTS = [
+  { id: 'cave', name: 'Crystal Cave', holes: () => false },
+  { id: 'heart', name: 'Heart Lake', holes: (r, c, w, h) => (r === 0 && (c === 0 || c === w - 1 || c === Math.floor(w / 2))) || (r === h - 1 && (c < 2 || c > w - 3)) || (r === h - 2 && (c === 0 || c === w - 1)) },
+  { id: 'tower', name: 'Twin Towers', holes: (r, c, w) => r < 2 && c === Math.floor(w / 2) },
+];
+const CRYSTAL_MODES = {
+  sprout: { w: 6, h: 6, kinds: 4, moves: 0, goal: 'collect', need: 22, ice: 0, rocks: 0, hints: Infinity, autoHint: true },
+  explorer: { w: 7, h: 7, kinds: 5, moves: 30, goal: 'ice', need: 0, ice: 6, rocks: 0, hints: Infinity, autoHint: true },
+  guardian: { w: 7, h: 7, kinds: 5, moves: 28, goal: 'ice', need: 0, ice: 8, rocks: 4, hints: 3, autoHint: false },
+};
+function makeCrystal(layoutIx, mode, seed = 1) {
+  const L = CRYSTAL_LAYOUTS[layoutIx % CRYSTAL_LAYOUTS.length], M = CRYSTAL_MODES[mode] || CRYSTAL_MODES.sprout, rnd = bubRng(seed * 19 + layoutIx * 23);
+  const b = { layout: layoutIx % CRYSTAL_LAYOUTS.length, mode, w: M.w, h: M.h, cells: [], ice: [], rnd, moves: 0, kinds: M.kinds, collected: {}, goal: null, iceCleared: 0 };
+  for (let r = 0; r < M.h; r++) { b.cells.push([]); b.ice.push([]); for (let c = 0; c < M.w; c++) { b.cells[r].push(L.holes(r, c, M.w, M.h) ? null : { k: 0 }); b.ice[r].push(false); } }
+  fillNoMatches(b);
+  const open = []; forCells(b, (r, c) => open.push([r, c]));
+  const pick = () => open.splice(Math.floor(rnd() * open.length), 1)[0];
+  for (let i = 0; i < M.rocks; i++) { const p = open.filter(([r]) => r >= 2 && r <= M.h - 3); const [r, c] = p[Math.floor(rnd() * p.length)]; open.splice(open.findIndex(q => q[0] === r && q[1] === c), 1); b.cells[r][c] = { k: -1, rock: true }; }
+  for (let i = 0; i < M.ice; i++) { const low = open.filter(([r]) => r >= Math.floor(M.h / 3)); const q = low[Math.floor(rnd() * low.length)]; open.splice(open.findIndex(o => o[0] === q[0] && o[1] === q[1]), 1); b.ice[q[0]][q[1]] = true; } // ice in the lower two thirds, where matches land
+  if (M.goal === 'collect') { const ks = [0, 1, 2, 3].slice(0, 2 + (seed % 2)); b.goal = { collect: Object.fromEntries(ks.map(k => [k, M.need])) }; }
+  else b.goal = { ice: M.ice };
+  ensureMoves(b);
+  return b;
+}
+function forCells(b, f) { for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) if (b.cells[r][c]) f(r, c, b.cells[r][c]); }
+const isGem = x => x && !x.rock;
+function fillNoMatches(b) {
+  forCells(b, (r, c, x) => { if (x.rock) return; let k, n = 0;
+    do { k = Math.floor(b.rnd() * b.kinds); n++; } while (n < 30 && ((c >= 2 && kindAt(b, r, c - 1) === k && kindAt(b, r, c - 2) === k) || (r >= 2 && kindAt(b, r - 1, c) === k && kindAt(b, r - 2, c) === k)));
+    b.cells[r][c] = { k }; });
+}
+const kindAt = (b, r, c) => r >= 0 && r < b.h && c >= 0 && c < b.w && isGem(b.cells[r][c]) ? b.cells[r][c].k : -9;
+// All runs of 3+ in rows and columns: [{ cells: [[r,c]...], dir: 'h'|'v' }]
+function findRuns(b) {
+  const runs = [];
+  for (let r = 0; r < b.h; r++) { let c = 0; while (c < b.w) { const k = kindAt(b, r, c); let e = c + 1; while (k >= 0 && kindAt(b, r, e) === k) e++; if (k >= 0 && e - c >= 3) runs.push({ dir: 'h', k, cells: Array.from({ length: e - c }, (_, i) => [r, c + i]) }); c = Math.max(e, c + 1); } }
+  for (let c = 0; c < b.w; c++) { let r = 0; while (r < b.h) { const k = kindAt(b, r, c); let e = r + 1; while (k >= 0 && kindAt(b, e, c) === k) e++; if (k >= 0 && e - r >= 3) runs.push({ dir: 'v', k, cells: Array.from({ length: e - r }, (_, i) => [r + i, c]) }); r = Math.max(e, r + 1); } }
+  return runs;
+}
+const adjacent = (a, c) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) === 1;
+function wouldMatch(b, a, c) {
+  if (!adjacent(a, c) || !isGem(b.cells[a[0]][a[1]]) || !isGem(b.cells[c[0]][c[1]])) return false;
+  const A = b.cells[a[0]][a[1]], C = b.cells[c[0]][c[1]]; b.cells[a[0]][a[1]] = C; b.cells[c[0]][c[1]] = A;
+  const ok = findRuns(b).length > 0; b.cells[a[0]][a[1]] = A; b.cells[c[0]][c[1]] = C; return ok;
+}
+function findMove(b) { for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) { const r2 = r + dr, c2 = c + dc; if (r2 < b.h && c2 < b.w && b.cells[r2][c2] && b.cells[r][c] && wouldMatch(b, [r, c], [r2, c2])) return [[r, c], [r2, c2]]; } return null; }
+// Shuffle the crystals (not rocks, ice or holes) until there is a move and no ready-made match.
+function ensureMoves(b) {
+  for (let tries = 0; tries < 50 && (!findMove(b) || findRuns(b).length); tries++) {
+    const gems = []; forCells(b, (r, c, x) => { if (!x.rock) gems.push(x); });
+    for (let i = gems.length - 1; i > 0; i--) { const j = Math.floor(b.rnd() * (i + 1)); [gems[i], gems[j]] = [gems[j], gems[i]]; }
+    let i = 0; forCells(b, (r, c, x) => { if (!x.rock) b.cells[r][c] = gems[i++]; });
+    if (tries > 20) fillNoMatches(b);
+  }
+}
+// Swap two neighbors. Returns { ok, steps: [{ cleared: [[r,c]...], made: [[r,c,sp]...] }...], won, lost }.
+function crystalSwap(b, a, c) {
+  if (!wouldMatch(b, a, c)) return { ok: false, steps: [] };
+  const A = b.cells[a[0]][a[1]]; b.cells[a[0]][a[1]] = b.cells[c[0]][c[1]]; b.cells[c[0]][c[1]] = A;
+  b.moves++;
+  const steps = []; let first = true;
+  for (let guard = 0; guard < 40; guard++) {
+    const runs = findRuns(b); if (!runs.length) break;
+    const clear = new Set(), made = [];
+    for (const run of runs) {
+      run.cells.forEach(([r, cc]) => clear.add(r + ',' + cc));
+      if (run.cells.length >= 4) { // the special crystal appears where the swap happened (or in the middle of the run)
+        const at = first ? run.cells.find(([r, cc]) => (r === a[0] && cc === a[1]) || (r === c[0] && cc === c[1])) : null;
+        const [r, cc] = at || run.cells[Math.floor(run.cells.length / 2)];
+        made.push([r, cc, run.cells.length >= 5 ? 'burst' : run.dir === 'h' ? 'line-h' : 'line-v', run.k]);
+      }
+    }
+    // specials caught in a match go off
+    const queue = [...clear].map(s => s.split(',').map(Number)), done = new Set();
+    while (queue.length) { const [r, cc] = queue.pop(), key = r + ',' + cc; if (done.has(key)) continue; done.add(key); clear.add(key);
+      const x = b.cells[r][cc]; if (!isGem(x) || !x.sp) continue;
+      const hit = x.sp === 'line-h' ? Array.from({ length: b.w }, (_, i) => [r, i]) : x.sp === 'line-v' ? Array.from({ length: b.h }, (_, i) => [i, cc]) : [-1, 0, 1].flatMap(dr => [-1, 0, 1].map(dc => [r + dr, cc + dc]));
+      for (const [hr, hc] of hit) if (hr >= 0 && hr < b.h && hc >= 0 && hc < b.w && isGem(b.cells[hr][hc])) queue.push([hr, hc]); }
+    const cleared = [];
+    for (const key of clear) { const [r, cc] = key.split(',').map(Number), x = b.cells[r][cc]; if (!isGem(x)) continue;
+      b.collected[x.k] = (b.collected[x.k] || 0) + 1; if (b.ice[r][cc]) { b.ice[r][cc] = false; b.iceCleared++; } cleared.push([r, cc]); b.cells[r][cc] = 'gone'; }
+    // rocks next to a cleared crystal break into a normal space
+    for (const [r, cc] of cleared) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = b.cells[r + dr] && b.cells[r + dr][cc + dc]; if (x && x.rock) b.cells[r + dr][cc + dc] = 'gone'; }
+    for (const [r, cc, sp, k] of made) b.cells[r][cc] = { k, sp };
+    gravity(b); steps.push({ cleared, made: made.map(m => m.slice(0, 3)) }); first = false;
+  }
+  ensureMoves(b);
+  const won = crystalWon(b), M = CRYSTAL_MODES[b.mode];
+  return { ok: true, steps, won, lost: !won && M.moves > 0 && b.moves >= M.moves };
+}
+// Crystals fall down each column past holes and rocks; new ones drop in at the top.
+function gravity(b) {
+  for (let c = 0; c < b.w; c++) {
+    const slots = []; for (let r = 0; r < b.h; r++) if (b.cells[r][c] && !(b.cells[r][c].rock)) slots.push(r);
+    const gems = slots.map(r => b.cells[r][c]).filter(x => x !== 'gone');
+    while (gems.length < slots.length) gems.unshift({ k: Math.floor(b.rnd() * b.kinds) });
+    slots.forEach((r, i) => { b.cells[r][c] = gems[i]; });
+  }
+}
+function crystalWon(b) {
+  if (b.goal.collect) return Object.entries(b.goal.collect).every(([k, n]) => (b.collected[k] || 0) >= n);
+  return b.ice.every(row => row.every(x => !x));
+}
+// The most useful move right now (for ✨ Hint): cracks ice, collects goal crystals, makes longer runs.
+function crystalHint(b) {
+  let best = null, bv = -1;
+  for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    const a = [r, c], d = [r + dr, c + dc]; if (d[0] >= b.h || d[1] >= b.w || !b.cells[d[0]][d[1]] || !b.cells[r][c] || !wouldMatch(b, a, d)) continue;
+    const A = b.cells[r][c]; b.cells[r][c] = b.cells[d[0]][d[1]]; b.cells[d[0]][d[1]] = A;
+    let v = 0; for (const run of findRuns(b)) { v += run.cells.length + (run.cells.length >= 4 ? 6 : 0); for (const [rr, cc] of run.cells) { if (b.ice[rr][cc]) v += 10; if (b.goal.collect && b.goal.collect[run.k] && (b.collected[run.k] || 0) < b.goal.collect[run.k]) v += 2; } }
+    v += (r + d[0]) * 0.3; // lower moves cause more falling, more chances
+    b.cells[d[0]][d[1]] = b.cells[r][c]; b.cells[r][c] = A;
+    if (v > bv) { bv = v; best = [a, d]; }
+  }
+  return best;
+}
+const crystalRating = b => { const M = CRYSTAL_MODES[b.mode], par = M.moves || 25; return b.moves <= par * 0.55 ? 3 : b.moves <= par * 0.8 ? 2 : 1; };

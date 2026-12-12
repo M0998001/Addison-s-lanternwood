@@ -226,3 +226,45 @@ test('playing the pattern back finishes the song; a slip restarts only the curre
   assert.strictEqual(res, 'done'); assert.strictEqual(G.musicRating(g), 3);
   assert.strictEqual(G.musicTap(g, 0), null);
 });
+
+// ---------- Crystal Quest (PLAY-04, game 4) ----------
+const noneGone = b => b.cells.every(row => row.every(x => x !== 'gone' && (x === null || x.rock || (x.k >= 0 && x.k < b.kinds))));
+test('three board shapes, three modes; a fresh board has no ready matches and always a move', () => {
+  assert.strictEqual(G.CRYSTAL_LAYOUTS.length, 3);
+  const holes = l => G.makeCrystal(l, 'explorer', 1).cells.flat().filter(x => x === null).length;
+  assert.strictEqual(new Set([0, 1, 2].map(holes)).size, 3, 'shapes differ');
+  for (let l = 0; l < 3; l++) for (const m of MODES) for (let seed = 1; seed <= 40; seed++) {
+    const b = G.makeCrystal(l, m, seed), M = G.CRYSTAL_MODES[m];
+    assert.strictEqual(G.findRuns(b).length, 0); assert.ok(G.findMove(b), `${l}/${m}/${seed} has a move`); assert.ok(noneGone(b));
+    assert.strictEqual(b.ice.flat().filter(Boolean).length, M.ice); assert.strictEqual(b.cells.flat().filter(x => x && x.rock).length, M.rocks);
+  }
+});
+test('a swap that makes no match is refused and changes nothing', () => {
+  const b = G.makeCrystal(0, 'sprout', 2), before = JSON.stringify(b.cells);
+  let bad = null; for (let r = 0; r < b.h && !bad; r++) for (let c = 0; c + 1 < b.w && !bad; c++) if (!G.wouldMatch(b, [r, c], [r, c + 1])) bad = [[r, c], [r, c + 1]];
+  assert.strictEqual(G.crystalSwap(b, ...bad).ok, false); assert.strictEqual(JSON.stringify(b.cells), before); assert.strictEqual(b.moves, 0);
+  assert.strictEqual(G.crystalSwap(b, [0, 0], [2, 2]).ok, false, 'only neighbors');
+});
+test('matching clears and counts crystals, cracks ice, breaks rocks, makes specials, refills the board', () => {
+  const b = G.makeCrystal(0, 'guardian', 1);
+  // a hand-made row: three 0s with ice under one, a rock beside, and a fourth 0 for a line crystal
+  for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) { b.cells[r][c] = { k: (r * 2 + c * 3) % 5 === 0 ? 1 : (r + c) % 4 + 1 }; b.ice[r][c] = false; }
+  b.cells[6][0] = { k: 0 }; b.cells[6][1] = { k: 0 }; b.cells[6][3] = { k: 0 }; b.cells[5][2] = { k: 0 }; b.cells[6][2] = { k: 2 }; b.ice[6][1] = true; b.cells[5][1] = { k: -1, rock: true };
+  b.cells[5][3] = { k: 3 }; b.cells[4][2] = { k: 4 }; b.cells[5][0] = { k: 3 }; b.cells[6][4] = { k: 4 };
+  const res = G.crystalSwap(b, [5, 2], [6, 2]);
+  assert.ok(res.ok); assert.ok(res.steps[0].cleared.length >= 3); assert.ok((b.collected[0] || 0) >= 3);
+  assert.strictEqual(b.ice[6][1], false); assert.ok(b.iceCleared >= 1); assert.ok(!(b.cells[5][1] && b.cells[5][1].rock), 'rock broke');
+  assert.ok(res.steps[0].made.some(m => m[2] === 'line-h'), '4 in a row makes a line crystal'); assert.ok(noneGone(b)); assert.ok(G.findMove(b));
+});
+test('specials go off when matched: a line crystal clears its whole row', () => {
+  const b = G.makeCrystal(0, 'sprout', 1);
+  for (let r = 0; r < b.h; r++) for (let c = 0; c < b.w; c++) b.cells[r][c] = { k: (r + c * 2) % 3 + 1 };
+  b.cells[2][0] = { k: 0, sp: 'line-h' }; b.cells[2][1] = { k: 0 }; b.cells[3][2] = { k: 0 }; b.cells[2][2] = { k: 2 };
+  const res = G.crystalSwap(b, [2, 2], [3, 2]); assert.ok(res.ok);
+  const row = res.steps[0].cleared.filter(([r]) => r === 2); assert.strictEqual(row.length, b.w);
+});
+test('an automatic player following the ✨ Hint wins every Sprout board and most Explorer/Guardian boards within their moves', () => {
+  const playIt = b => { let res = {}; for (let i = 0; i < 300; i++) { const mv = G.crystalHint(b); if (!mv) break; res = G.crystalSwap(b, ...mv); if (res.won || res.lost) break; } return res; };
+  for (let l = 0; l < 3; l++) for (let seed = 1; seed <= 15; seed++) assert.ok(playIt(G.makeCrystal(l, 'sprout', seed)).won, `sprout ${l}/${seed}`);
+  for (const m of ['explorer', 'guardian']) for (let l = 0; l < 3; l++) { let w = 0; for (let seed = 1; seed <= 10; seed++) if (playIt(G.makeCrystal(l, m, seed)).won) w++; assert.ok(w >= 5, `${m} ${l}: ${w}/10`); }
+});

@@ -541,7 +541,8 @@ body.calm .stirbtn{transform:none!important}
 .bubctl{flex-wrap:nowrap;gap:6px}.bubctl .btn{min-width:52px;padding:8px 12px}
 @media (min-aspect-ratio:4/3) and (min-width:700px){
   .bubctl{display:grid;grid-template-columns:1fr 1fr;max-width:180px}.bubctl [data-gact="fire"]{grid-column:1/-1;grid-row:1}
-  .view-playroom .mlayout{flex-direction:column}
+  .view-playroom .mlayout{flex-direction:column;align-items:stretch}
+  .view-playroom .mscene{flex:none}
   .view-playroom .mctl{max-height:none;overflow:visible;flex:none;display:flex;flex-direction:column;gap:8px}
   .view-playroom .mscene{order:0}
   .gpicker{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gpicker .acttitle{grid-column:1/-1}

@@ -211,7 +211,7 @@ SCREENS.pet = () => {
     : v === 'adventures' ? adventuresView(p)
     : v === 'adv' ? adventureView(p)
     : v === 'game' ? playGameView()
-    : v === 'playroom' ? lay(playroomPanel() + careBar(), mochiRoom(p, 'playroom'))
+    : v === 'playroom' ? lay((M.act ? '' : playroomPanel()) + careBar(), mochiRoom(p, 'playroom')) // during toy play, just the toy and Mochi
     : lay(careBar(), mochiRoom(p, v));
   return `<div class="petscreen view-${v}">${petHeader(p)}${petSubnav()}<main class="petmain" id="petmain">${body}</main></div>`;
 };

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3 — Music Party (Work Order 02, PLAY-04 game 3 of 4)
+
+- **🎵 Music Party** joins the Playroom. Mochi plays a little tune, the pads light up, and Addison plays it back. Each part of the song adds a note or two to the last one.
+- Three instruments: **Xylophone Garden** (bars that get shorter as they go higher), **Bell Tower** and **Drum Circle** (boom, tap, clap, shaker…). The sounds are made inside the app (no sound files, nothing downloaded).
+- Every pad has its own color, symbol and name, so the game also works with sound effects turned off ("watch the lights!"). Number keys 1–6 play the pads.
+- Sprout: 3 pads, parts of 2–5 notes. Explorer: 5 pads, 3–7 notes. Guardian: 6 pads, 4–9 notes, played a little faster. A slip just plays that part again; 👂 replays it any time; Pause replays it from the start when you come back.
+- Results with stars (slips count), Play again and Next instrument; records per mode. Finishing counts as one play with Mochi. No coins, tickets or prices changed.
+
 ## 2.1.2 — Treasure Hunt (Work Order 02, PLAY-04 game 2 of 4)
 
 - **🔍 Treasure Hunt** joins the Playroom: a real hidden-object game. Three painted scenes (Sunny Meadow, Cozy Attic, Lily Pond) with little treasures (golden key, acorn, feather, seashell, teacup, little crown, mitten, bell) hidden in new places every time.

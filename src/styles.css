@@ -631,3 +631,5 @@ body.calm .cing.glow{animation:none}
 @media (prefers-reduced-motion: reduce){.hring,.hripple,.hitem.found{animation:none}}
 @media (max-height:500px){.hscene{width:min(calc(100% - 190px),calc((100dvh - 192px) * 1.5))}.hside [data-gact="hhint"]{order:-1;min-height:46px;padding:6px 14px;font-size:17px}.hlist{gap:4px}}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.hside [data-gact="hhint"]{order:-1}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker{grid-template-columns:repeat(4,minmax(0,1fr))}.gpicker .gcart{width:100%;height:auto;aspect-ratio:3/2}.gmode{padding:4px 8px;font-size:13px}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker .gcard{grid-template-columns:minmax(0,1fr)}.gpicker .gcbody,.gpicker .gmodes{min-width:0}}

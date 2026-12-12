@@ -240,7 +240,10 @@ function paintGame() {
   const markTool = () => wrap.querySelectorAll('[data-tool]').forEach(z => z.setAttribute('aria-pressed', z.dataset.tool === tool));
   G.finish = () => { stopGame(); go('games'); };
   if (S.settings.relaxedGames) { const pt = $('#pt'); if (pt) pt.textContent = '∞'; }
-  else G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>Time's up, artist!</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') saveArt(); go('games'); }); } }, 1000);
+  // Time's up (or the day's game time is used up): offer to save the painting, then back to Games.
+  const wrapUp = title => { stopGame(); modal(`<div class="bigemoji">🎨</div><h3>${title}</h3><p style="font-size:19px">Save your painting before you go?</p><div class="row center"><button class="btn" data-m="save">💾 Save it</button><button class="btn ghost" data-m="games">Done</button></div>`, k => { if (k === 'save') saveArt(); go('games'); }); };
+  G.limitEnd = () => wrapUp('Games are done for today!');
+  if (!S.settings.relaxedGames) G.timer = Timers.every(() => { if (isHidden()) return; secs--; const el = $('#pt'); if (!el) return stopGame(); el.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; if (secs <= 0) wrapUp("Time's up, artist!"); }, 1000);
 }
 
 function thenGame() {

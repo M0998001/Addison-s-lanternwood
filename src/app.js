@@ -209,7 +209,14 @@ setInterval(() => {
   if (timeUp() && !['lesson', 'results'].includes(cur.screen)) go('rest');
 }, 1000);
 // Learning vs games vs everything else (shop, pet, village…), for the grown-ups' weekly view
-function timeCategory() { return ['levels', 'lesson', 'results', 'teach'].includes(cur.screen) ? 'learn' : cur.screen === 'play' ? 'play' : 'other'; }
+// Mochi time is split into care (rooms, feeding, cooking, bath, dressing) and play (playroom, adventures); it never counts
+// toward the ticket-game limit. A separate Mochi play limit is an owner decision and is not added here.
+function timeCategory() {
+  if (['levels', 'lesson', 'results', 'teach'].includes(cur.screen)) return 'learn';
+  if (cur.screen === 'play') return 'play';
+  if (cur.screen === 'pet') return typeof mochiTimeKind === 'function' ? mochiTimeKind() : 'petcare';
+  return 'other';
+}
 function gameLimitUp() { return S.settings.gameLimit > 0 && (S.daily[today()] || {}).play >= S.settings.gameLimit * 60; }
 function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.time.sec >= S.settings.limit * 60; }
 
@@ -217,7 +224,7 @@ function timeUp() { return S.settings.limit > 0 && S.time.day === today() && S.t
 let cur = { screen: 'home', p: {} };
 function go(screen, p = {}) {
   Timers.reset(); stopSpeech(); closeModals(); stopGame(); document.querySelectorAll('.confetti').forEach(c => c.remove());
-  if (typeof resetMochi === 'function' && (cur.screen === 'pet' || screen === 'pet')) resetMochi(); // a care activity never outlives its screen
+  if (typeof resetMochi === 'function' && (cur.screen === 'pet' || screen === 'pet')) resetMochi(screen === 'pet' ? p : {}); // a care activity never outlives its screen
   if (cur.screen === 'pin' && screen !== 'pin') resetPinEntry();
   if (GROWNUP_SCREENS.includes(cur.screen) && !GROWNUP_SCREENS.includes(screen)) parentAuth = false;
   if (cur.screen === 'lesson' && screen !== 'lesson') L = null;
@@ -226,7 +233,22 @@ function go(screen, p = {}) {
   if (timeUp() && !allowed) { screen = 'rest'; p = {}; }
   cur = { screen, p }; render(); window.scrollTo(0, 0); Music.sync(); showSaveBanner(); showUpdateBanner();
 }
-function render() { const f = SCREENS[cur.screen]; app().innerHTML = f(cur.p); if (AFTER[cur.screen]) AFTER[cur.screen](cur.p); }
+// A re-render of the same screen (a small update) keeps the scroll position and the focused control, so
+// keyboard and switch users don't lose their place. A new screen (go) starts at the top instead.
+let lastRendered = null;
+function focusKey(el) {
+  const at = [...el.attributes].filter(x => x.name === 'id' || x.name.startsWith('data-'));
+  return at.length ? el.tagName.toLowerCase() + at.map(x => `[${x.name}="${(window.CSS && CSS.escape) ? CSS.escape(x.value) : x.value.replace(/"/g, '')}"]`).join('') : null;
+}
+function render() {
+  const same = lastRendered === cur, y = window.scrollY, a = document.activeElement;
+  const key = same && a && a !== document.body && app().contains(a) ? focusKey(a) : null;
+  const f = SCREENS[cur.screen]; app().innerHTML = f(cur.p); if (AFTER[cur.screen]) AFTER[cur.screen](cur.p);
+  lastRendered = cur;
+  if (!same) return;
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  if (key) { let el = null; try { el = app().querySelector(key); } catch (e) { } if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch (e) { } }
+}
 const inLesson = () => cur.screen === 'lesson';
 const AFTER = {};
 
@@ -501,7 +523,7 @@ AFTER.rest = AFTER.home;
 document.addEventListener('click', e => {
   audio();
   const t = e.target.closest('button, [data-go], [data-subj]'); if (!t) return;
-  if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); go(t.dataset.go); if (t.dataset.mview2 && typeof M === 'object') { M.view = t.dataset.mview2; render(); } return; }
+  if (t.dataset.go) { SFX.tap(); if (t.dataset.go === 'levels') return go('levels', { subj: t.dataset.subj2 }); return go(t.dataset.go, t.dataset.pview ? { view: t.dataset.pview, from: t.dataset.pfrom } : {}); }
   if (t.dataset.subj && cur.screen === 'home') { SFX.tap(); return go('levels', { subj: t.dataset.subj }); }
   if (t.dataset.lvl && cur.screen === 'levels') { if (t.dataset.locked) { SFX.bad(); toast('🔒 Finish the lantern before this one first!'); return; } return startLesson(cur.p.subj, +t.dataset.lvl); }
   if (t.dataset.start) { const [s, l] = t.dataset.start.split(':'); return startLesson(s, +l, { kind: t.dataset.kind }); }
@@ -557,12 +579,12 @@ const HANDLERS = {};
 let swWaiting = null, reloadPending = false;
 function showUpdateBanner() {
   let b = document.getElementById('updbar');
-  const show = swWaiting && !['lesson', 'play', 'pin'].includes(cur.screen);
+  const show = swWaiting && !['lesson', 'play', 'pin'].includes(cur.screen) && !(typeof mochiBusy === 'function' && mochiBusy());
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'updbar'; b.className = 'updbar'; b.addEventListener('click', applyUpdate); document.body.appendChild(b); }
   b.textContent = '✨ A new version of Lanternwood is ready. Tap to update.';
 }
-function applyUpdate() { if (!swWaiting || inLesson()) return; save(); reloadPending = true; swWaiting.postMessage({ type: 'SKIP_WAITING' }); }
+function applyUpdate() { if (!swWaiting || inLesson() || (typeof mochiBusy === 'function' && mochiBusy())) return; save(); reloadPending = true; swWaiting.postMessage({ type: 'SKIP_WAITING' }); }
 function registerSW() {
   try {
     if (!('serviceWorker' in navigator)) return;
@@ -590,7 +612,13 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { const b = $('[data-act=next]') || (q.type === 'num' ? $('[data-d=ok]') : $('[data-act=check]:not([disabled])')); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
   else if (e.key.toLowerCase() === 'h') { const b = $('[data-act=hint]'); if (b) b.click(); }
 });
-function endGameForLimit() { if (S.settings.relaxedGames && G && !G.ended) { toast('🎮 Games are done for today!', 3000); G.finish && G.finish(); } }
+// The daily game limit ends the game in progress exactly once, timed or relaxed (Paint Studio included).
+// It uses the game's own ending, so scores and the best-score bonus follow the normal rules and no ticket is given back or taken.
+function endGameForLimit() {
+  if (!G || G.ended || G.limitHit) return; G.limitHit = true;
+  toast('🎮 Games are done for today!', 3000);
+  const end = G.limitEnd || G.finish; if (end) end();
+}
 
 function boot() {
   applyCalm();

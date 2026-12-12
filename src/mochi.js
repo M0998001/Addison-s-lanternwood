@@ -1,8 +1,30 @@
 // ---------- MOCHI'S HOME (DOM) ----------
 // Room, care activities, wardrobe, boutique and decorating. Rules live in pet.js; this file only draws and
 // calls them. Every care action finishes with one tap-able step and commits once; leaving cancels for free.
-let M = { view: 'bedroom', tab: 'food', act: null, mood: null, busy: false, sleeping: false };
-const resetMochi = () => { M = { view: M.view && MOCHI_ROOMS.some(r => r[0] === M.view) ? M.view : 'bedroom', tab: M.tab || 'food', act: null, mood: null, busy: false, sleeping: false }; };
+// M.view: 'home' (Mochi's Home dashboard, the default), a room id, 'decorate', 'adventures', 'adv' or 'boutique'.
+// M.from: where the Back button returns to ('shop' when the Boutique was opened from the Prize Shop).
+// M.sid: activity session. It changes on every view change; timers and async work from an old session do nothing.
+let M = { view: 'home', from: null, tab: 'food', act: null, mood: null, busy: false, sleeping: false, sid: 0 };
+let mochiLast = null; // last room visited this run, for the "Back to the …" shortcut on Mochi's Home
+const MOCHI_VIEWS = ['home', 'decorate', 'adventures', 'boutique'];
+const resetMochi = (p = {}) => {
+  const view = p.view && (MOCHI_VIEWS.includes(p.view) || MOCHI_ROOMS.some(r => r[0] === p.view)) ? p.view : 'home';
+  M = { view, from: p.from === 'shop' ? 'shop' : null, tab: p.tab || M.tab || 'food', act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, sid: (M.sid || 0) + 1 };
+};
+// Change place inside Mochi's screens. Everything from the old place stops: timers, speech, a half-done activity
+// (nothing was used up yet), sparkles and pending photo/puzzle callbacks. The page starts at the top.
+function mochiGo(view) {
+  if (!(MOCHI_VIEWS.includes(view) || view === 'adv' || isRoom(view))) return;
+  Timers.reset(); stopSpeech(); closeModals();
+  if (isRoom(M.view) && M.view !== view) mochiLast = M.view;
+  Object.assign(M, { view, act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, magic: null, say: null, result: null, sid: M.sid + 1 });
+  if (view !== 'boutique') M.from = null;
+  render(); window.scrollTo(0, 0); focusMain('.pethead .title');
+}
+// Something is in progress that an app update must not interrupt.
+const mochiBusy = () => cur.screen === 'pet' && (!!(M.act && M.act.kind !== 'feed') || (M.view === 'adv' && !!M.adv && M.adv.stage !== 'done'));
+// Time-report category: playroom games and adventures are play; everything else with Mochi is care.
+const mochiTimeKind = () => M.view === 'playroom' || M.view === 'adventures' || M.view === 'adv' ? 'petplay' : 'petcare';
 // The seven rooms (art/mochi/rooms/<id>.svg) and what happens in each.
 const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kitchen'], ['bathroom', '🛁', 'Bathroom'], ['playroom', '🧸', 'Playroom'], ['wardrobe', '👒', 'Wardrobe'], ['garden', '🌷', 'Garden'], ['treasure', '💎', 'Treasures']];
 const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
@@ -26,7 +48,7 @@ function mochiFigure(p, mood = 'idle', cls = '') {
 }
 function mochiLabel(p) { const worn = PET_SLOTS.map(s => p.wear[s] && PET_ACC.find(a => a.id === p.wear[s])).filter(Boolean).map(a => a.name); return `${p.name}, ${currentForm(p).name}${worn.length ? ', wearing ' + worn.join(', ') : ''}`; }
 
-function mochiRoom(p, room = 'bedroom') {
+function mochiRoom(p, room = 'bedroom', compact = false) {
   const furn = room !== 'bedroom' ? '' : ROOM_SLOTS.map(sl => { const f = p.room[sl.id] && MOCHI_FURNITURE.find(x => x.id === p.room[sl.id]); const deco = M.view === 'decorate';
     return f || deco ? `<${deco ? 'button' : 'span'} class="rslot ${f ? 'full' : 'empty'}" ${deco ? `data-rslot="${sl.id}" aria-label="${esc(sl.name)}: ${f ? esc(f.name) : 'empty'}"` : 'aria-hidden="true"'} style="left:${sl.x}%;top:${sl.y}%;font-size:${sl.size}cqw">${f ? f.e : '＋'}</${deco ? 'button' : 'span'}>` : ''; }).join('');
   const mood = M.sleeping ? 'sleep' : M.mood || (room === 'wardrobe' ? 'curious' : 'idle');
@@ -37,7 +59,7 @@ function mochiRoom(p, room = 'bedroom') {
   const magic = M.magic ? `<div class="magicfx ${M.magic}" aria-hidden="true">${MOCHI_ABILITIES[M.magic].fx.map((e, k) => `<span style="left:${10 + k * 30}%;animation-delay:${k * .2}s">${e}</span><span style="left:${25 + k * 30}%;animation-delay:${.5 + k * .2}s">${e}</span>`).join('')}</div>` : '';
   const targets = M.act && M.act.targets ? M.act.targets.map((t, k) => t.done ? '' : `<button class="ctarget" data-target="${k}" style="left:${t.x}%;top:${t.y}%" aria-label="${M.act.kind === 'brush' ? 'Brush here' : M.act.kind === 'play' ? 'Catch it' : 'Pop the bubble'} (${k + 1} of ${M.act.targets.length})">${M.act.icon}</button>`).join('') : '';
   const food = M.act && M.act.kind === 'feed' && M.act.food ? `<div class="foodchip" id="foodchip" data-dragfood="1" role="img" aria-label="${esc(foodInfo(M.act.food).name)}, ready">${foodInfo(M.act.food).e}</div>` : '';
-  return `<div class="mroom room-${room}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
+  return `<div class="mroom room-${room}${compact ? ' compact' : ''}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
     <button class="iconbtn camera" data-act="photo" aria-label="Take a photo of ${esc(p.name)}">📷</button>
     ${p.companion && MOCHI_FILES.includes('mochi/companions/' + p.companion) ? `<img class="mcomp bob" src="art/mochi/companions/${p.companion}.svg" alt="${esc(MOCHI_COMPANIONS.find(c => c.id === p.companion).name)} is visiting">` : ''}
     <button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
@@ -47,18 +69,21 @@ const foodInfo = id => id === 'basic' ? BASIC_SNACK : PET_FOOD.find(f => f.id ==
 
 const dishPic = (d, cls = 'dishpic') => ART_FILES.includes('dish_' + d.id) ? `<img class="${cls}" src="art/dish_${d.id}.webp" alt="">` : `<span class="${cls} emo" aria-hidden="true">${d.e}</span>`;
 const ingr = id => COOK_INGREDIENTS.find(i => i.id === id);
+// Every activity panel has its own way out, named for the room: leaving costs nothing.
+const cancelBtn = () => `<button class="btn ghost" data-act="cancelcare">⬅️ Back to ${esc(roomName(M.view)[2])}</button>`;
+const ACT_TITLES = { feed: ['🍽️', 'Snack time'], wash: ['🫧', 'Bubble bath'], brush: ['🪮', 'Brushing'], play: ['🎾', 'Play time'], cook: ['🥣', 'Cooking'] };
 function cookPanel() {
   const c = M.act, bowl = ART_FILES.includes('cook_bowl') ? '<img class="bowlpic" src="art/cook_bowl.webp" alt="">' : '<span class="bowlpic emo" aria-hidden="true">🥣</span>';
-  if (c.stage === 'pick') return `<div class="carebox cook"><p class="caremsg" aria-live="polite">${c.picks.length < 2 ? `Pick ${c.picks.length ? 'one or two more' : '2 or 3'} things to mix!` : c.picks.length === 3 ? 'Bowl is full. Time to mix!' : 'Add one more, or mix now!'}</p>
+  if (c.stage === 'pick') return `<div class="carebox cook"><h3 class="acttitle">🥣 Cooking</h3><p class="caremsg" aria-live="polite">${c.picks.length < 2 ? `Pick ${c.picks.length ? 'one or two more' : '2 or 3'} things to mix!` : c.picks.length === 3 ? 'Bowl is full. Time to mix!' : 'Add one more, or mix now!'}</p>
     <div class="cookbowl" aria-label="In the bowl: ${c.picks.map(id => ingr(id).name).join(', ') || 'nothing yet'}">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span></div>
     <div class="grid treats ingrid" role="group" aria-label="Ingredients">${COOK_INGREDIENTS.map(i => { const on = c.picks.includes(i.id); return `<button class="card treat ${on ? 'sel' : ''}" data-ingr="${i.id}" aria-pressed="${on}" ${!on && c.picks.length >= 3 ? 'disabled' : ''}><span class="te">${i.e}</span>${esc(i.name)}</button>`; }).join('')}</div>
-    <div class="row center"><button class="btn" data-act="mix" ${c.picks.length >= 2 ? '' : 'disabled'}>🥄 Mix it!</button><button class="btn ghost" data-act="cancelcare">✖ Not now</button></div></div>`;
-  if (c.stage === 'stir') return `<div class="carebox cook"><p class="caremsg" aria-live="polite">Stir, stir, stir! ${5 - c.stirs} more.</p>
+    <div class="row center"><button class="btn" data-act="mix" ${c.picks.length >= 2 ? '' : 'disabled'}>🥄 Mix it!</button>${cancelBtn()}</div></div>`;
+  if (c.stage === 'stir') return `<div class="carebox cook"><h3 class="acttitle">🥣 Cooking</h3><p class="caremsg" aria-live="polite">Stir, stir, stir! ${5 - c.stirs} more.</p>
     <button class="cookbowl stirbtn spin${c.stirs % 2}" data-act="stir" aria-label="Stir the bowl (${c.stirs} of 5)">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span><span class="spoon" aria-hidden="true">🥄</span></button>
-    <div class="stirbar" role="img" aria-label="${c.stirs} of 5 stirs"><i style="width:${c.stirs * 20}%"></i></div></div>`;
+    <div class="stirbar" role="img" aria-label="${c.stirs} of 5 stirs"><i style="width:${c.stirs * 20}%"></i></div><div class="row center">${cancelBtn()}</div></div>`;
   const d = c.dish;
   return `<div class="carebox cook done"><p class="caremsg" aria-live="polite">${c.isNew ? '🌟 New recipe! ' : ''}You made ${esc(d.name)}!</p>${dishPic(d, 'dishpic big')}
-    <div class="row center"><button class="btn" data-act="serve">🍽️ Give it to ${esc(S.pet.name)}</button><button class="btn ghost" data-act="cookagain">🔁 Cook again</button></div></div>`;
+    <div class="row center"><button class="btn" data-act="serve">🍽️ Give it to ${esc(S.pet.name)}</button><button class="btn ghost" data-act="cookagain">🔁 Cook again</button>${cancelBtn()}</div></div>`;
 }
 function recipeBook() {
   const p = S.pet;
@@ -72,22 +97,56 @@ function careBar() {
     const msg = { feed: a.food ? `Tap Feed, or drag the ${esc(foodInfo(a.food).name)} to ${esc(S.pet.name)}.` : 'Pick a snack.', wash: left ? `Pop the bubbles! ${left} to go.` : 'All soapy! Now rinse.', brush: `Brush ${left} more time${left === 1 ? '' : 's'}.`, play: left ? `Catch the ${esc(a.icon)}! ${left} to go.` : '' }[a.kind];
     const foods = a.kind === 'feed' ? `<div class="grid treats foodtray">${['basic', ...PET_FOOD.filter(f => S.inv.food[f.id]).map(f => f.id)].map(id => { const f = foodInfo(id); return `<button class="card treat ${a.food === id ? 'sel' : ''}" data-pickfood="${id}" aria-pressed="${a.food === id}"><span class="te">${f.e}</span>${esc(f.name)}<small>${id === 'basic' ? 'Free' : '× ' + S.inv.food[id]}</small></button>`; }).join('')}</div>` : '';
     const toys = a.kind === 'play' && !a.toy ? `<div class="grid treats">${MOCHI_TOYS.filter(t => S.owned.toys.includes(t.id)).map(t => `<button class="card treat" data-picktoy="${t.id}"><span class="te">${t.e}</span>${esc(t.name)}</button>`).join('')}</div>` : '';
-    return `<div class="carebox"><p class="caremsg" aria-live="polite">${a.kind === 'play' && !a.toy ? 'Pick a toy to play with.' : msg}</p>${foods}${toys}<div class="row center">
+    return `<div class="carebox act-${a.kind}" role="region" aria-label="${ACT_TITLES[a.kind][1]}">${a.kind === 'feed' ? '' : `<h3 class="acttitle">${ACT_TITLES[a.kind].join(' ')}</h3>`}<p class="caremsg" aria-live="polite">${a.kind === 'play' && !a.toy ? 'Pick a toy to play with.' : msg}</p>${foods}${toys}<div class="row center">
       ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'feed' && M.view === 'kitchen' ? `<button class="btn amber" data-act="cook">🥣 Cook something</button><button class="btn ghost" data-act="recipes">📖 Recipes ${S.pet.recipes.length}/${RECIPES.length}</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
-      <button class="btn ghost" data-act="cancelcare">✖ Not now</button></div></div>`;
+      ${a.kind === 'feed' && M.view === 'kitchen' ? '' : cancelBtn()}</div></div>`;
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
   const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Play with a toy') }[M.view] || '';
-  return btns ? `<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div>` : '';
+  const done = M.result ? `<p class="caremsg result" aria-live="polite">✅ ${esc(M.result)}</p>` : '';
+  return btns ? `<div class="carebox">${done}<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div></div>` : done;
 }
 
-function mochiHeader(p) {
+function mochiHeader(p, compact = false) {
   const prog = petProgress(p.xp), form = currentForm(p);
   const meters = CARE_KEYS.map(k => `<div class="meter" role="img" aria-label="${CARE_LABELS[k][1]}: ${p.care[k]} out of 100"><span>${CARE_LABELS[k][0]} ${CARE_LABELS[k][1]}</span><b><i style="width:${p.care[k]}%"></i></b></div>`).join('');
-  return `<div class="petlevel"><div><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}</div><div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div>
+  return `<div class="petlevel">${compact ? '' : `<div><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}</div><div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div>`}
     <small>${prog.nextForm ? `${prog.toForm} more friendship XP until <b>${esc(prog.nextForm.name)}</b>` : `${esc(p.name)} is fully grown, and still learning with you!`}</small></div><div class="meters">${meters}</div>`;
 }
-const mochiNav = () => `<div class="mnav" role="tablist" aria-label="Rooms">${MOCHI_ROOMS.concat([['adventures', '🗺️', 'Adventures'], ['boutique', '🛍️', 'Boutique']]).map(([v, e, n]) => `<button class="tab ${M.view === v || (v === 'bedroom' && M.view === 'decorate') ? 'on' : ''}" role="tab" aria-selected="${M.view === v}" data-mview="${v}" aria-label="${n}"><span aria-hidden="true">${e}</span><span class="tn">${n}</span></button>`).join('')}</div>`;
+const roomName = v => (MOCHI_ROOMS.find(r => r[0] === v) || [v, '🏠', "Mochi's Home"]);
+const PLACE_NAMES = { home: ['🏠', "Mochi's Home"], decorate: ['🪑', 'Decorate the Bedroom'], adventures: ['🗺️', 'Adventures'], boutique: ['🛍️', "Mochi's Boutique"] };
+const placeName = v => v === 'adv' && M.adv ? ['🗺️', ADVENTURES.find(a => a.id === M.adv.id).name] : PLACE_NAMES[v] || roomName(v).slice(1);
+// NAV-01: always-visible header. "Main Menu" goes straight to the app's home screen from anywhere, even mid-activity.
+function petHeader(p) {
+  const [e, n] = placeName(M.view);
+  return `<header class="pethead"><button class="btn small menubtn" data-go="home">🏠 Main Menu</button>
+    <div class="title"><span aria-hidden="true">${e}</span> ${esc(M.view === 'home' ? p.name + "'s Home" : n)}</div>
+    <span class="pill"><span class="ico">🪙</span>${S.coins}</span></header>`;
+}
+// NAV-02: the local way back (one step up), separate from Main Menu; plus the labeled room picker.
+function petSubnav() {
+  if (M.view === 'home') return '';
+  const back = M.view === 'decorate' ? ['bedroom', '⬅️ Back to Bedroom'] : M.view === 'adv' ? ['adventures', '⬅️ Back to Map']
+    : M.view === 'boutique' && M.from === 'shop' ? ['@shop', '⬅️ Back to Prize Shop'] : ['home', `⬅️ ${esc(S.pet.name)}'s Home`];
+  const btn = back[0] === '@shop' ? `<button class="btn ghost backbtn" data-go="shop">${back[1]}</button>` : `<button class="btn ghost backbtn" data-mview="${back[0]}">${back[1]}</button>`;
+  return `<nav class="psub" aria-label="Places">${btn}${M.view === 'adv' || M.view === 'decorate' ? '' : '<button class="btn ghost roomsbtn" data-act="rooms" aria-haspopup="dialog">🚪 Rooms</button>'}</nav>`;
+}
+const ALL_PLACES = () => MOCHI_ROOMS.concat([['adventures', '🗺️', 'Adventures'], ['boutique', '🛍️', 'Boutique']]);
+function roomPicker() {
+  modal(`<h3>🚪 Where to?</h3><div class="grid treats roompick">${[['home', '🏠', `${S.pet.name}'s Home`]].concat(ALL_PLACES()).map(([v, e, n]) => `<button class="card treat ${M.view === v ? 'sel' : ''}" data-m="${v}" ${M.view === v ? 'aria-current="page"' : ''}><span class="te">${e}</span>${esc(n)}</button>`).join('')}</div><div class="row center"><button class="btn ghost" data-m="">✖ Close</button></div>`,
+    k => { if (k && k !== M.view) { SFX.tap(); mochiGo(k); } });
+}
+// NAV-03: Mochi's Home dashboard: a small scene, friendship level, the four big activities and every other place.
+function petHome(p) {
+  const prog = petProgress(p.xp), form = currentForm(p);
+  const big = [['playroom', '🎮', 'Play Games', 'Toys and fun'], ['kitchen', '🍳', 'Feed & Cook', 'Snacks and recipes'], ['bathroom', '🛁', 'Bath Time', 'Bubbles and brushing'], ['wardrobe', '👗', 'Dress Up', 'Clothes and colors']];
+  const more = [['bedroom', '🛏️', 'Bedroom'], ['garden', '🌷', 'Garden'], ['treasure', '💎', 'Treasures'], ['adventures', '🗺️', 'Adventures'], ['boutique', '🛍️', 'Boutique']];
+  const resume = mochiLast && !big.some(b => b[0] === mochiLast) ? `<button class="btn amber resume" data-mview="${mochiLast}">↩️ Back to the ${esc(roomName(mochiLast)[2])}</button>` : '';
+  return `<div class="pethome"><div class="phscene">${mochiRoom(p, 'bedroom', true)}</div><div class="phside">
+    <div class="phlevel"><b>💚 Friend level ${prog.level}</b> · ${esc(form.name)}<div class="xpbar" role="img" aria-label="${prog.maxLevel ? 'Top level' : `${prog.inLevel} of 100 to the next level`}"><i style="width:${prog.inLevel}%"></i></div></div>
+    <div class="phbig" role="group" aria-label="Things to do">${big.map(([v, e, n, sm]) => `<button class="card treat phbtn" data-mview="${v}"><span class="te">${e}</span>${n}<small>${sm}</small></button>`).join('')}</div>${resume}</div></div>
+    <div class="sectionh">More places</div><div class="phmore">${more.map(([v, e, n]) => `<button class="btn ghost" data-mview="${v}">${e} ${n}</button>`).join('')}<button class="btn ghost" data-act="rename">✏️ Rename</button></div>${mochiHeader(p, true)}`;
+}
 
 // ---- Wardrobe ----
 function wardrobeView(p) {
@@ -137,16 +196,19 @@ function previewBuy(kind, id) {
 
 // ---- Screen ----
 SCREENS.pet = () => {
-  const p = S.pet;
-  const body = M.view === 'wardrobe' ? `${mochiRoom(p, 'wardrobe')}${wardrobeView(p)}`
-    : M.view === 'boutique' ? boutiqueView()
-    : M.view === 'decorate' ? `${mochiRoom(p, 'bedroom')}<p class="center" style="font-size:18px">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<div class="card center">Buy furniture in the 🛍️ Boutique to decorate.</div>'}<div class="row center"><button class="btn" data-mview="bedroom">✔ Done</button></div>`
-    : M.view === 'garden' ? `${mochiRoom(p, 'garden')}<p class="center caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p>${mochiHeader(p)}`
-    : M.view === 'treasure' ? `${mochiRoom(p, 'treasure')}${treasureView(p)}`
-    : M.view === 'adventures' ? adventuresView(p)
-    : M.view === 'adv' ? adventureView(p)
-    : `${mochiRoom(p, M.view)}${careBar()}${mochiHeader(p)}`;
-  return topbar(`🐾 ${esc(p.name)}<small>Your forest friend</small>`, '', `<button class="btn small ghost" data-act="rename">✏️ Name</button>`) + mochiNav() + body;
+  const p = S.pet, v = M.view;
+  // NAV-04: controls come first (above the scene in portrait, beside it in landscape); the scene's height is bounded.
+  const lay = (ctl, scene) => `<div class="mlayout"><div class="mctl">${ctl}</div><div class="mscene">${scene}</div></div>`;
+  const body = v === 'home' ? petHome(p)
+    : v === 'wardrobe' ? lay(`<div class="mscroll">${wardrobeView(p)}</div>`, mochiRoom(p, 'wardrobe'))
+    : v === 'boutique' ? boutiqueView()
+    : v === 'decorate' ? lay(`<div class="carebox"><p class="caremsg">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<p class="center">Buy furniture in the 🛍️ Boutique to decorate.</p>'}<div class="row center"><button class="btn" data-mview="bedroom">✔ Done</button></div></div>`, mochiRoom(p, 'bedroom'))
+    : v === 'garden' ? lay(`<div class="carebox"><p class="caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p></div>`, mochiRoom(p, 'garden'))
+    : v === 'treasure' ? lay(`<div class="mscroll">${treasureView(p)}</div>`, mochiRoom(p, 'treasure'))
+    : v === 'adventures' ? adventuresView(p)
+    : v === 'adv' ? adventureView(p)
+    : lay(careBar(), mochiRoom(p, v));
+  return `<div class="petscreen view-${v}">${petHeader(p)}${petSubnav()}<main class="petmain" id="petmain">${body}</main></div>`;
 };
 function mochiSay(line, xp) { M.say = line + (xp ? ` (+${xp} friendship XP)` : ''); const el = $('#petsay'); if (el) el.textContent = M.say; speak(line); }
 function finishCare(action, opts = {}) {
@@ -155,6 +217,7 @@ function finishCare(action, opts = {}) {
   if (!res.ok) return;
   save(); checkTrophies();
   M.act = M.view === 'kitchen' && action === 'feed' ? { kind: 'feed', food: null } : null; M.mood = { feed: 'eat', play: 'play', cuddle: 'cuddle', rest: 'sleep' }[action] || 'happy'; M.sleeping = action === 'rest';
+  M.result = `${{ cuddle: 'Cuddle', feed: 'Snack', wash: 'Bubble bath', brush: 'Brushing', play: 'Play time', rest: 'Nap' }[action]} done!${res.xp ? ` +${res.xp} friendship XP` : ''}`;
   M.say = null; render(); mochiSay(R.pick(CARE_SAY[action]), res.xp); SFX.good();
   const fx = { cuddle: '💕', feed: opts.food ? foodInfo(opts.food).e : '🍃', wash: '🫧', brush: '✨', play: '⭐' }[action]; if (fx) burst(fx);
   if (action !== 'rest') { M.busy = true; Timers.later(() => { M.busy = false; M.mood = null; M.say = null; if (cur.screen === 'pet') render(); }, 1500); }
@@ -167,16 +230,18 @@ function celebrate() {
   modal(`<div class="celebrate">${mochiFigure(Object.assign({}, p, { activeForm: form.id }), 'happy', 'grow')}</div><h3>🌟 ${esc(p.name)} grew into ${esc(form.name)}!</h3><p style="font-size:18px">Learning and playing together made ${esc(p.name)} grow.</p><div class="row center"><button class="btn" data-m="ok">Yay!</button></div>`, () => { if (cur.screen === 'pet') render(); });
   if (!calm()) SFX.win(); speak(`Wow! ${p.name} grew into ${form.name}!`);
 }
-const startTargets = (kind, icon, n = 3) => ({ kind, icon, targets: Array.from({ length: n }, (_, k) => ({ x: [36, 58, 47, 40, 62][k], y: [38, 46, 60, 52, 34][k], done: false })) });
+// Spots 20% of the scene apart, so the tap areas never overlap at any screen size (BUG-05).
+const startTargets = (kind, icon, n = 3) => ({ kind, icon, targets: Array.from({ length: n }, (_, k) => ({ x: [30, 50, 70, 40, 60][k], y: [42, 62, 42, 78, 78][k], done: false })) });
 HANDLERS.pet = t => {
   const p = S.pet, d = t.dataset;
-  if (d.mview) { if (M.busy) return; M.view = d.mview; M.act = d.mview === 'kitchen' ? { kind: 'feed', food: null } : null; M.sleeping = false; M.magic = null; return render(); }
+  if (d.mview) { SFX.tap(); return mochiGo(d.mview); } // never blocked by an animation (BUG-01)
+  if (d.act === 'rooms') return roomPicker();
   if (d.act === 'photo') return takePhoto();
   if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }
   if (d.magic) return useMagic(d.magic);
   if (d.photo !== undefined) return showPhoto(+d.photo);
   if (d.plot !== undefined) return gardenTap(+d.plot);
-  if (d.adv) { const a = ADVENTURES.find(z => z.id === d.adv); if (!a || !adventureOpen(S, a)) return; M.view = 'adv'; M.adv = startAdventure(a); render(); speak(a.intro); if (a.puzzle === 'sequence') Timers.later(playSequence, 1500); return; }
+  if (d.adv) { const a = ADVENTURES.find(z => z.id === d.adv); if (!a || !adventureOpen(S, a)) return; M.adv = startAdventure(a); mochiGo('adv'); speak(a.intro); if (a.puzzle === 'sequence') Timers.later(playSequence, 1500); return; }
   if (d.companion !== undefined) { setCompanion(S, d.companion === 'none' ? null : d.companion); save(); SFX.tap(); return render(); }
   if (M.view === 'adv' && advHandle(d, t)) return;
   if (d.act === 'rename') return modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center" aria-label="Pet name"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (k === 'ok' && v) { p.name = v; save(); render(); } });
@@ -197,12 +262,12 @@ HANDLERS.pet = t => {
   }
   if (M.busy) return;
   // Care
-  if (d.act === 'cuddle') { if (!isRoom(M.view) || (M.act && M.act.targets)) return; if (M.sleeping) { M.sleeping = false; return render(); } return finishCare('cuddle'); }
+  if (d.act === 'cuddle') { if (!(isRoom(M.view) || M.view === 'home') || (M.act && M.act.kind !== 'feed')) return; /* never interrupts cooking, bath, brushing or play (BUG-03) */ if (M.sleeping) { M.sleeping = false; return render(); } return finishCare('cuddle'); }
   if (d.care) {
     const a = d.care;
     if (a === 'rest') { if (M.sleeping) { M.sleeping = false; M.mood = 'happy'; render(); mochiSay('Good morning! I feel rested!'); Timers.later(() => { M.mood = null; if (cur.screen === 'pet') render(); }, 1200); return; } return finishCare('rest'); }
     M.sleeping = false;
-    M.act = a === 'feed' ? { kind: 'feed', food: null } : a === 'wash' ? startTargets('wash', '🫧') : a === 'brush' ? startTargets('brush', '✨') : { kind: 'play', toy: null };
+    M.result = null; M.act = a === 'feed' ? { kind: 'feed', food: null } : a === 'wash' ? startTargets('wash', '🫧') : a === 'brush' ? startTargets('brush', '✨') : { kind: 'play', toy: null };
     return render();
   }
   if (d.act === 'cook') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; render(); return speak('Let\'s cook! Pick 2 or 3 things to mix.'); }
@@ -221,10 +286,10 @@ HANDLERS.pet = t => {
     }
     return render();
   }
-  if (d.act === 'cookagain') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; return render(); }
-  if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done') { const dish = M.act.dish; finishCare('feed', { food: 'basic' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
-  if (d.act === 'cancelcare') { M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; return render(); } // nothing was used or changed
-  if (d.pickfood) { M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
+  if (d.act === 'cookagain' && M.act && M.act.kind === 'cook' && M.act.stage === 'done') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; return render(); }
+  if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done' && !M.act.served) { M.act.served = true; const dish = M.act.dish; finishCare('feed', { food: 'basic' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
+  if (d.act === 'cancelcare') { Timers.reset(); stopSpeech(); M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; M.result = null; M.busy = false; M.sid++; render(); return focusMain('.mctl'); } // nothing was used or changed
+  if (d.pickfood) { if (!M.act || M.act.kind !== 'feed') return; M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
   if (d.act === 'dofeed' && M.act && M.act.food) return finishCare('feed', { food: M.act.food });
   if (d.picktoy) { const toy = MOCHI_TOYS.find(x => x.id === d.picktoy); if (!toy || !S.owned.toys.includes(toy.id)) return; M.act = Object.assign(startTargets('play', toy.e), { toy: toy.id }); return render(); }
   if (d.target !== undefined && M.act && M.act.targets) {
@@ -241,21 +306,30 @@ AFTER.pet = () => {
   const added = syncScrapbook(S, today(), { met: true }); if (added.length) save();
   const cel = isRoom(M.view) && pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 400);
   // Swiping across bubbles or brush spots works as well as tapping them.
+  showUpdateBanner(); // hidden while an activity runs, back once it ends
   const st = $('#stage'); if (!st) return;
-  let down = false;
-  st.addEventListener('pointerdown', () => { down = true; });
-  st.addEventListener('pointerup', () => { down = false; });
-  st.addEventListener('pointerover', e => { if (!down) return; const b = e.target.closest('[data-target]'); if (b && M.act && (M.act.kind === 'wash' || M.act.kind === 'brush')) HANDLERS.pet(b); });
+  st.classList.toggle('swipe', !!(M.act && (M.act.kind === 'wash' || M.act.kind === 'brush')));
   // Drag the chosen food onto Mochi to feed.
   const chip = $('#foodchip'); if (!chip) return;
   chip.addEventListener('pointerdown', e => {
     e.preventDefault(); chip.setPointerCapture(e.pointerId); const r0 = st.getBoundingClientRect();
     const mv = ev => { chip.style.left = (ev.clientX - r0.left) + 'px'; chip.style.top = (ev.clientY - r0.top) + 'px'; };
     const up = ev => { chip.removeEventListener('pointermove', mv); chip.removeEventListener('pointerup', up); chip.removeEventListener('pointercancel', up);
-      const pr = $('#petsvg').getBoundingClientRect(); if (ev.type === 'pointerup' && ev.clientX > pr.left && ev.clientX < pr.right && ev.clientY > pr.top && ev.clientY < pr.bottom) finishCare('feed', { food: M.act.food }); else { chip.style.left = ''; chip.style.top = ''; } };
+      const pr = $('#petsvg').getBoundingClientRect(); if (ev.type === 'pointerup' && cur.screen === 'pet' && M.act && M.act.food && ev.clientX > pr.left && ev.clientX < pr.right && ev.clientY > pr.top && ev.clientY < pr.bottom) finishCare('feed', { food: M.act.food }); else { chip.style.left = ''; chip.style.top = ''; } };
     chip.addEventListener('pointermove', mv); chip.addEventListener('pointerup', up); chip.addEventListener('pointercancel', up);
   });
 };
+// BUG-05: swiping a finger or mouse across bubbles or brush spots works as well as tapping them. Touch keeps
+// sending pointer events to where it started, so the spot under the finger is looked up on each move. This lives
+// on the document so it survives the re-render after each bubble pops.
+let mochiDown = false;
+document.addEventListener('pointerdown', e => { mochiDown = cur.screen === 'pet' && !!(e.target.closest && e.target.closest('#stage.swipe')); });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { mochiDown = false; }));
+document.addEventListener('pointermove', e => {
+  if (!mochiDown || cur.screen !== 'pet' || !M.act || !(M.act.kind === 'wash' || M.act.kind === 'brush')) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('#stage [data-target]');
+  if (b) HANDLERS.pet(b);
+});
 // Wardrobe checkbox ("always show the newest form").
 document.addEventListener('change', e => { if (e.target && e.target.id === 'autoform' && cur.screen === 'pet') { if (e.target.checked) setPetForm(S, null); else setPetForm(S, currentForm(S.pet).id); save(); render(); } });
 
@@ -295,9 +369,16 @@ function figureSvgString(p, mood) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">${parts.join('').replace(/<image [^>]*\/>/g, '')}</svg>`; // art images are drawn separately
 }
 function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+// BUG-04: one photo at a time; the result is used only if the same place is still showing when it is ready.
+let photoTok = 0, photoBusy = false;
 async function takePhoto() {
-  if (M.busy || !hasMochiArt()) return;
+  if (photoBusy || !hasMochiArt()) return;
+  photoBusy = true; const tok = ++photoTok, sid = M.sid;
   const p = S.pet, room = M.view === 'decorate' ? 'bedroom' : isRoom(M.view) ? M.view : 'bedroom';
+  try { await snapPhoto(p, room, () => tok === photoTok && sid === M.sid && cur.screen === 'pet'); }
+  finally { if (tok === photoTok) photoBusy = false; }
+}
+async function snapPhoto(p, room, still) {
   try {
     const W = 480, H = 288, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     x.fillStyle = '#d9e9d9'; x.fillRect(0, 0, W, H);
@@ -312,17 +393,19 @@ async function takePhoto() {
     for (const sl of ['body', 'neck', 'face', 'head', 'friend']) for (const a of artWorn.filter(a => a.slot === sl)) await drawWear(a);
     x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(0, H - 26, W, 26); x.fillStyle = '#2e2552'; x.font = 'bold 15px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(`${p.name} · ${niceDay(today())}`, W / 2, H - 9);
     const data = cv.toDataURL('image/jpeg', 0.72);
+    if (!still()) return; // she moved on: drop it quietly
+    const before = S.pet.photos.slice();
     if (!addPhoto(S, data)) return toast('That photo was too big to keep.');
-    if (!save()) { S.pet.photos.shift(); save(); return toast('There is no room for more photos on this device. Remove some in 💎 Treasures.'); }
+    if (!save()) { S.pet.photos = before; save(); return toast('There is no room for more photos on this device. Remove some in 💎 Treasures.'); }
     SFX.pop(); if (!calm()) { const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); Timers.later(() => fl.remove(), 400); }
     render(); mochiSay('Say cheese! 📷'); showPhoto(0);
-  } catch (e) { toast("Couldn't make a photo on this device."); }
+  } catch (e) { if (still()) toast("Couldn't make a photo on this device."); }
 }
 function showPhoto(k) {
   const u = S.pet.photos[k]; if (!u) return;
   modal(`<img src="${u}" alt="Photo of ${esc(S.pet.name)}" style="width:100%;border-radius:14px"><div class="row center" style="margin-top:10px"><button class="btn" data-m="down">⬇️ Download</button><button class="btn rose" data-m="del">🗑️ Remove</button><button class="btn ghost" data-m="x">Close</button></div>`, m => {
     if (m === 'down') { const a = document.createElement('a'); a.href = u; a.download = `${S.pet.name}-photo-${k + 1}.jpg`; document.body.appendChild(a); a.click(); a.remove(); }
-    if (m === 'del') { S.pet.photos.splice(k, 1); save(); render(); }
+    if (m === 'del') { const before = S.pet.photos.slice(); S.pet.photos.splice(k, 1); if (!save()) { S.pet.photos = before; toast("Couldn't save that change."); } render(); }
   });
 }
 
@@ -346,7 +429,7 @@ function adventuresView(p) {
 function startAdventure(a) {
   const st = { id: a.id, stage: 'play', tries: 0 };
   if (a.puzzle === 'path') { st.stage = 'path'; }
-  if (a.puzzle === 'find' || a.puzzle === 'path') { const spots = R.shuffle(Array.from({ length: 15 }, (_, k) => k)); st.items = spots.map((k, j) => ({ e: j < 3 ? a.look : R.pick(a.decoys), x: 30 + (k % 5) * 16 + R.int(-3, 3), y: 26 + Math.floor(k / 5) * 25 + R.int(-4, 4), found: false, target: j < 3 })); }
+  if (a.puzzle === 'find' || a.puzzle === 'path') { const spots = R.shuffle(Array.from({ length: 15 }, (_, k) => k)); st.items = spots.map((k, j) => ({ e: j < 3 ? a.look : R.pick(a.decoys), x: 30 + (k % 5) * 16, y: 26 + Math.floor(k / 5) * 25, found: false, target: j < 3 })); }
   if (a.puzzle === 'pairs') { st.cards = R.shuffle(a.icons.concat(a.icons)).map(e => ({ e, open: false, done: false })); st.flip = []; }
   if (a.puzzle === 'sequence') { st.seq = Array.from({ length: a.steps || 3 }, () => R.int(0, a.icons.length - 1)); st.pos = 0; st.showing = true; }
   return st;
@@ -364,8 +447,7 @@ function adventureView(p) {
   else if (a.puzzle === 'sequence') { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
     area = `<div class="seqrow">${a.icons.map((e, k) => `<button class="seqbtn" data-seq="${k}" ${st.showing ? 'disabled' : ''} aria-label="Crystal ${k + 1}: ${esc(e)}">${e}<b>${k + 1}</b></button>`).join('')}</div>${st.showing ? '' : '<div class="advchoice"><button class="btn ghost" data-seqshow="1">👀 Show me again</button></div>'}`; }
   return `<div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div>
-    ${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? `<div class="carebox">${area}</div>` : ''}
-    <div class="row center"><button class="btn ghost" data-mview="adventures">🗺️ Map</button></div>`;
+    ${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? `<div class="carebox">${area}</div>` : ''}`;
 }
 function playSequence() {
   const st = M.adv, a = ADVENTURES.find(z => z.id === st.id); st.showing = true; st.pos = 0; render();

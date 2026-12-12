@@ -190,12 +190,14 @@ const passedLevel = (state, subj, lvl) => (state.prog[subj] && state.prog[subj].
 const abilitiesEarned = state => SUBJECT_KEYS.filter(k => passedLevel(state, k, 5));
 // Scrapbook milestones are IDs only; captions are made when shown, so nothing free-form is stored.
 const FORM_IDS = () => PET_FORMS.map(f => f.id);
-function milestoneIds() { return ['meet', 'outfit', 'perfect', ...FORM_IDS().slice(1).map(f => 'form:' + f), ...SUBJECT_KEYS.map(k => 'ability:' + k), ...SUBJECT_KEYS.map(k => 'mastery:' + k), ...ADVENTURES.map(a => 'quest:' + a.id)]; }
+function milestoneIds() { return ['meet', 'outfit', 'perfect', 'cook', 'chef', ...FORM_IDS().slice(1).map(f => 'form:' + f), ...SUBJECT_KEYS.map(k => 'ability:' + k), ...SUBJECT_KEYS.map(k => 'mastery:' + k), ...ADVENTURES.map(a => 'quest:' + a.id)]; }
 function milestoneInfo(id, petName = 'Mochi') {
   const [kind, x] = id.split(':');
   if (kind === 'meet') return { e: '🌱', caption: `The day you and ${petName} became friends` };
   if (kind === 'outfit') return { e: '👒', caption: `${petName}'s first outfit` };
   if (kind === 'perfect') return { e: '⭐', caption: 'Your first perfect lesson' };
+  if (kind === 'cook') return { e: '🥣', caption: `The first dish you cooked for ${petName}` };
+  if (kind === 'chef') return { e: '👩‍🍳', caption: 'You found every recipe in the recipe book!' };
   if (kind === 'form') { const f = PET_FORMS.find(z => z.id === x); return { e: '🌟', caption: `${petName} grew into ${f.name}` }; }
   if (kind === 'quest') { const a = ADVENTURES.find(z => z.id === x); return { e: a.e, caption: `Adventure: ${petName} explored ${a.name}` }; }
   if (kind === 'ability') return { e: MOCHI_ABILITIES[x].e, caption: `${petName} learned ${MOCHI_ABILITIES[x].name}` };
@@ -208,6 +210,8 @@ function syncScrapbook(state, day, { met = false } = {}) {
   if (met) add('meet');
   if (PET_SLOTS.some(s => p.wear[s])) add('outfit');
   if (state.stats.perfect > 0) add('perfect');
+  if (p.recipes.length || p.cooked > 0) add('cook');
+  if (p.recipes.length >= RECIPES.length) add('chef');
   unlockedForms(p.xp).slice(1).forEach(f => add('form:' + f.id));
   abilitiesEarned(state).forEach(k => add('ability:' + k));
   SUBJECT_KEYS.filter(k => passedLevel(state, k, 10)).forEach(k => add('mastery:' + k));
@@ -269,3 +273,34 @@ function claimAdventure(state, id) {
   const xp = addPetXp(state, PET_XP.quest);
   return { ok: true, first: true, xp: xp.xp, reward: rewardInfo(r), newForm: xp.newForm };
 }
+
+// ---------- Kitchen cooking (free play, no coins) ----------
+// Pick 2–3 free ingredients, stir, serve. Each exact combination is a recipe to discover; anything else
+// makes Mochi's Mystery Mix (still yummy). Serving counts as a normal free feed (careAction 'feed').
+const COOK_INGREDIENTS = [
+  { id: 'strawberry', e: '🍓', name: 'Strawberries' }, { id: 'blueberry', e: '🫐', name: 'Blueberries' }, { id: 'banana', e: '🍌', name: 'Banana' },
+  { id: 'apple', e: '🍎', name: 'Apple' }, { id: 'carrot', e: '🥕', name: 'Carrot' }, { id: 'honey', e: '🍯', name: 'Honey' },
+  { id: 'oats', e: '🌾', name: 'Oats' }, { id: 'milk', e: '🥛', name: 'Milk' }, { id: 'chocolate', e: '🍫', name: 'Chocolate' }, { id: 'cheese', e: '🧀', name: 'Cheese' },
+];
+const RECIPES = [
+  { id: 'smoothie', e: '🥤', name: 'Strawberry-Banana Smoothie', needs: ['strawberry', 'banana', 'milk'] },
+  { id: 'berrybowl', e: '🍓', name: 'Berry Bowl', needs: ['strawberry', 'blueberry'] },
+  { id: 'oatmeal', e: '🥣', name: 'Honey Oatmeal', needs: ['oats', 'milk', 'honey'] },
+  { id: 'chocobanana', e: '🍌', name: 'Choco-Banana Bites', needs: ['banana', 'chocolate'] },
+  { id: 'honeyapple', e: '🍎', name: 'Honey Apple Slices', needs: ['apple', 'honey'] },
+  { id: 'sunsalad', e: '🥗', name: 'Sunshine Salad', needs: ['carrot', 'apple'] },
+  { id: 'parfait', e: '🍨', name: 'Forest Parfait', needs: ['blueberry', 'oats', 'honey'] },
+  { id: 'cheeseplate', e: '🧀', name: 'Apple & Cheese Plate', needs: ['apple', 'cheese'] },
+  { id: 'muffin', e: '🧁', name: 'Carrot Muffin', needs: ['carrot', 'oats', 'honey'] },
+  { id: 'cocoa', e: '☕', name: 'Hot Cocoa', needs: ['milk', 'chocolate'] },
+];
+const MYSTERY_DISH = { id: 'mystery', e: '🍲', name: "Mochi's Mystery Mix", needs: [] };
+// The dish for a set of picks (order doesn't matter); null if fewer than 2 or more than 3, or unknown ingredients.
+function cookDish(picks) {
+  const set = [...new Set(picks)];
+  if (set.length !== picks.length || set.length < 2 || set.length > 3 || !set.every(id => COOK_INGREDIENTS.some(i => i.id === id))) return null;
+  const key = set.slice().sort().join('+');
+  return RECIPES.find(r => r.needs.slice().sort().join('+') === key) || MYSTERY_DISH;
+}
+// Adds a found recipe to the recipe book; true the first time.
+function recordRecipe(state, id) { if (!RECIPES.some(r => r.id === id) || state.pet.recipes.includes(id)) return false; state.pet.recipes.push(id); return true; }

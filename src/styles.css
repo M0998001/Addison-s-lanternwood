@@ -411,3 +411,20 @@ button.rslot{cursor:pointer;min-width:56px;min-height:56px}button.rslot.empty{co
 .seqbtn b{position:absolute;right:6px;bottom:2px;font-size:13px;color:#6a5d8f}
 .seqbtn.lit{background:#fff1a8;transform:scale(1.15);box-shadow:0 0 24px #ffd84d;border-color:#f4b740}
 body.calm .seqbtn.lit{transform:none}
+
+/* Kitchen cooking */
+.carebox.cook .cookbowl{position:relative;display:block;width:150px;height:110px;margin:0 auto 8px;border:0;background:none;padding:0}
+.cookbowl .bowlpic{display:block;width:150px;height:110px;object-fit:contain}.cookbowl .bowlpic.emo{font-size:96px;line-height:110px;text-align:center}
+.cookbowl .inbowl{position:absolute;left:0;right:0;top:18%;text-align:center;font-size:30px;letter-spacing:-4px}
+.stirbtn{cursor:pointer}.stirbtn.spin1{transform:rotate(-8deg)}.stirbtn.spin0{transform:rotate(8deg)}.stirbtn{transition:transform .2s}
+.stirbtn .spoon{position:absolute;right:6px;top:-10px;font-size:40px}
+.stirbar{height:14px;border-radius:999px;background:#e7e1f6;overflow:hidden;max-width:260px;margin:6px auto}.stirbar i{display:block;height:100%;background:#f4b740}
+.ingrid .card.treat{min-height:84px}
+.dishpic{display:block;width:84px;height:84px;object-fit:contain;margin:0 auto}.dishpic.emo{font-size:60px;line-height:84px;text-align:center}
+.dishpic.big{width:180px;height:180px}.dishpic.big.emo{font-size:120px;line-height:180px}
+.carebox.done .dishpic.big{animation:mgrow .8s ease-out}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:60vh;overflow:auto}
+.recipe{background:#fffaf0;border-radius:14px;padding:8px;text-align:center;font-size:15px}.recipe b{display:block;margin-top:4px}.recipe small{display:block;color:var(--ink2,#6a5d8f)}
+.recipe.locked{opacity:.75}
+@media (prefers-reduced-motion: reduce){.stirbtn{transform:none!important}.carebox.done .dishpic.big{animation:none}}
+body.calm .stirbtn{transform:none!important}

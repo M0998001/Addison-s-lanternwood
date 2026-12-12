@@ -6,7 +6,7 @@ Names: pip_hello, pip_count, pip_cheer (square, transparent, 320 px)
        region_reading, region_math, region_science, region_art, region_health, region_history,
        story_1 … story_4 (cropped 3:2, 960 px wide)
        coloring_pip, coloring_garden, coloring_cottage (square 1024 px line art, made pure black and white)
-       wear_<item id>, e.g. wear_sunhat (Mochi clothing: transparent, trimmed, fit in 512 px; a plain white
+       dish_<recipe id>, cook_bowl and wear_<item id>, e.g. wear_sunhat (Mochi clothing: transparent, trimmed, fit in 512 px; a plain white
        background is removed automatically)
 """
 import sys, pathlib
@@ -20,7 +20,7 @@ def prepare(src, name):
         if bbox: im = im.crop(bbox)
         side = max(im.size); sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2)); im = sq
         im = im.resize((320, 320), Image.LANCZOS); q = 82
-    elif name.startswith('wear_'):
+    elif name.startswith(('wear_', 'dish_', 'cook_')):
         im = im.convert('RGBA')
         if im.getextrema()[3][0] == 255:  # no transparency: clear the white background from the edges inward
             from PIL import ImageDraw

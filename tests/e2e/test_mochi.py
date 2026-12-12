@@ -182,3 +182,29 @@ def test_adventures_companions_and_finds(make_app):
     a.page.click('[data-mview="adventures"]'); a.page.click('[data-adv="ruins"]'); a.js("go('home')"); a.page.wait_for_timeout(1500)
     assert a.screen() == 'home'
     assert a.errors == []
+
+def test_kitchen_cooking(make_app):
+    a = make_app().open()
+    a.js("S.coins = 0; S.pet.seenForm = 4; save(); go('pet')")
+    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-act=cook]')
+    assert a.page.is_disabled('[data-act=mix]')
+    for i in ['banana', 'chocolate']: a.page.click(f'[data-ingr="{i}"]')
+    a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="milk"]')  # tap again to take it out
+    assert a.js('M.act.picks') == ['banana', 'chocolate']
+    a.page.click('[data-act=mix]')
+    for _ in range(5): a.page.click('[data-act=stir]')
+    assert 'Choco-Banana Bites' in a.page.inner_text('.carebox') and 'New recipe' in a.page.inner_text('.carebox')
+    assert a.js('S.pet.recipes') == ['chocobanana'] and a.js('S.pet.cooked') == 1
+    a.page.click('[data-act=serve]'); a.page.wait_for_timeout(300)
+    assert a.js('S.pet.fedCount') == 1 and a.js('S.coins') == 0
+    a.page.wait_for_timeout(1500)
+    # a mix that isn't a recipe still makes something yummy, and leaving mid-stir costs nothing
+    a.page.click('[data-act=cook]'); a.page.click('[data-ingr="cheese"]'); a.page.click('[data-ingr="carrot"]'); a.page.click('[data-act=mix]')
+    for _ in range(5): a.page.click('[data-act=stir]')
+    assert "Mystery Mix" in a.page.inner_text('.carebox') and a.js('S.pet.recipes') == ['chocobanana']
+    a.page.click('[data-act=cookagain]'); a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]'); a.page.click('[data-act=stir]')
+    a.js("go('home')"); a.js("go('pet')")
+    assert a.js('S.pet.recipes') == ['chocobanana'] and a.js('S.pet.cooked') == 2
+    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-act=recipes]')
+    assert 'Recipe book (1 of 10)' in a.page.inner_text('.modal') and 'Hint' in a.page.inner_text('.modal')
+    assert a.errors == []

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 — Cooking in Mochi's kitchen
+
+- **🥣 Cook something** in the kitchen: pick 2 or 3 of 10 free ingredients, stir 5 times, and give the dish to Mochi. No coins; serving counts as a normal free snack (the usual daily care XP).
+- **10 recipes to discover** (Strawberry-Banana Smoothie, Berry Bowl, Honey Oatmeal, Choco-Banana Bites, Honey Apple Slices, Sunshine Salad, Forest Parfait, Apple & Cheese Plate, Carrot Muffin, Hot Cocoa); any other mix makes Mochi's Mystery Mix. A **recipe book** shows what's found, with a hint (first ingredient) for the rest.
+- Scrapbook remembers the first dish and finding every recipe.
+- Dish pictures from ChatGPT (`dish_<id>`, `cook_bowl`); emoji until a picture is present.
+
+### Save format
+- New optional fields `pet.recipes`, `pet.cooked`. Schema version stays 2.
+
 ## 1.8.0 — More outfits for Mochi
 
 - **23 new boutique items** (70–260 coins): 6 hats (Sunflower Hat, Strawberry Beanie, Pirate Hat, Bunny Ears, Space Helmet, Sparkle Tiara), 3 face items (Heart Sunglasses, Star Freckles, Fancy Monocle), 3 neck items (Pearl Necklace, Polka-dot Bow Tie, Daisy Chain), 4 outfits (Yellow Raincoat, Twirly Tutu, Hero Cape, Cozy Sweater), 2 wings (Butterfly, Dragonfly), 2 buddies (Snail, Bunny) and 3 magic effects (Bubble Aura, Heart Aura, Autumn Leaves).

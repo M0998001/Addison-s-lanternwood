@@ -279,3 +279,29 @@ test('every outfit picture is shipped, small, and placed inside a sensible area'
     const [x, y, w, h] = G.wearBox(a); assert.ok(w > 20 && h > 20 && x > -40 && y > -40 && x + w < 360 && y + h < 360, a.id);
   }
 });
+
+test('cooking: any order works, 2–3 different ingredients, unknown mixes are a mystery dish, recipes recorded once', () => {
+  assert.strictEqual(G.cookDish(['milk', 'banana', 'strawberry']).id, 'smoothie');
+  assert.strictEqual(G.cookDish(['chocolate', 'banana']).id, 'chocobanana');
+  assert.strictEqual(G.cookDish(['cheese', 'carrot']).id, 'mystery');
+  for (const bad of [['milk'], ['milk', 'milk'], ['a', 'b'], ['milk', 'oats', 'honey', 'apple']]) assert.strictEqual(G.cookDish(bad), null, bad.join());
+  const keys = G.RECIPES.map(r => r.needs.slice().sort().join('+'));
+  assert.strictEqual(new Set(keys).size, keys.length, 'no two recipes share ingredients');
+  for (const r of G.RECIPES) { assert.ok(r.needs.length >= 2 && r.needs.length <= 3); assert.strictEqual(G.cookDish(r.needs.slice().reverse()).id, r.id); }
+  const s = G.freshState();
+  assert.ok(G.recordRecipe(s, 'cocoa')); assert.ok(!G.recordRecipe(s, 'cocoa')); assert.ok(!G.recordRecipe(s, 'mystery'));
+  s.pet.cooked = 1; assert.ok(G.syncScrapbook(s, '2026-12-11').includes('cook'));
+  for (const r of G.RECIPES) G.recordRecipe(s, r.id);
+  assert.ok(G.syncScrapbook(s, '2026-12-12').includes('chef'));
+  const back = G.loadFromRaw(JSON.stringify(s)).state; assert.strictEqual(back.pet.recipes.length, 10); assert.strictEqual(back.pet.cooked, 1);
+  const bad = clone(s); bad.pet.recipes = ['cocoa', 'pizza']; assert.deepStrictEqual(clone(G.normalize(bad).state.pet.recipes), ['cocoa']);
+});
+
+test('every dish and the mixing bowl have a small transparent picture', () => {
+  const fs2 = require('fs'), p2 = require('path');
+  for (const n of [...G.RECIPES.map(r => 'dish_' + r.id), 'dish_mystery', 'cook_bowl']) {
+    const f = p2.join(__dirname, '..', '..', 'art', `${n}.webp`); assert.ok(fs2.existsSync(f), n);
+    const b = fs2.readFileSync(f); assert.ok(b.length < 150000, n);
+    assert.ok(b.includes(Buffer.from('ALPH')) || b.includes(Buffer.from('VP8L')), `${n} keeps transparency`);
+  }
+});

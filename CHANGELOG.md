@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.2 — Treasure Hunt (Work Order 02, PLAY-04 game 2 of 4)
+
+- **🔍 Treasure Hunt** joins the Playroom: a real hidden-object game. Three painted scenes (Sunny Meadow, Cozy Attic, Lily Pond) with little treasures (golden key, acorn, feather, seashell, teacup, little crown, mitten, bell) hidden in new places every time.
+- Sprout: 4 treasures, nothing covered, pictures on the list, ✨ Hint. Explorer: 6 smaller treasures, some peeking out from behind leaves or grass, plus things that aren't on the list. Guardian: 7 tiny treasures, the list shows only their shapes, no hints.
+- Leaves and grass never hide more than half of a treasure, and tapping them still finds what's behind. Tapping the wrong thing or an empty spot is just a gentle miss; stars count misses.
+- Pause, How to play, Back to Playroom, Play again and Next place; records per mode. Finishing counts as one play with Mochi (usual daily care XP). No coins, tickets or prices changed.
+- Scenes, treasures, leaves and grass from ChatGPT; drawn stand-ins until they arrive.
+
 ## 2.1.1 — Mochi's Café (Work Order 02, PLAY-04 game 1 of 4)
 
 - **☕ Mochi's Café** joins the Playroom. Forest babies (the bunny, hedgehog, fox, owlet and squirrel) come in one at a time and order one of the 10 kitchen recipes. Addison makes it step by step: **gather** the foods into the bowl, then **cut** fruit into pieces, **pour** milk to a line, **stir** (circle a finger around the bowl, or tap Stir), **bake**, **decorate** with toppings, and **serve**. Every step has its own picture, words and voice.

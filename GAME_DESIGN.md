@@ -87,6 +87,7 @@ Timed games run 45–60 seconds. Clocks pause while the app is in the background
 - **Mochi 2.0 navigation:** Mochi's Home dashboard first; a sticky header with Main Menu everywhere; one local Back per place (Back to Bedroom / Map / Prize Shop); a labeled Rooms picker; every activity opens with a title and its exit. Controls are above the room picture (portrait) or beside it (landscape), so the main buttons are visible without scrolling.
 - **Playroom games (2.1):** Mochi's Forest Dash and Bubble Magic. Free, untimed beginner play; modes Sprout → Explorer → Guardian unlock by finishing the previous mode in that game. Local records only. Finishing a game counts as one `play` care action (existing daily XP rule); no coins, tickets or new rewards.
 - **Mochi's Café (2.1.1):** order → gather → recipe steps (slice, pour, stir, bake, decorate) → serve. Counting and simple fractions grow with the mode; no timers, no penalties beyond the star rating.
+- **Treasure Hunt (2.1.2):** random placements with a minimum spacing in each scene's zone; partial cover ≤ half; decoys from Explorer up; silhouettes in Guardian.
 - **Time reporting:** Mochi time is logged as care (rooms, kitchen, bath, wardrobe…) or play (playroom, adventures) and never counts toward the game limit. A Mochi play limit is not in the game; it would need the owner's approval and be off by default.
 - The village has 12 ground plots plus sky decorations.
 

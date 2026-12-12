@@ -130,3 +130,12 @@ Convert with `python3 tools/prepare_art.py <file> <name> …` (`dash_` and `bub_
 | `cafe_bg` | Soft, low-detail café interior (shelf of jars and cups, round leafy window, wooden counter) behind the game panel | full 3:2 |
 
 The customers reuse the `bub_` baby animals and the dishes reuse `dish_<recipe>`.
+
+## Treasure Hunt (2.1.2)
+
+| File | What it is | Background |
+|---|---|---|
+| `game_treasure` | Game card: Mochi in an explorer hat with a magnifying glass, a key and acorn half hidden in grass | full 3:2 |
+| `hunt_meadow`, `hunt_attic`, `hunt_pond` | Busy, cheerful scenes full of small details, with no characters and no loose objects of their own | full 3:2 |
+| `hunt_key`, `hunt_acorn`, `hunt_feather`, `hunt_shell`, `hunt_teacup`, `hunt_crown`, `hunt_mitten`, `hunt_bell` | The treasures, simple and recognizable at small sizes | transparent |
+| `hunt_leaves`, `hunt_grass` | A leafy clump and a grass tuft drawn partly over some treasures | transparent |

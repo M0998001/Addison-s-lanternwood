@@ -247,6 +247,7 @@ HANDLERS.pet = t => {
   if (d.cact) return cafeAction(d.cact, t);
   if (d.cing) return cafeAction('ing', t);
   if (d.mpad !== undefined) return musicTapPad(+d.mpad);
+  if (d.cx) return crystalTap(t);
   if (d.gact) { if (d.gact !== 'jump') gameAction(d.gact); return; } // Jump reacts on touch-down
   if (d.act === 'photo') return takePhoto();
   if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }

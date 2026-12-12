@@ -16,7 +16,7 @@ function playroomPanel() {
     const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
       return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
     const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
-    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' || g.id === 'music' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
+    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' || g.id === 'music' || g.id === 'crystal' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
     return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
@@ -31,7 +31,10 @@ function startGame(id, mode, layout) {
 }
 function playGameView() {
   const g = M.game, def = PLAY_GAMES.find(x => x.id === g.id), mode = PLAY_MODES.find(m => m[0] === g.mode);
-  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : g.id === 'treasure' ? HUNT_SCENES[g.layout] : g.id === 'music' ? MUSIC_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : g.id === 'treasure' ? HUNT_SCENES[g.layout] : g.id === 'music' ? MUSIC_LAYOUTS[g.layout] : g.id === 'crystal' ? CRYSTAL_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  if (g.id === 'crystal') return `<div class="gwrap game-crystal"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
+      <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
+    <div class="gstage crystalstage" id="gstage"${ART_FILES.includes('crystal_bg') ? ` style="background:linear-gradient(rgba(40,30,80,.25),rgba(40,30,80,.4)),url(art/crystal_bg.webp) center/cover"` : ''}><div class="crystal" id="crystal"></div><div class="gover" id="gover"></div></div></div>`;
   if (g.id === 'music') return `<div class="gwrap game-music"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
       <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
     <div class="gstage musicstage" id="gstage"${ART_FILES.includes('music_bg') ? ` style="background:linear-gradient(rgba(255,248,236,.55),rgba(255,248,236,.75)),url(art/music_bg.webp) center/cover"` : ''}><div class="music" id="music"></div><div class="gover" id="gover"></div></div></div>`;
@@ -53,6 +56,7 @@ function playGameView() {
 function gOverlay(html) { const o = $('#gover'); if (!o) return; o.innerHTML = html ? `<div class="gcardo" role="dialog" aria-modal="false">${html}</div>` : ''; o.classList.toggle('on', !!html); const b = o.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }
 const HOWTO = {
   forestdash: [['⬆️', 'Tap JUMP (or press Space, or tap the picture) to hop.'], ['🪵', 'Hop over logs and onto tree stumps.'], ['🍄', 'Mushrooms bounce you up high. Grab the ⭐ stars!'], ['🚩', 'Flags save your place. Reach the finish!']],
+  crystal: [['👆', 'Tap a crystal, then the one next to it to swap them (or swipe).'], ['💎', 'Line up 3 or more with the same symbol to clear them.'], ['⇔', 'Line up 4 for a line crystal, 5 for a burst crystal!'], ['🧊', 'Do what the goal says: collect crystals or crack all the ice.']],
   music: [['👂', 'Mochi plays a little tune. Watch the lights and listen.'], ['👆', 'Then tap the same pads in the same order.'], ['🔁', 'Oops? Mochi plays it again. Tap 👂 any time to hear it again.'], ['🎉', 'Each part gets a little longer. Play the whole song!']],
   treasure: [['📜', 'Look at the list: those are the things to find.'], ['🔍', 'Tap a thing in the picture when you spot it.'], ['🍃', 'Some are peeking out from behind leaves and grass!'], ['✨', 'Stuck? Tap Hint for a clue.']],
   cafe: [['🐰', 'A forest friend orders a dish. Look at the picture!'], ['🧺', 'Tap the glowing foods to put them in the bowl.'], ['🥄', 'Then cut, pour to the line, stir, bake or decorate, one step at a time.'], ['🍽️', 'Serve it and make your friend happy!']],
@@ -312,6 +316,7 @@ function gameAction(a) {
   if (!PG) return;
   if (a === 'pause') return PG.paused ? resumeGame() : pauseGame();
   if (a === 'hhint') return huntHintShow();
+  if (a === 'chint') return crystalShowHint(false);
   if (a === 'mreplay') { if (PG.id === 'music' && !PG.paused && !PG.over && !PG.listening) musicPlay(); return; }
   if (a === 'resume') return resumeGame();
   if (a === 'help') { if (!PG.over) showHowTo(false); return; }
@@ -341,7 +346,7 @@ document.addEventListener('keydown', e => {
   if (PG.id === 'bubblemagic') { const m = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', ArrowUp: 'fire', s: 'swap' }[k]; if (m) { gameAction(m); e.preventDefault(); } }
 });
 document.addEventListener('visibilitychange', () => { if (isHidden() && gameRunning()) pauseGame(); });
-function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else if (M.game.id === 'treasure') startHunt(); else if (M.game.id === 'music') startMusic(); else startBubbles(); }
+function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else if (M.game.id === 'treasure') startHunt(); else if (M.game.id === 'music') startMusic(); else if (M.game.id === 'crystal') startCrystal(); else startBubbles(); }
 
 // ================= Mochi's Café =================
 // A DOM game (no canvas): one customer at a time, one step at a time, every step with its own picture, words and voice.
@@ -574,3 +579,74 @@ function musicFinish() {
   speak('What a song! You did it!');
 }
 document.addEventListener('keydown', e => { if (cur.screen === 'pet' && M.view === 'game' && PG && PG.id === 'music' && /^[1-6]$/.test(e.key)) { const k = +e.key - 1; if (PG.m.pads.includes(k)) { musicTapPad(k); e.preventDefault(); } } });
+
+// ================= Crystal Quest =================
+// Tap a crystal, then a neighbor to swap (or swipe from one to the other). Matched crystals sparkle away and new ones drop in.
+const SP_MARK = { 'line-h': '⇔', 'line-v': '⇕', burst: '✸' };
+function startCrystal() {
+  const g = M.game, b = makeCrystal(g.layout, g.mode, Date.now() % 100000 + 1), Mo = CRYSTAL_MODES[g.mode];
+  PG = { id: 'crystal', mode: g.mode, sid: M.sid, b, sel: null, paused: false, over: false, hints: Mo.hints, idle: 0, fx: [] };
+  crystalDraw();
+  Timers.every(() => { if (!PG || PG.id !== 'crystal' || PG.paused || PG.over || isHidden()) return; if (++PG.idle === 7 && CRYSTAL_MODES[PG.b.mode].autoHint) crystalShowHint(true); }, 1000);
+  const grid = $('#crystal'); // the container stays when the board is redrawn, so swipes keep working
+  grid.addEventListener('pointerdown', e => { if (!PG) return; const t = e.target.closest('[data-cx]'); PG.down = t ? t.dataset.cx : null; PG.swiped = false; });
+  grid.addEventListener('pointerup', e => {
+    if (!PG || !PG.down) return; const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest && el.closest('[data-cx]');
+    if (t && t.dataset.cx !== PG.down) { const a = PG.down.split(',').map(Number), c = t.dataset.cx.split(',').map(Number); PG.down = null; PG.swiped = true; crystalTry(a, c); }
+    else PG.down = null;
+  });
+  if (g.tutorial) showHowTo(true);
+}
+function crystalGoalHtml(b) {
+  if (b.goal.collect) return Object.entries(b.goal.collect).map(([k, n]) => { const K = BUB.kinds[k], got = Math.min(n, b.collected[k] || 0); return `<span class="cgoal ${got >= n ? 'ok' : ''}" style="--gc:${K[2]}"><b>${K[1]}</b> ${got}/${n}</span>`; }).join('');
+  const left = b.ice.flat().filter(Boolean).length; return `<span class="cgoal ${left ? '' : 'ok'}" style="--gc:#bfe6ff"><b>🧊</b> ${left} left</span>`;
+}
+function crystalDraw() {
+  const box = $('#crystal'); if (!box || !PG) return; const b = PG.b, Mo = CRYSTAL_MODES[b.mode];
+  const cells = b.cells.map((row, r) => row.map((x, c) => {
+    if (!x) return '<span class="ccell hole"></span>';
+    if (x.rock) return `<span class="ccell rock" aria-label="rock">🪨</span>`;
+    const K = BUB.kinds[x.k], sel = PG.sel && PG.sel[0] === r && PG.sel[1] === c;
+    return `<button class="ccell gem ${sel ? 'sel' : ''} ${b.ice[r][c] ? 'ice' : ''}" data-cx="${r},${c}" style="--gc:${K[2]}" aria-label="${K[0]}${x.sp ? ' special' : ''}${b.ice[r][c] ? ', under ice' : ''}"><span class="csym">${K[1]}</span>${x.sp ? `<i class="csp">${SP_MARK[x.sp]}</i>` : ''}</button>`;
+  }).join('')).join('');
+  box.innerHTML = `<div class="cbar"><div class="cgoals" aria-label="Goal">${crystalGoalHtml(b)}</div><span class="cmoves">${Mo.moves ? `👣 ${Mo.moves - b.moves} moves` : `👣 ${b.moves}`}</span>
+      <button class="btn ghost small" data-gact="chint" ${PG.hints <= 0 ? 'disabled' : ''}>✨ Hint${PG.hints !== Infinity ? ` (${PG.hints})` : ''}</button><button class="btn ghost small cpause" data-gact="pause" aria-label="Pause">Ⅱ</button></div>
+    <div class="cgrid" id="cgrid" style="--w:${b.w};--h:${b.h}">${cells}</div>`;
+  const s = $('#gstat'); if (s) s.innerHTML = crystalGoalHtml(b);
+}
+function crystalTap(t) {
+  if (!PG || PG.id !== 'crystal' || PG.paused || PG.over) return;
+  if (PG.swiped) { PG.swiped = false; return; } // the swipe already swapped
+  const p = t.dataset.cx.split(',').map(Number);
+  if (!PG.sel) { PG.sel = p; SFX.tap(); return crystalDraw(); }
+  if (PG.sel[0] === p[0] && PG.sel[1] === p[1]) { PG.sel = null; return crystalDraw(); }
+  if (Math.abs(PG.sel[0] - p[0]) + Math.abs(PG.sel[1] - p[1]) !== 1) { PG.sel = p; SFX.tap(); return crystalDraw(); }
+  const a = PG.sel; PG.sel = null; crystalTry(a, p);
+}
+function crystalTry(a, c) {
+  PG.idle = 0; const res = crystalSwap(PG.b, a, c);
+  if (!res.ok) { SFX.tap(); crystalDraw(); [a, c].forEach(([r, cc]) => { const el = document.querySelector(`[data-cx="${r},${cc}"]`); if (el) { el.classList.add('nope'); } }); return; }
+  crystalDraw(); SFX.pop();
+  const all = res.steps.flatMap(s => s.cleared), grid = $('#cgrid');
+  if (!calm() && grid) for (const [r, cc] of all.slice(0, 40)) { const sp = document.createElement('span'); sp.className = 'cspark'; sp.textContent = '✨'; sp.style.gridRow = r + 1; sp.style.gridColumn = cc + 1; grid.appendChild(sp); setTimeout(() => sp.remove(), 600); }
+  if (res.steps.length > 1) speak(R.pick(['Wow!', 'Amazing!', 'Sparkly!']));
+  if (res.steps.some(s => s.made.length)) SFX.good();
+  if (res.won) return Timers.later(() => crystalFinish(true), 500);
+  if (res.lost) return Timers.later(() => crystalFinish(false), 500);
+}
+function crystalShowHint(auto) {
+  if (!PG || PG.id !== 'crystal' || PG.paused || PG.over) return;
+  if (!auto) { if (PG.hints <= 0) return; PG.hints--; crystalDraw(); }
+  const mv = crystalHint(PG.b); if (!mv) return;
+  for (const [r, c] of mv) { const el = document.querySelector(`[data-cx="${r},${c}"]`); if (el) el.classList.add('hint'); }
+  if (!auto) speak('Try swapping these two!');
+}
+function crystalFinish(won) {
+  if (!PG || PG.over) return; const b = PG.b; PG.over = true;
+  if (!won) { SFX.tap(); showResults(`<h3>💎 So close!</h3><p>Out of moves. Try again? Tip: ✨ Hint shows a good swap.</p>`, null, `<button class="btn" data-gact="again">🔁 Try again</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`); speak('So close! Try again?'); return; }
+  SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = crystalRating(b), { rec, xp } = gameDone('crystal', PG.mode, { score: rating, shots: b.moves });
+  showResults(`<h3>💎 The cave is shining!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p><p>👣 ${b.moves} moves${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next cave</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak('The cave is shining!');
+}

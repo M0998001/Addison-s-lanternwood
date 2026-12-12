@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1 — Mochi's Café (Work Order 02, PLAY-04 game 1 of 4)
+
+- **☕ Mochi's Café** joins the Playroom. Forest babies (the bunny, hedgehog, fox, owlet and squirrel) come in one at a time and order one of the 10 kitchen recipes. Addison makes it step by step: **gather** the foods into the bowl, then **cut** fruit into pieces, **pour** milk to a line, **stir** (circle a finger around the bowl, or tap Stir), **bake**, **decorate** with toppings, and **serve**. Every step has its own picture, words and voice.
+- Three cafés (Morning Café, Picnic Stand, Starlight Bakery) with different menus. Sprout: 3 friends, the right foods glow, one of each, pour to full. Explorer: 4 friends, count 1–3 of a food, pour half, cut into 2–4. Guardian: 5 friends, count up to 4, pour ¼, ½ or ¾, cut into up to 6, and the recipe card is shown only when she asks.
+- No timers and no failing: a wrong food or a spill just gets a gentle hint. Stars at the end count mix-ups (3 stars for 2 or fewer). Pause, How to play, Back to Playroom, Play again and Next café, like the other games; records saved per mode.
+- Finishing counts as one play with Mochi (usual daily care XP). No coins, tickets or prices changed.
+- Game card and café background from ChatGPT.
+
 ## 2.1.0 — Real games in Mochi's Playroom (Work Order 02, release 2.1: PLAY-01–03)
 
 - **🎮 Games in the Playroom.** "Play Games" on Mochi's Home opens the Playroom with game cards at the top: art, name, the three modes and personal bests. Two taps from Mochi's Home start a game. Both games are free (no coins or tickets). Quick play with a toy is still there, below the games.

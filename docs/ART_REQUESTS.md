@@ -121,3 +121,12 @@ Made in ChatGPT in the same chat as the outfits and dishes, in Mochi's style (mi
 Convert with `python3 tools/prepare_art.py <file> <name> …` (`dash_` and `bub_` keep transparency and are trimmed).
 
 `dash_bg` note: ChatGPT faded the picture's outer edges to fake a loop, which showed ghost trees. The shipped file is cropped (x 432–1198 of the 1536 px original) through the middles of the pink and yellow trees, and the game mirrors every other copy, so the repeats join into whole trees with no seam.
+
+## Mochi's Café (2.1.1)
+
+| File | What it is | Background |
+|---|---|---|
+| `game_cafe` | Game card: Mochi in an apron at a wooden café counter holding berries, the baby bunny and fox smiling, a picture-only chalkboard | full 3:2 |
+| `cafe_bg` | Soft, low-detail café interior (shelf of jars and cups, round leafy window, wooden counter) behind the game panel | full 3:2 |
+
+The customers reuse the `bub_` baby animals and the dishes reuse `dish_<recipe>`.

@@ -482,3 +482,6 @@ body.calm .stirbtn{transform:none!important}
 .advlayout .mctl .carebox{margin:0}
 @media (max-height:500px){.carebox.cook .cookbowl{width:110px;height:80px}.mctl .caremsg{font-size:17px;margin:2px 0 4px}.mctl .btn{min-height:48px;font-size:18px;padding:8px 16px}.foodtray{max-height:30dvh}}
 @media (max-width:480px){.pethead .pill{display:none}.pethead .title{font-size:19px}}
+.view-boutique .btabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px;scrollbar-width:thin}
+.view-boutique .btabs .tab{white-space:nowrap;flex:none}
+@media (max-height:500px){.view-boutique .btabs .tab{padding:8px 14px;font-size:17px}.view-boutique .bitem .te{font-size:30px}.view-boutique .bitem{padding:6px}}

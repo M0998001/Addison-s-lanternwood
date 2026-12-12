@@ -9,22 +9,23 @@ let mochiLast = null; // last room visited this run, for the "Back to the …" s
 const MOCHI_VIEWS = ['home', 'decorate', 'adventures', 'boutique'];
 const resetMochi = (p = {}) => {
   const view = p.view && (MOCHI_VIEWS.includes(p.view) || MOCHI_ROOMS.some(r => r[0] === p.view)) ? p.view : 'home';
+  if (typeof stopPlay === 'function') stopPlay();
   M = { view, from: p.from === 'shop' ? 'shop' : null, tab: p.tab || M.tab || 'food', act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, sid: (M.sid || 0) + 1 };
 };
 // Change place inside Mochi's screens. Everything from the old place stops: timers, speech, a half-done activity
 // (nothing was used up yet), sparkles and pending photo/puzzle callbacks. The page starts at the top.
 function mochiGo(view) {
-  if (!(MOCHI_VIEWS.includes(view) || view === 'adv' || isRoom(view))) return;
-  Timers.reset(); stopSpeech(); closeModals();
+  if (!(MOCHI_VIEWS.includes(view) || view === 'adv' || (view === 'game' && M.game) || isRoom(view))) return;
+  Timers.reset(); stopSpeech(); closeModals(); if (typeof stopPlay === 'function') stopPlay();
   if (isRoom(M.view) && M.view !== view) mochiLast = M.view;
   Object.assign(M, { view, act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, magic: null, say: null, result: null, sid: M.sid + 1 });
   if (view !== 'boutique') M.from = null;
   render(); window.scrollTo(0, 0); focusMain('.pethead .title');
 }
 // Something is in progress that an app update must not interrupt.
-const mochiBusy = () => cur.screen === 'pet' && (!!(M.act && M.act.kind !== 'feed') || (M.view === 'adv' && !!M.adv && M.adv.stage !== 'done'));
+const mochiBusy = () => cur.screen === 'pet' && ((M.view === 'game' && typeof gameRunning === 'function' && gameRunning()) || !!(M.act && M.act.kind !== 'feed') || (M.view === 'adv' && !!M.adv && M.adv.stage !== 'done'));
 // Time-report category: playroom games and adventures are play; everything else with Mochi is care.
-const mochiTimeKind = () => M.view === 'playroom' || M.view === 'adventures' || M.view === 'adv' ? 'petplay' : 'petcare';
+const mochiTimeKind = () => M.view === 'playroom' || M.view === 'game' || M.view === 'adventures' || M.view === 'adv' ? 'petplay' : 'petcare';
 // The seven rooms (art/mochi/rooms/<id>.svg) and what happens in each.
 const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kitchen'], ['bathroom', '🛁', 'Bathroom'], ['playroom', '🧸', 'Playroom'], ['wardrobe', '👒', 'Wardrobe'], ['garden', '🌷', 'Garden'], ['treasure', '💎', 'Treasures']];
 const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
@@ -104,7 +105,7 @@ function careBar() {
       </div>${foods}${toys}</div>`;
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
-  const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Play with a toy') }[M.view] || '';
+  const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Quick play with a toy') }[M.view] || '';
   const done = M.result ? `<p class="caremsg result" aria-live="polite">✅ ${esc(M.result)}</p>` : '';
   return btns ? `<div class="carebox">${done}<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div></div>` : done;
 }
@@ -117,7 +118,7 @@ function mochiHeader(p, compact = false) {
 }
 const roomName = v => (MOCHI_ROOMS.find(r => r[0] === v) || [v, '🏠', "Mochi's Home"]);
 const PLACE_NAMES = { home: ['🏠', "Mochi's Home"], decorate: ['🪑', 'Decorate the Bedroom'], adventures: ['🗺️', 'Adventures'], boutique: ['🛍️', "Mochi's Boutique"] };
-const placeName = v => v === 'adv' && M.adv ? ['🗺️', ADVENTURES.find(a => a.id === M.adv.id).name] : PLACE_NAMES[v] || roomName(v).slice(1);
+const placeName = v => v === 'game' && M.game ? [PLAY_GAMES.find(g => g.id === M.game.id).e, PLAY_GAMES.find(g => g.id === M.game.id).name] : v === 'adv' && M.adv ? ['🗺️', ADVENTURES.find(a => a.id === M.adv.id).name] : PLACE_NAMES[v] || roomName(v).slice(1);
 // NAV-01: always-visible header. "Main Menu" goes straight to the app's home screen from anywhere, even mid-activity.
 function petHeader(p) {
   const [e, n] = placeName(M.view);
@@ -128,10 +129,10 @@ function petHeader(p) {
 // NAV-02: the local way back (one step up), separate from Main Menu; plus the labeled room picker.
 function petSubnav() {
   if (M.view === 'home') return '';
-  const back = M.view === 'decorate' ? ['bedroom', '⬅️ Back to Bedroom'] : M.view === 'adv' ? ['adventures', '⬅️ Back to Map']
+  const back = M.view === 'decorate' ? ['bedroom', '⬅️ Back to Bedroom'] : M.view === 'adv' ? ['adventures', '⬅️ Back to Map'] : M.view === 'game' ? ['playroom', '⬅️ Back to Playroom']
     : M.view === 'boutique' && M.from === 'shop' ? ['@shop', '⬅️ Back to Prize Shop'] : ['home', `⬅️ ${esc(S.pet.name)}'s Home`];
   const btn = back[0] === '@shop' ? `<button class="btn ghost backbtn" data-go="shop">${back[1]}</button>` : `<button class="btn ghost backbtn" data-mview="${back[0]}">${back[1]}</button>`;
-  return `<nav class="psub" aria-label="Places">${btn}${M.view === 'adv' || M.view === 'decorate' ? '' : '<button class="btn ghost roomsbtn" data-act="rooms" aria-haspopup="dialog">🚪 Rooms</button>'}</nav>`;
+  return `<nav class="psub" aria-label="Places">${btn}${M.view === 'adv' || M.view === 'decorate' || M.view === 'game' ? '' : '<button class="btn ghost roomsbtn" data-act="rooms" aria-haspopup="dialog">🚪 Rooms</button>'}</nav>`;
 }
 const ALL_PLACES = () => MOCHI_ROOMS.concat([['adventures', '🗺️', 'Adventures'], ['boutique', '🛍️', 'Boutique']]);
 function roomPicker() {
@@ -209,6 +210,8 @@ SCREENS.pet = () => {
     : v === 'treasure' ? lay(`<div class="mscroll">${treasureView(p)}</div>`, mochiRoom(p, 'treasure'))
     : v === 'adventures' ? adventuresView(p)
     : v === 'adv' ? adventureView(p)
+    : v === 'game' ? playGameView()
+    : v === 'playroom' ? lay((M.act ? '' : playroomPanel()) + careBar(), mochiRoom(p, 'playroom')) // during toy play, just the toy and Mochi
     : lay(careBar(), mochiRoom(p, v));
   return `<div class="petscreen view-${v}">${petHeader(p)}${petSubnav()}<main class="petmain" id="petmain">${body}</main></div>`;
 };
@@ -238,6 +241,10 @@ HANDLERS.pet = t => {
   const p = S.pet, d = t.dataset;
   if (d.mview) { SFX.tap(); return mochiGo(d.mview); } // never blocked by an animation (BUG-01)
   if (d.act === 'rooms') return roomPicker();
+  // Playroom games (2.1)
+  if (d.gplay) { const m = playModeChoice[d.gplay]; SFX.tap(); return startGame(d.gplay, m && modeOpen(S, d.gplay, m) ? m : 'sprout'); }
+  if (d.gmode) { const [g, m] = d.gmode.split(':'); if (modeOpen(S, g, m)) { playModeChoice[g] = m; SFX.tap(); render(); } return; }
+  if (d.gact) { if (d.gact !== 'jump') gameAction(d.gact); return; } // Jump reacts on touch-down
   if (d.act === 'photo') return takePhoto();
   if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }
   if (d.magic) return useMagic(d.magic);
@@ -305,6 +312,7 @@ HANDLERS.pet = t => {
   if (d.act === 'rinse' && M.act && M.act.kind === 'wash' && M.act.targets.every(x => x.done)) return finishCare('wash');
 };
 AFTER.pet = () => {
+  if (M.view === 'game') { if (!PG || PG.sid !== M.sid) afterGameRender(); return; }
   const added = syncScrapbook(S, today(), { met: true }); if (added.length) save();
   const cel = isRoom(M.view) && pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 400);
   // Swiping across bubbles or brush spots works as well as tapping them.

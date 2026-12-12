@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.0 — Real games in Mochi's Playroom (Work Order 02, release 2.1: PLAY-01–03)
+
+- **🎮 Games in the Playroom.** "Play Games" on Mochi's Home opens the Playroom with game cards at the top: art, name, the three modes and personal bests. Two taps from Mochi's Home start a game. Both games are free (no coins or tickets). Quick play with a toy is still there, below the games.
+- **Modes:** 🌱 Sprout (gentle), 🧭 Explorer and 🛡️ Guardian. A mode opens after finishing the one before it, in that game. Challenge grows with the mode you pick, never with Mochi's form.
+- **🏃 Mochi's Forest Dash:** a side-scrolling run. Tap the big JUMP button, the picture, or press Space to hop logs and stumps, bounce on mushrooms, collect stars, pass checkpoint flags and reach the finish. Three courses (Sunny Path, Mushroom Hollow, Starry Creek), each one different every time. Sprout has no gaps and a bump just nudges Mochi back; Explorer adds creeks; Guardian is faster, with taller logs. A "Jump!" hint helps at the start in Sprout. About 1 minute per run.
+- **🫧 Bubble Magic:** aim by pointing at the picture (or ◀ ▶), launch, and join 3 or more bubbles with the same symbol to pop them and free baby woodland animals. Every bubble has a symbol (★ ♥ ♣ ● ▲), not just a color. Three boards (Clover Meadow, Lily Pond, Hollow Tree). Sprout shows the whole aim path, never runs out and never loses; Explorer and Guardian add stones and a shot limit, and Guardian's branches creep down. ✨ Help aims for you (Sprout and Explorer); 🔄 swaps bubbles; a big move earns a rainbow bubble.
+- **Every game has** a How to play card (first time, and ❓ any time), Pause, Back to Playroom, Main Menu, a results card with 1–3 stars and new-best badges, Play again and Next course/board. Games pause when the app is hidden and stop as soon as she leaves.
+- Finishing a game counts as one play with Mochi (the usual daily care XP). No new rewards or prices.
+- Art for the two game cards, the running scenery, logs, stumps, mushrooms, stars, flags and the five forest babies is from ChatGPT; everything has a drawn fallback.
+
+### Save format
+- New optional field `pet.games` (best score, best time or fewest shots, and times played per game and mode). Schema version stays 2.
+
+### Not in this release
+- The next four games (Café, Treasure Hunt, Music Party, Crystal Quest) and toy-specific play (PLAY-04, PLAY-05) come one per pull request after this.
+
 ## 2.0.0 — Mochi made easy to use (Work Order 02, release 2.0)
 
 - **🏠 Main Menu is always on screen** in Mochi's places: a sticky header with a labeled Main Menu button that works from anywhere, even in the middle of a bath, cooking or an adventure. Leaving costs nothing.

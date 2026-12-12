@@ -34,6 +34,8 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
 | `teach.js` | Pip's teaching intros (data + screen), `artImg` | yes |
 | `music.js`, `shop.js`, `settings.js`, `games.js` | Music, shop/stickers/village/grown-ups, kid settings, mini-games | yes |
+| `minigames.js` | Playroom game rules (pure): Forest Dash courses and physics, Bubble Magic boards, shots and matching, game records | no |
+| `playroom.js` | Playroom game picker and the Forest Dash / Bubble Magic screens (canvas) | yes |
 | `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
@@ -68,6 +70,7 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 - Open Mochi at a place with `go('pet', {view, from})`; `from: 'shop'` makes Back return to the Prize Shop.
 - Every activity panel starts with `actHead(title)` (title + exit). Keep primary controls in `.mctl` and the scene in `.mscene` inside `.mlayout`; long lists go in `.mscroll`.
 - Browser tests must move with visible controls (Main Menu, Back, tiles); `go()` only for setup. `tests/e2e/test_release20.py` checks the first viewport at five sizes; set `LW_SHOTS=<dir>` to keep screenshots.
+- Playroom games: rules in `minigames.js` (no DOM, unit-tested with seeded automatic play-throughs), screens in `playroom.js`. A game is the `game` view (`M.game = {id, mode, layout}`); the loop uses fixed 1/120 s steps, pauses while hidden or paused, and stops when `M.sid` changes. Don't call `render()` while a game runs. New games need a card, How to play, pause, results, replay and records, and a drawn fallback for every picture.
 - Day keys: use `today()` and `normDay()`; one form, `YYYY-M-D`, local time.
 
 ## Questions
@@ -97,5 +100,5 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 
 - Illustrations live in `art/` as `.webp` (keep each under ~150 KB). `build.py` picks them up, ships them with the offline cache and exposes their names as `ART_FILES`. Code must always have a fallback when a file is missing (`artImg`).
 - Mochi's art pack lives in `art/mochi/` (see its README and manifest). `build.py` embeds `characters/*.svg` as `MOCHI_ART` (recolored by `mochiSvg`) and ships `rooms`, `props` and `companions` as cached files (`MOCHI_FILES`). Every shipped SVG must pass `safe_svg` in `build.py` (plain shapes only); the painted reference stays in `docs/mochi/` and isn't shipped.
-- Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners), `story_1`…`story_4` (Reading 6 storybook), `coloring_pip`, `coloring_garden`, `coloring_cottage` (Paint Studio line art; `prepare_art.py` makes them pure black and white), `dish_<recipe id>` and `cook_bowl` (kitchen cooking), `wear_<item id>` (Mochi clothing for items with `art: true`, placed by `WEAR_BOX` in `pet.js`; prompts in `docs/ART_REQUESTS.md`).
+- Names in use: `pip_hello`, `pip_count`, `pip_cheer` (teaching), `region_<subject>` (home cards and level banners), `story_1`…`story_4` (Reading 6 storybook), `coloring_pip`, `coloring_garden`, `coloring_cottage` (Paint Studio line art; `prepare_art.py` makes them pure black and white), `dish_<recipe id>` and `cook_bowl` (kitchen cooking), `game_<id>` (Playroom game cards), `dash_bg`, `dash_log`, `dash_stump`, `dash_mushroom`, `dash_star`, `dash_flag` (Forest Dash), `bub_<critter>` (Bubble Magic babies), `wear_<item id>` (Mochi clothing for items with `art: true`, placed by `WEAR_BOX` in `pet.js`; prompts in `docs/ART_REQUESTS.md`).
 - Art must be original: no existing characters, films or brands. The current set was made in ChatGPT (the owner prefers ChatGPT for new art); convert downloads with `python3 tools/prepare_art.py <file> <name> …`.

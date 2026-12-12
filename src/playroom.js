@@ -1,0 +1,330 @@
+// ---------- PLAYROOM GAMES (DOM + canvas) ----------
+// Game picker in the Playroom and the two games: Mochi's Forest Dash and Bubble Magic. Rules live in minigames.js.
+// Each game has: an illustrated card, a How-to-play card, pause/resume, Back to Playroom, Main Menu, results, replay
+// and personal records. Starter play is free (no coins or tickets). Finishing counts as one "play" care action.
+let PG = null;                 // the game being played: { id, mode, layout, sid, ... }
+const playModeChoice = {};     // mode picked on each card this visit
+const gameArt = (id, cls) => { const g = PLAY_GAMES.find(x => x.id === id); return ART_FILES.includes(g.art) ? `<img class="${cls}" src="art/${g.art}.webp" alt="" decoding="async">` : `<span class="${cls} emo" aria-hidden="true">${g.e}</span>`; };
+function stopPlay() { if (PG) { PG.dead = true; cancelAnimationFrame(PG.raf); PG = null; } }
+const gameRunning = () => !!(PG && !PG.dead && !PG.over);
+
+// ---- PLAY-01: the game picker (top of the Playroom) ----
+function playroomPanel() {
+  const cards = PLAY_GAMES.map(g => {
+    const pick = playModeChoice[g.id] && modeOpen(S, g.id, playModeChoice[g.id]) ? playModeChoice[g.id] : 'sprout';
+    const rec = (S.pet.games[g.id] || {})[pick];
+    const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
+      return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
+    const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
+    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
+    return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
+      <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
+      <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
+  }).join('');
+  return `<div class="gpicker"><h3 class="acttitle">🎮 Games</h3>${cards}</div>`;
+}
+function startGame(id, mode, layout) {
+  if (!PLAY_GAME_IDS.includes(id) || !modeOpen(S, id, mode)) return;
+  const rec = S.pet.games[id];
+  M.game = { id, mode, layout: layout === undefined ? ((rec && rec[mode] ? rec[mode].done : 0) % 3) : layout % 3, tutorial: !rec };
+  mochiGo('game');
+}
+function playGameView() {
+  const g = M.game, def = PLAY_GAMES.find(x => x.id === g.id), mode = PLAY_MODES.find(m => m[0] === g.mode);
+  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  const ctl = g.id === 'forestdash'
+    ? `<button class="btn amber bigjump" data-gact="jump" aria-label="Jump (or press Space)">⬆️ JUMP</button>`
+    : `<div class="bubctl"><button class="btn ghost" data-gact="left" aria-label="Aim left">◀</button><button class="btn amber" data-gact="fire" aria-label="Launch the bubble (or press Space)">🫧 Launch</button><button class="btn ghost" data-gact="right" aria-label="Aim right">▶</button><button class="btn ghost" data-gact="swap" aria-label="Swap with the next bubble" title="Swap">🔄</button>${g.mode !== 'guardian' ? '<button class="btn ghost" data-gact="hint" aria-label="Help me aim" title="Help me aim">✨</button>' : ''}</div>`;
+  return `<div class="gwrap game-${g.id}"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat" aria-live="off"></span>
+      <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
+    <div class="gstage" id="gstage"><canvas id="gcv" role="img" aria-label="${esc(def.name)} play area"></canvas><div class="gover" id="gover"></div></div>
+    <div class="gctl">${ctl}</div></div>`;
+}
+// Overlay cards (tutorial, pause, results) inside the play area.
+function gOverlay(html) { const o = $('#gover'); if (!o) return; o.innerHTML = html ? `<div class="gcardo" role="dialog" aria-modal="false">${html}</div>` : ''; o.classList.toggle('on', !!html); const b = o.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }
+const HOWTO = {
+  forestdash: [['⬆️', 'Tap JUMP (or press Space, or tap the picture) to hop.'], ['🪵', 'Hop over logs and onto tree stumps.'], ['🍄', 'Mushrooms bounce you up high. Grab the ⭐ stars!'], ['🚩', 'Flags save your place. Reach the finish!']],
+  bubblemagic: [['👆', 'Point where to shoot: touch the picture, or use ◀ ▶.'], ['🫧', 'Tap Launch (or lift your finger). Bubbles bounce off the sides.'], ['★', 'Join 3 or more with the same symbol to pop them.'], ['🐰', 'Pop the bubbles holding forest babies to rescue them all!']],
+};
+function showHowTo(first) {
+  if (!PG) return; PG.paused = true;
+  gOverlay(`<h3>${first ? 'How to play' : '❓ How to play'}</h3><ol class="howto">${HOWTO[PG.id].map(([e, t]) => `<li><span aria-hidden="true">${e}</span>${esc(t)}</li>`).join('')}</ol>
+    <div class="row center"><button class="btn" data-gact="resume">${first ? "▶ Let's go!" : '▶ Keep playing'}</button></div>`);
+  speak(HOWTO[PG.id].map(x => x[1]).join(' '));
+}
+function pauseGame() {
+  if (!gameRunning() || PG.paused) return; PG.paused = true; stopSpeech();
+  gOverlay(`<h3>Ⅱ Paused</h3><div class="pausebtns"><button class="btn" data-gact="resume">▶ Keep playing</button><button class="btn ghost" data-gact="restart">🔁 Start over</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button></div>`);
+}
+function resumeGame() { if (!PG || PG.over) return; PG.paused = false; PG.last = 0; gOverlay(''); }
+function showResults(lines, rec, btns) {
+  const badges = rec ? [rec.bestScore && '🏆 New best!', rec.bestTime && '⏱️ Fastest yet!', rec.bestShots && '🎯 Fewest shots yet!', rec.unlocked && `🔓 ${PLAY_MODES.find(m => m[0] === rec.unlocked)[2]} mode is open!`].filter(Boolean) : [];
+  gOverlay(`${lines}${badges.length ? `<p class="gbadges">${badges.join('<br>')}</p>` : ''}<div class="pausebtns">${btns}</div>`);
+}
+// Finishing a game counts as playing with Mochi (the usual daily care XP; no coins or tickets).
+function gameDone(id, mode, stats) {
+  const rec = recordPlay(S, id, mode, stats), care = careAction(S, 'play');
+  save(); checkTrophies();
+  return { rec, xp: care.ok ? care.xp : 0 };
+}
+
+// ---- shared loop: fixed physics steps, paused while hidden or paused, stops when the session changes ----
+function gameLoop(step, draw) {
+  const frame = ts => {
+    if (!PG || PG.dead) return;
+    if (PG.sid !== M.sid || cur.screen !== 'pet' || M.view !== 'game') return stopPlay();
+    if (!PG.last || PG.paused || isHidden()) PG.last = ts;
+    const dt = Math.min(0.1, (ts - PG.last) / 1000); PG.last = ts;
+    if (!PG.paused && !PG.over && !isHidden()) step(dt);
+    draw(); PG.raf = requestAnimationFrame(frame);
+  };
+  PG.raf = requestAnimationFrame(frame);
+}
+function fitCanvas(cv) {
+  const st = $('#gstage'); if (!st || !cv) return { W: 1, H: 1 };
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(200, st.clientWidth), H = Math.max(160, st.clientHeight);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return { W, H, x };
+}
+const imgCache = {};
+function artImage(name) { // an art/<name>.webp image, or null while missing/loading (callers draw a fallback)
+  if (!ART_FILES.includes(name)) return null;
+  if (!imgCache[name]) { const im = new Image(); im.src = `art/${name}.webp`; imgCache[name] = im; }
+  const im = imgCache[name]; return im.complete && im.naturalWidth ? im : null;
+}
+let mochiSprite = null, mochiSpriteKey = '';
+function mochiImage() { // Mochi as drawn in the rooms (form, fur and clothes), cached as an image
+  const key = JSON.stringify([currentForm(S.pet).id, S.pet.color, S.pet.wear]);
+  if (key !== mochiSpriteKey && typeof figureSvgString === 'function' && hasMochiArt()) {
+    mochiSpriteKey = key; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(figureSvgString(S.pet, 'happy')); mochiSprite = im;
+  }
+  return mochiSprite && mochiSprite.complete && mochiSprite.naturalWidth ? mochiSprite : null;
+}
+function drawStar(x, cx, cy, r, fill = '#f7c948') {
+  x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  x.closePath(); x.fillStyle = fill; x.fill(); x.lineWidth = Math.max(1, r * 0.18); x.strokeStyle = '#b8862a'; x.stroke();
+}
+// Draw a picture at its own proportions, w wide, standing on `bottom`.
+function sprite(x, im, left, bottom, w) { const h = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, left, bottom - h, w, h); return h; }
+// Three-slice: the ends keep their shape and the middle stretches, so a stump can be any width.
+function sprite3(x, im, left, top, w, h) {
+  const iw = im.naturalWidth, ih = im.naturalHeight, cap = Math.min(w / 2, h * (iw * 0.3) / ih), sc = iw * 0.3;
+  x.drawImage(im, 0, 0, sc, ih, left, top, cap, h); x.drawImage(im, iw - sc, 0, sc, ih, left + w - cap, top, cap, h);
+  if (w > cap * 2) x.drawImage(im, sc, 0, iw - sc * 2, ih, left + cap - 0.5, top, w - cap * 2 + 1, h);
+}
+const rrect = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+
+// ================= Forest Dash =================
+function startDash() {
+  const g = M.game, c = makeCourse(g.layout, g.mode, Date.now() % 100000 + 1);
+  PG = { id: 'forestdash', mode: g.mode, sid: M.sid, c, st: dashStart(c), paused: false, over: false, acc: 0, jump: false, fx: [], hudT: 0, cam: 0 };
+  const L = DASH_LAYOUTS[c.layout];
+  const step = dt => {
+    PG.acc += dt;
+    while (PG.acc >= DASH.step) {
+      dashStep(c, PG.st, { jump: PG.jump }, DASH.step); PG.jump = false; PG.acc -= DASH.step;
+      for (const ev of PG.st.events) dashEvent(ev);
+      if (PG.st.done) return dashFinish();
+    }
+    PG.hudT -= dt; if (PG.hudT <= 0) { PG.hudT = 0.15; const s = $('#gstat'); if (s) s.innerHTML = `⭐ ${PG.st.got.size}/${c.stars.length} <span class="gprog"><i style="width:${Math.min(100, PG.st.x / c.finish * 100)}%"></i></span>`; }
+  };
+  const draw = () => {
+    const { W, H, x } = fitCanvas($('#gcv')); if (!x) return;
+    const U = Math.min(H / 7, W / 8), gy = H - U * 1.3, st = PG.st, calmish = calm();
+    PG.cam += ((st.x - W / U * 0.28) - PG.cam) * (calmish ? 1 : 0.25); const cam = Math.max(0, PG.cam);
+    const sx = wx => (wx - cam) * U, sy = wy => gy - wy * U;
+    // sky and scenery (parallax)
+    const bg = artImage('dash_bg');
+    if (bg) { // every other copy is mirrored, so the scenery repeats without a seam
+      const bw = H * bg.naturalWidth / bg.naturalHeight, scroll = cam * U * 0.3, first = Math.floor(scroll / bw);
+      for (let i = first, k = first * bw - scroll; k < W; i++, k += bw) { if (i % 2) { x.save(); x.translate(k + bw, 0); x.scale(-1, 1); x.drawImage(bg, 0, 0, bw, H); x.restore(); } else x.drawImage(bg, k, 0, bw, H); } }
+    else { const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, L.sky[0]); gr.addColorStop(1, L.sky[1]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(120,180,110,.45)'; for (let k = -1; k < W / (U * 6) + 2; k++) { const hx = k * U * 6 - ((cam * U * 0.3) % (U * 6)); x.beginPath(); x.ellipse(hx, gy, U * 4, U * 2.2, 0, Math.PI, 0); x.fill(); } }
+    // ground with gaps (a little creek)
+    x.fillStyle = L.ground; let gx = sx(cam - 1);
+    const gaps = c.gaps.filter(gp => sx(gp.x + gp.w) > 0 && sx(gp.x) < W);
+    for (const gp of gaps) { x.fillRect(gx, gy, sx(gp.x) - gx, H - gy); x.fillStyle = '#7cc3e6'; x.fillRect(sx(gp.x), gy + U * 0.35, gp.w * U, H - gy); x.fillStyle = L.ground; gx = sx(gp.x + gp.w); }
+    x.fillRect(gx, gy, W - gx + 1, H - gy); x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, gy, W, U * 0.12);
+    const vis = o => sx(o.x + (o.w || 1)) > -U && sx(o.x) < W + U;
+    // checkpoints and finish
+    for (const cp of c.checkpoints) if (vis({ x: cp, w: 1 })) { const fl = artImage('dash_flag'), on = st.cp >= cp;
+      if (fl) { const fh = U * 1.9; x.drawImage(fl, sx(cp) - U * 0.2, sy(0) - fh, fh * fl.naturalWidth / fl.naturalHeight, fh); } else { x.fillStyle = '#6b5a4a'; x.fillRect(sx(cp), sy(1.8), U * 0.12, U * 1.8); x.fillStyle = on ? '#f08aa8' : '#ddd'; x.beginPath(); x.moveTo(sx(cp) + U * 0.12, sy(1.8)); x.lineTo(sx(cp) + U * 0.9, sy(1.55)); x.lineTo(sx(cp) + U * 0.12, sy(1.3)); x.fill(); }
+      if (on) drawStar(x, sx(cp) + U * 0.5, sy(2.2), U * 0.18, '#ffe27a'); }
+    if (vis({ x: c.finish, w: 2 })) { const fx0 = sx(c.finish); x.fillStyle = '#8a6a4a'; x.fillRect(fx0, sy(3), U * 0.18, U * 3); x.fillRect(fx0 + U * 2, sy(3), U * 0.18, U * 3);
+      for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? '#fff' : '#f08aa8'; x.fillRect(fx0 + k * U * 0.36, sy(3), U * 0.36, U * 0.45); } drawStar(x, fx0 + U * 1.1, sy(3.5), U * 0.35); }
+    // stumps, logs, mushrooms
+    const stumpI = artImage('dash_stump'), logI = artImage('dash_log'), mushI = artImage('dash_mushroom');
+    for (const o of c.solids) if (vis(o)) { if (stumpI) sprite3(x, stumpI, sx(o.x) - U * 0.06, sy(o.h) - U * 0.12, o.w * U + U * 0.12, o.h * U + U * 0.2); else { x.fillStyle = '#a07650'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U + 2, U * 0.12); x.fill(); x.fillStyle = '#d9b48a'; rrect(x, sx(o.x), sy(o.h), o.w * U, U * 0.25, U * 0.12); x.fill(); } }
+    for (const o of c.logs) if (vis(o)) { if (logI) { const lh = (o.h + 0.15) * U, lw = lh * logI.naturalWidth / logI.naturalHeight; x.drawImage(logI, sx(o.x + o.w / 2) - lw / 2, sy(0) - lh + U * 0.05, lw, lh); } else { x.fillStyle = '#9b6b43'; rrect(x, sx(o.x), sy(o.h), o.w * U, o.h * U, U * 0.2); x.fill(); x.fillStyle = '#e2c08f'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U * 0.5, sy(o.h) + U * 0.18, o.w * U * 0.32, U * 0.12, 0, 0, 7); x.fill(); } }
+    for (const o of c.mush) if (vis(o)) { if (mushI) sprite(x, mushI, sx(o.x) - U * 0.15, sy(0) + U * 0.05, o.w * U + U * 0.3); else { x.fillStyle = '#fff3e0'; x.fillRect(sx(o.x) + o.w * U * 0.35, sy(o.h), o.w * U * 0.3, o.h * U); x.fillStyle = '#e8545a'; x.beginPath(); x.ellipse(sx(o.x) + o.w * U / 2, sy(o.h), o.w * U * 0.6, U * 0.5, 0, Math.PI, 0); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(sx(o.x) + o.w * U * 0.35, sy(o.h) - U * 0.25, U * 0.09, 0, 7); x.arc(sx(o.x) + o.w * U * 0.7, sy(o.h) - U * 0.2, U * 0.08, 0, 7); x.fill(); } }
+    // stars
+    const starI = artImage('dash_star'), t = performance.now() / 1000;
+    c.stars.forEach((s, i) => { if (st.got.has(i) || !vis({ x: s.x - 0.5, w: 1 })) return; const bob = calmish ? 0 : Math.sin(t * 3 + i) * 0.06;
+      if (starI) x.drawImage(starI, sx(s.x) - U * 0.32, sy(s.y + bob) - U * 0.32, U * 0.64, U * 0.64); else drawStar(x, sx(s.x), sy(s.y + bob), U * 0.3); });
+    // Mochi
+    const mi = mochiImage(), mw = U * 1.35, mx = sx(st.x + DASH.w / 2), my = sy(st.y);
+    x.save(); x.translate(mx, my);
+    if (!calmish) { if (!st.grounded) x.rotate(Math.max(-0.25, Math.min(0.25, -st.vy * 0.02))); else x.translate(0, -Math.abs(Math.sin(st.t * 12)) * U * 0.06); }
+    if (st.stun > 0 && Math.floor(st.t * 10) % 2) x.globalAlpha = 0.55;
+    if (mi) x.drawImage(mi, -mw / 2, -mw * 0.98, mw, mw); else { x.fillStyle = '#9edcc0'; x.beginPath(); x.ellipse(0, -U * 0.45, U * 0.45, U * 0.45, 0, 0, 7); x.fill(); x.fillStyle = '#5aa86a'; x.beginPath(); x.ellipse(0, -U * 0.98, U * 0.12, U * 0.22, 0.4, 0, 7); x.fill(); }
+    x.restore();
+    // sparkles
+    PG.fx = PG.fx.filter(f => (f.t -= 1 / 60) > 0); for (const f of PG.fx) { x.globalAlpha = Math.max(0, f.t * 2); x.font = `${U * 0.5}px sans-serif`; x.fillText(f.e, sx(f.x), sy(f.y + (0.5 - f.t))); x.globalAlpha = 1; }
+    // gentle hint for the first obstacles of a Sprout run
+    if (PG.mode === 'sprout' && PG.st.x < 40 && !PG.over) { const th = dashThreat(c, st); if (th && th.d >= 0 && th.d < dashJumpLead(th.h - st.y, c.speed) + 1.2) { x.font = `bold ${U * 0.42}px system-ui, sans-serif`; x.fillStyle = '#2f2540'; x.textAlign = 'center'; x.fillText('Jump!', mx, sy(st.y + 2.1)); x.textAlign = 'start'; } }
+  };
+  gameLoop(step, draw);
+  if (M.game.tutorial) showHowTo(true);
+}
+function dashEvent(ev) {
+  const st = PG.st;
+  if (ev === 'star') { SFX.pop(); PG.fx.push({ e: '✨', x: st.x + 0.4, y: st.y + 1.2, t: 0.5 }); }
+  if (ev === 'jump') SFX.tap();
+  if (ev === 'boing') { SFX.pop(); PG.fx.push({ e: '🎵', x: st.x, y: st.y + 1, t: 0.5 }); }
+  if (ev === 'checkpoint') { SFX.good(); PG.fx.push({ e: '🚩', x: st.x + 0.3, y: st.y + 1.6, t: 0.6 }); }
+  if (ev === 'bump' || ev === 'fall') { SFX.tap(); if (PG.mode !== 'sprout') mochiSayGame(ev === 'fall' ? 'Splash! Back to the flag.' : 'Oops! Back to the flag.'); }
+}
+function mochiSayGame(t) { const s = $('#gstat'); speak(t); if (s) { s.setAttribute('aria-live', 'polite'); setTimeout(() => s && s.setAttribute('aria-live', 'off'), 1500); } }
+function dashFinish() {
+  const { c, st } = PG; PG.over = true; SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = dashRating(c, st), { rec, xp } = gameDone('forestdash', PG.mode, { score: st.got.size, time: st.t * 1000 });
+  showResults(`<h3>🏁 You made it!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p>
+    <p>⭐ ${st.got.size} of ${c.stars.length} stars · ⏱️ ${st.t.toFixed(0)} s${st.bumps + st.falls ? ` · ${st.bumps + st.falls} oops` : ' · no bumps!'}${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next course</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak(`You made it! You got ${st.got.size} stars!`);
+}
+
+// ================= Bubble Magic =================
+const BKIND = t => BUB.kinds[t] || ['rainbow', '✦', '#fff'];
+function startBubbles() {
+  const g = M.game, seed = Date.now() % 100000 + 1, bd = makeBoard(g.layout, g.mode, seed), rnd = bubRng(seed + 7);
+  PG = { id: 'bubblemagic', mode: g.mode, sid: M.sid, bd, rnd, angle: 0, cur: nextKind(bd, rnd), next: nextKind(bd, rnd), curRainbow: false, flying: null, anims: [], paused: false, over: false, aiming: false, layout: g.layout };
+  const cv = $('#gcv');
+  const geo = (W, H) => { const U = Math.min(W / (BUB.cols + 0.5), H / (BUB.lose * BUB.rowH + 2.6)), ox = (W - U * (BUB.cols + 0.5)) / 2; return { U, ox, oy: U * 0.15 }; };
+  PG.geo = geo;
+  const step = dt => {
+    if (PG.flying) {
+      const f = PG.flying; f.d += dt * 28;
+      while (f.seg < f.path.length - 1 && f.d >= f.lens[f.seg]) { f.d -= f.lens[f.seg]; f.seg++; }
+      if (f.seg >= f.path.length - 1) { PG.flying = null; landBubble(f); }
+    }
+    PG.anims = PG.anims.filter(a => (a.t += dt) < a.life);
+  };
+  const draw = () => {
+    const { W, H, x } = fitCanvas($('#gcv')); if (!x) return;
+    const { U, ox, oy } = geo(W, H), bd = PG.bd, P = (ux, uy) => [ox + ux * U, oy + uy * U];
+    const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, ['#dff3e4', '#d9ecff', '#efe2cf'][PG.layout]); gr.addColorStop(1, '#fdf6e8'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#8a6a4a'; x.fillRect(ox - U * 0.2, 0, U * (BUB.cols + 0.9), oy + U * 0.12); // the branch everything hangs from
+    // danger line
+    const [, ly] = P(0, BUB.lose * BUB.rowH + 0.05); x.setLineDash([U * 0.2, U * 0.2]); x.strokeStyle = bd.mode === 'sprout' ? 'rgba(90,150,90,.35)' : 'rgba(224,104,90,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(ox, ly); x.lineTo(ox + U * (BUB.cols + 0.5), ly); x.stroke(); x.setLineDash([]);
+    bd.rows.forEach((row, r) => row.forEach((b, c) => { if (!b) return; const p = bubCenter(bd, r, c), [cx, cy] = P(p.x, p.y); drawBubble(x, cx, cy, U * 0.48, b); }));
+    for (const a of PG.anims) { const k = a.t / a.life, [cx, cy] = P(a.x, a.y + (a.drop ? k * k * 6 : 0)); x.globalAlpha = 1 - k; drawBubble(x, cx, cy, U * 0.48 * (a.drop ? 1 : 1 + k * 0.6), a.b); x.globalAlpha = 1;
+      if (a.b.c) { const [tx, ty] = P(a.x, a.y - k * 2); x.font = `${U * 0.6}px sans-serif`; x.textAlign = 'center'; x.fillText('💚', tx, ty); x.textAlign = 'start'; } }
+    // aim guide
+    const L0 = BUB_LAUNCH(), [lx, lyy] = P(L0.x, L0.y);
+    if (!PG.flying && !PG.over) {
+      const assist = BUB_MODES[bd.mode].assist, sh = traceShot(bd, PG.angle); let left = assist === 'full' ? 999 : assist === 'short' ? 3.5 : 1.4;
+      x.fillStyle = 'rgba(60,50,90,.45)';
+      for (let i = 0; i < sh.path.length - 1 && left > 0; i++) { const a = sh.path[i], b = sh.path[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y); for (let d = 0.4; d < len && left > 0; d += 0.45, left -= 0.45) { const [dx, dy] = P(a.x + (b.x - a.x) * d / len, a.y + (b.y - a.y) * d / len); x.beginPath(); x.arc(dx, dy, U * 0.07, 0, 7); x.fill(); } }
+      if (assist === 'full' && sh.cell) { const p = bubCenter(bd, sh.cell[0], sh.cell[1]), [gx, gy] = P(p.x, p.y); x.globalAlpha = 0.35; drawBubble(x, gx, gy, U * 0.48, { t: PG.curRainbow ? -2 : PG.cur }); x.globalAlpha = 1; }
+    }
+    // launcher: Mochi, the current bubble and the next one
+    const mi = mochiImage(); if (mi) x.drawImage(mi, lx - U * 2.6, lyy - U * 1.3, U * 1.9, U * 1.9);
+    if (!PG.flying) drawBubble(x, lx, lyy, U * 0.48, { t: PG.curRainbow ? -2 : PG.cur });
+    else { const f = PG.flying, a = f.path[f.seg], b = f.path[f.seg + 1], k = f.d / f.lens[f.seg], [fx, fy] = P(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k); drawBubble(x, fx, fy, U * 0.48, { t: f.rainbow ? -2 : f.t }); }
+    drawBubble(x, lx + U * 2, lyy + U * 0.2, U * 0.32, { t: PG.bd.rainbow ? -2 : PG.next }); x.font = `bold ${U * 0.28}px system-ui, sans-serif`; x.fillStyle = '#5a4870'; x.textAlign = 'center'; x.fillText('next', lx + U * 2, lyy + U * 0.75); x.textAlign = 'start';
+  };
+  PG.redrawHud = () => { const s = $('#gstat'), M2 = BUB_MODES[bd.mode]; if (s) s.innerHTML = `${bd.rescued.map(c2 => critterIcon(c2)).join('')}${'<span class="gslot">?</span>'.repeat(Math.max(0, bd.critters - bd.rescued.length))}${M2.shots ? ` · 🫧 ${M2.shots - bd.shots} left` : ''}`; };
+  PG.redrawHud(); gameLoop(step, draw);
+  // aiming by pointing at the picture; lifting the finger launches
+  const aimAt = e => { const r = cv.getBoundingClientRect(), { U, ox, oy } = geo(r.width, r.height), L0 = BUB_LAUNCH(); const ux = (e.clientX - r.left - ox) / U, uy = (e.clientY - r.top - oy) / U; if (uy > L0.y - 0.3) return false; PG.angle = Math.max(-1.35, Math.min(1.35, Math.atan2(ux - L0.x, L0.y - uy))); return true; };
+  cv.addEventListener('pointerdown', e => { if (!gameRunning() || PG.paused) return; e.preventDefault(); PG.aiming = aimAt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
+  cv.addEventListener('pointermove', e => { if (PG && PG.aiming) aimAt(e); else if (PG && e.pointerType === 'mouse' && !PG.paused) aimAt(e); });
+  cv.addEventListener('pointerup', e => { if (PG && PG.aiming) { PG.aiming = false; if (aimAt(e)) fireBubble(); } });
+  cv.addEventListener('pointercancel', () => { if (PG) PG.aiming = false; });
+  if (M.game.tutorial) showHowTo(true);
+}
+const critterIcon = c => { const em = (BUB_CRITTERS.find(z => z[0] === c) || [, '🐾'])[1]; return ART_FILES.includes('bub_' + c) ? `<img class="gcrit" src="art/bub_${c}.webp" alt="${c}">` : `<span class="gcrit" role="img" aria-label="${c}">${em}</span>`; };
+function drawBubble(x, cx, cy, r, b) {
+  if (b.s) { x.fillStyle = '#9a96a8'; x.beginPath(); x.arc(cx, cy, r * 0.95, 0, 7); x.fill(); x.strokeStyle = '#6d6880'; x.lineWidth = r * 0.12; x.stroke(); x.beginPath(); x.moveTo(cx - r * 0.4, cy - r * 0.2); x.lineTo(cx, cy + r * 0.1); x.lineTo(cx + r * 0.3, cy - r * 0.3); x.stroke(); return; }
+  const k = b.t === -2 ? null : BKIND(b.t), crit = b.c;
+  if (!k) { const g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); ['#f7c948', '#f08aa8', '#b48ef0', '#6fb7ef', '#7cc77a'].forEach((c, i) => g.addColorStop(i / 4, c)); x.fillStyle = g; }
+  else x.fillStyle = crit ? '#fffaf0' : k[2];
+  x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.lineWidth = crit ? r * 0.22 : r * 0.1; x.strokeStyle = crit && k ? k[2] : 'rgba(47,37,64,.35)'; x.stroke();
+  if (crit) {
+    const im = artImage('bub_' + crit); if (im) x.drawImage(im, cx - r * 0.72, cy - r * 0.72, r * 1.44, r * 1.44);
+    else { x.font = `${r * 1.05}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((BUB_CRITTERS.find(z => z[0] === crit) || [, '🐾'])[1], cx, cy + r * 0.05); }
+    // its symbol on a little badge, so the kind never depends on color alone
+    x.fillStyle = k[2]; x.beginPath(); x.arc(cx + r * 0.62, cy - r * 0.62, r * 0.36, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = `bold ${r * 0.46}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k[1], cx + r * 0.62, cy - r * 0.6);
+  } else { x.fillStyle = '#fff'; x.font = `bold ${r * 0.95}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k ? k[1] : '✦', cx, cy + r * 0.04); }
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.ellipse(cx - r * 0.35, cy - r * 0.4, r * 0.22, r * 0.13, -0.6, 0, 7); x.fill();
+  x.textAlign = 'start'; x.textBaseline = 'alphabetic';
+}
+function fireBubble() {
+  if (!gameRunning() || PG.paused || PG.flying || PG.id !== 'bubblemagic') return;
+  const sh = traceShot(PG.bd, PG.angle); if (!sh.cell) return;
+  const lens = []; for (let i = 0; i < sh.path.length - 1; i++) lens.push(Math.max(1e-6, Math.hypot(sh.path[i + 1].x - sh.path[i].x, sh.path[i + 1].y - sh.path[i].y)));
+  PG.flying = { path: sh.path, lens, seg: 0, d: 0, cell: sh.cell, t: PG.cur, rainbow: PG.curRainbow }; SFX.tap();
+}
+function landBubble(f) {
+  const bd = PG.bd, res = placeBubble(bd, f.cell, f.t, f.rainbow);
+  for (const [r, c] of res.popped) { const p = bubCenter(bd, r, c); PG.anims.push({ x: p.x, y: p.y, b: { t: f.t }, t: 0, life: 0.3 }); }
+  // popped/dropped cells are already empty; draw them from what was there (kind isn't needed for the fade)
+  for (const [r, c] of res.dropped) { const p = bubCenter(bd, r, c); PG.anims.push({ x: p.x, y: p.y, b: { t: 0 }, t: 0, life: 0.6, drop: true }); }
+  for (const cr of res.rescued) { const p = bubCenter(bd, 0, 3); PG.anims.push({ x: p.x, y: p.y + 4, b: { t: 0, c: cr }, t: 0, life: 0.9 }); }
+  if (res.popped.length) SFX.pop(); if (res.rescued.length) { SFX.good(); speak(res.rescued.length > 1 ? 'You rescued them!' : `You rescued the ${res.rescued[0]}!`); }
+  if (res.fizzled) speak('Fizz! Try aiming higher.');
+  PG.curRainbow = false;
+  if (bd.rainbow) { bd.rainbow = false; PG.cur = PG.next; PG.curRainbow = true; PG.next = nextKind(bd, PG.rnd); speak('A rainbow bubble! It matches anything.'); }
+  else { PG.cur = PG.next; PG.next = nextKind(bd, PG.rnd); }
+  if (!PG.curRainbow && !bd.rows.flat().some(b => b && !b.s && b.t === PG.cur)) PG.cur = nextKind(bd, PG.rnd);
+  PG.redrawHud();
+  if (res.won) return bubbleFinish(true);
+  if (res.lost) return bubbleFinish(false);
+}
+function bubbleFinish(won) {
+  const bd = PG.bd; PG.over = true;
+  if (!won) { SFX.tap(); showResults(`<h3>🌿 So close!</h3><p>${bd.rows.slice(BUB.lose).some(r => r.some(Boolean)) ? 'The branches reached the line.' : 'Out of bubbles.'} You rescued ${bd.rescued.length} of ${bd.critters}. Try again?</p>`, null,
+    `<button class="btn" data-gact="again">🔁 Try again</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`); speak('So close! Try again?'); return; }
+  SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = 1 + (bd.shots <= bd.critters * 9 ? 1 : 0) + (bd.shots <= bd.critters * 5 ? 1 : 0);
+  const { rec, xp } = gameDone('bubblemagic', PG.mode, { score: rating, shots: bd.shots });
+  showResults(`<h3>🎉 Everyone is safe!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p><p>${bd.rescued.map(critterIcon).join('')}<br>🫧 ${bd.shots} shots${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next board</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak('Hooray! Everyone is safe!');
+}
+
+// ---- input ----
+function gameAction(a) {
+  if (!PG) return;
+  if (a === 'pause') return PG.paused ? resumeGame() : pauseGame();
+  if (a === 'resume') return resumeGame();
+  if (a === 'help') { if (!PG.over) showHowTo(false); return; }
+  if (a === 'restart' || a === 'again') { const g = M.game; g.tutorial = false; return startGame(g.id, g.mode, g.layout); }
+  if (a === 'next') { const g = M.game; return startGame(g.id, g.mode, g.layout + 1); }
+  if (!gameRunning() || PG.paused) return;
+  if (a === 'jump' && PG.id === 'forestdash') PG.jump = true;
+  if (PG.id === 'bubblemagic') {
+    if (a === 'left') PG.angle = Math.max(-1.35, PG.angle - 0.07);
+    if (a === 'right') PG.angle = Math.min(1.35, PG.angle + 0.07);
+    if (a === 'fire') fireBubble();
+    if (a === 'swap' && !PG.flying && !PG.curRainbow) { [PG.cur, PG.next] = [PG.next, PG.cur]; SFX.tap(); }
+    if (a === 'hint' && !PG.flying) { PG.angle = bestAim(PG.bd, PG.cur).angle; SFX.tap(); }
+  }
+}
+// The jump button reacts on touch-down (no click delay); other buttons go through the normal click handler.
+document.addEventListener('pointerdown', e => {
+  if (cur.screen !== 'pet' || M.view !== 'game' || !PG) return;
+  const b = e.target.closest && e.target.closest('[data-gact="jump"]'); if (b) { e.preventDefault(); gameAction('jump'); return; }
+  if (PG.id === 'forestdash' && e.target.id === 'gcv') { e.preventDefault(); gameAction('jump'); }
+});
+document.addEventListener('keydown', e => {
+  if (cur.screen !== 'pet' || M.view !== 'game' || !PG || e.target.matches('input, textarea, select')) return;
+  const k = e.key;
+  if (k === 'Escape' || k === 'p' || k === 'P') { gameAction('pause'); e.preventDefault(); return; }
+  if (PG.id === 'forestdash' && (k === ' ' || k === 'ArrowUp' || k === 'w')) { if (!e.repeat) gameAction('jump'); e.preventDefault(); }
+  if (PG.id === 'bubblemagic') { const m = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', ArrowUp: 'fire', s: 'swap' }[k]; if (m) { gameAction(m); e.preventDefault(); } }
+});
+document.addEventListener('visibilitychange', () => { if (isHidden() && gameRunning()) pauseGame(); });
+function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else startBubbles(); }

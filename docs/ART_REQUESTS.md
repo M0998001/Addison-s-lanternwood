@@ -101,3 +101,23 @@ These sit in the same range as the existing boutique items (50–400 coins).
 ## For developers
 
 Convert downloads with `python3 tools/prepare_art.py <file> wear_<id> …`. The tool trims the item, removes a plain white background and saves `art/wear_<id>.webp` (≤512 px). Placement boxes are `WEAR_BOX` in `src/pet.js`.
+
+# Playroom games (release 2.1)
+
+Made in ChatGPT in the same chat as the outfits and dishes, in Mochi's style (mint-green Mochi, flat pastel colors, bold soft green-gray outlines, no text, no existing characters). Every picture has a drawn fallback in the code, so the games work before the art arrives.
+
+| File | What it is | Background |
+|---|---|---|
+| `game_forestdash` | Game card: Mochi jumping a log on a sunny forest path, stars, mushroom, checkpoint flag | full 3:2 |
+| `game_bubblemagic` | Game card: Mochi with a bubble wand, symbol bubbles on branches, a baby bunny and hedgehog in bubbles | full 3:2 |
+| `dash_bg` | Side-view forest scenery that repeats left-to-right; plain grass in the lowest fifth | full 3:2 |
+| `dash_log` | Fallen log, side view, ringed cut end, leaf sprout | transparent |
+| `dash_stump` | Wide flat-topped stump, side view (about 2:1); the middle stretches for wider stumps | transparent |
+| `dash_mushroom` | Bouncy red-spotted mushroom | transparent |
+| `dash_star` | Golden collectible star with a soft glow | transparent |
+| `dash_flag` | Checkpoint flag on a wooden pole | transparent |
+| `bub_bunny`, `bub_hedgehog`, `bub_fox`, `bub_owl`, `bub_squirrel` | Baby woodland animals' smiling faces, drawn inside rescue bubbles | transparent |
+
+Convert with `python3 tools/prepare_art.py <file> <name> …` (`dash_` and `bub_` keep transparency and are trimmed).
+
+`dash_bg` note: ChatGPT faded the picture's outer edges to fake a loop, which showed ghost trees. The shipped file is cropped (x 432–1198 of the 1536 px original) through the middles of the pink and yellow trees, and the game mirrors every other copy, so the repeats join into whole trees with no seam.

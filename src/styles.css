@@ -659,3 +659,4 @@ body.calm .cing.glow{animation:none}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.music{grid-template-rows:auto auto}.mstage{grid-column:1;grid-row:1}.music>.row{grid-column:1;grid-row:2}.mpads{grid-column:2;grid-row:1/3}}
 @media (max-height:500px){.music>.row .btn{min-height:46px;padding:6px 14px;font-size:17px}.music{padding:6px;gap:6px}}
 .mpads{flex-wrap:nowrap;gap:6px}.mpad{min-width:44px}@media (max-width:480px){.mpad .msym{font-size:24px}.mpad small{font-size:12px}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker{grid-template-columns:repeat(var(--ng,4),minmax(0,1fr))}.gpicker .gcname{font-size:16px}.gpicker .gcbody small:nth-of-type(1){display:none}.gpicker .gplay{font-size:18px;padding:8px 10px}.gmode{padding:3px 6px;font-size:12px;min-width:44px}}

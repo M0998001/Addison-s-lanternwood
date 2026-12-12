@@ -21,7 +21,7 @@ function playroomPanel() {
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
   }).join('');
-  return `<div class="gpicker"><h3 class="acttitle">🎮 Games</h3>${cards}</div>`;
+  return `<div class="gpicker" style="--ng:${PLAY_GAMES.length}"><h3 class="acttitle">🎮 Games</h3>${cards}</div>`;
 }
 function startGame(id, mode, layout) {
   if (!PLAY_GAME_IDS.includes(id) || !modeOpen(S, id, mode)) return;

@@ -3,6 +3,12 @@
 import pytest
 from test_release20 import SIZES, mochi, visit, box, in_view, boxes, overlaps
 
+def landed(a, shots, timeout=6000):
+    for _ in range(timeout // 100):  # slow machines draw fewer frames, so a long shot can take a while
+        if a.js('PG && !PG.flying && PG.bd.shots') >= shots: return a.js('PG.bd.shots')
+        a.page.wait_for_timeout(100)
+    return a.js('PG.bd.shots')
+
 def play(a, game):
     visit(a, 'playroom'); a.page.click(f'[data-gplay="{game}"]'); a.page.wait_for_timeout(200)
     assert a.js('M.view') == 'game' and a.js('PG && PG.id') == game
@@ -100,11 +106,11 @@ def test_bubble_magic_aim_fire_swap_keyboard(make_app):
     a.page.click('[data-gact="left"]'); a.page.click('[data-gact="left"]'); assert a.js('PG.angle') < 0
     a.page.keyboard.press('ArrowRight'); a.page.keyboard.press('ArrowRight'); a.page.keyboard.press('ArrowRight'); assert a.js('PG.angle') > 0
     cur, nxt = a.js('PG.cur'), a.js('PG.next'); a.page.click('[data-gact="swap"]'); assert [a.js('PG.cur'), a.js('PG.next')] == [nxt, cur]
-    a.page.click('[data-gact="hint"]'); a.page.click('[data-gact="fire"]'); a.page.wait_for_timeout(1600); assert a.js("PG.bd.shots") == 1
-    a.page.keyboard.press('Space'); a.page.wait_for_timeout(1600); assert a.js("PG.bd.shots") == 2
+    a.page.click('[data-gact="hint"]'); a.page.click('[data-gact="fire"]'); assert landed(a, 1) == 1
+    a.page.keyboard.press('Space'); assert landed(a, 2) == 2
     # point at the upper-left of the picture and lift the finger: aims left and fires
-    b = box(a, '#gcv'); a.page.mouse.move(b['x'] + b['w'] * 0.15, b['y'] + b['h'] * 0.3); a.page.mouse.down(); a.page.mouse.up(); a.page.wait_for_timeout(1600)
-    assert a.js('PG.bd.shots') == 3
+    b = box(a, '#gcv'); a.page.mouse.move(b['x'] + b['w'] * 0.15, b['y'] + b['h'] * 0.3); a.page.mouse.down(); a.page.mouse.up()
+    assert landed(a, 3) == 3
     # every bubble kind carries a symbol (not just a color)
     assert all(k[1] for k in a.js('BUB.kinds'))
     assert a.errors == []

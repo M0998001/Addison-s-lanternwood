@@ -34,7 +34,7 @@ function playGameView() {
   const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
   const ctl = g.id === 'forestdash'
     ? `<button class="btn amber bigjump" data-gact="jump" aria-label="Jump (or press Space)">⬆️ JUMP</button>`
-    : `<div class="bubctl"><button class="btn ghost" data-gact="left" aria-label="Aim left">◀</button><button class="btn amber" data-gact="fire" aria-label="Launch the bubble (or press Space)">🫧 Launch</button><button class="btn ghost" data-gact="right" aria-label="Aim right">▶</button><button class="btn ghost" data-gact="swap" aria-label="Swap with the next bubble">🔄 Swap</button>${g.mode !== 'guardian' ? '<button class="btn ghost" data-gact="hint" aria-label="Help me aim">✨ Help</button>' : ''}</div>`;
+    : `<div class="bubctl"><button class="btn ghost" data-gact="left" aria-label="Aim left">◀</button><button class="btn amber" data-gact="fire" aria-label="Launch the bubble (or press Space)">🫧 Launch</button><button class="btn ghost" data-gact="right" aria-label="Aim right">▶</button><button class="btn ghost" data-gact="swap" aria-label="Swap with the next bubble" title="Swap">🔄</button>${g.mode !== 'guardian' ? '<button class="btn ghost" data-gact="hint" aria-label="Help me aim" title="Help me aim">✨</button>' : ''}</div>`;
   return `<div class="gwrap game-${g.id}"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat" aria-live="off"></span>
       <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
     <div class="gstage" id="gstage"><canvas id="gcv" role="img" aria-label="${esc(def.name)} play area"></canvas><div class="gover" id="gover"></div></div>
@@ -194,7 +194,7 @@ function startBubbles() {
   PG.geo = geo;
   const step = dt => {
     if (PG.flying) {
-      const f = PG.flying; f.d += dt * 20;
+      const f = PG.flying; f.d += dt * 28;
       while (f.seg < f.path.length - 1 && f.d >= f.lens[f.seg]) { f.d -= f.lens[f.seg]; f.seg++; }
       if (f.seg >= f.path.length - 1) { PG.flying = null; landBubble(f); }
     }

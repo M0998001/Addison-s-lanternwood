@@ -101,7 +101,7 @@ CHECKS = {
     'home': ['.pethead .menubtn', '[data-mview="playroom"]', '[data-mview="kitchen"]', '[data-mview="bathroom"]', '[data-mview="wardrobe"]', '#petsvg'],
     'kitchen': ['.pethead .menubtn', '.psub .backbtn', '[data-act=dofeed]', '[data-act=cook]', '#petsvg'],
     'bathroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="wash"]', '[data-care="brush"]', '#petsvg'],
-    'playroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="play"]', '#petsvg'],
+    'playroom': ['.pethead .menubtn', '.psub .backbtn', '[data-gplay="forestdash"]', '[data-gplay="bubblemagic"]'],  # 2.1: games first; quick toy play is below
     'bedroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="rest"]', '[data-mview="decorate"]', '#petsvg'],
     'wardrobe': ['.pethead .menubtn', '.psub .backbtn', '.mscroll [data-form]', '#petsvg'],
     'garden': ['.pethead .menubtn', '.psub .backbtn', '[data-plot="0"]', '[data-plot="5"]'],

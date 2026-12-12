@@ -481,3 +481,4 @@ body.calm .stirbtn{transform:none!important}
 .acthead .btn{font-size:17px;padding:8px 14px;min-height:48px}
 .advlayout .mctl .carebox{margin:0}
 @media (max-height:500px){.carebox.cook .cookbowl{width:110px;height:80px}.mctl .caremsg{font-size:17px;margin:2px 0 4px}.mctl .btn{min-height:48px;font-size:18px;padding:8px 16px}.foodtray{max-height:30dvh}}
+@media (max-width:480px){.pethead .pill{display:none}.pethead .title{font-size:19px}}

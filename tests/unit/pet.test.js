@@ -296,3 +296,12 @@ test('cooking: any order works, 2–3 different ingredients, unknown mixes are a
   const back = G.loadFromRaw(JSON.stringify(s)).state; assert.strictEqual(back.pet.recipes.length, 10); assert.strictEqual(back.pet.cooked, 1);
   const bad = clone(s); bad.pet.recipes = ['cocoa', 'pizza']; assert.deepStrictEqual(clone(G.normalize(bad).state.pet.recipes), ['cocoa']);
 });
+
+test('every dish and the mixing bowl have a small transparent picture', () => {
+  const fs2 = require('fs'), p2 = require('path');
+  for (const n of [...G.RECIPES.map(r => 'dish_' + r.id), 'dish_mystery', 'cook_bowl']) {
+    const f = p2.join(__dirname, '..', '..', 'art', `${n}.webp`); assert.ok(fs2.existsSync(f), n);
+    const b = fs2.readFileSync(f); assert.ok(b.length < 150000, n);
+    assert.ok(b.includes(Buffer.from('ALPH')) || b.includes(Buffer.from('VP8L')), `${n} keeps transparency`);
+  }
+});

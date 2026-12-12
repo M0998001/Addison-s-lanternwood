@@ -9,7 +9,7 @@ whenever anything the app ships changes, and builds are reproducible.
 """
 import hashlib, re, json, pathlib, sys
 
-APP_VERSION = '1.8.0'
+APP_VERSION = '1.9.0'
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 ART = ROOT / 'art'  # optional illustrations (webp), picked up automatically

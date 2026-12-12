@@ -45,14 +45,35 @@ function mochiRoom(p, room = 'bedroom') {
 }
 const foodInfo = id => id === 'basic' ? BASIC_SNACK : PET_FOOD.find(f => f.id === id);
 
+const dishPic = (d, cls = 'dishpic') => ART_FILES.includes('dish_' + d.id) ? `<img class="${cls}" src="art/dish_${d.id}.webp" alt="">` : `<span class="${cls} emo" aria-hidden="true">${d.e}</span>`;
+const ingr = id => COOK_INGREDIENTS.find(i => i.id === id);
+function cookPanel() {
+  const c = M.act, bowl = ART_FILES.includes('cook_bowl') ? '<img class="bowlpic" src="art/cook_bowl.webp" alt="">' : '<span class="bowlpic emo" aria-hidden="true">🥣</span>';
+  if (c.stage === 'pick') return `<div class="carebox cook"><p class="caremsg" aria-live="polite">${c.picks.length < 2 ? `Pick ${c.picks.length ? 'one or two more' : '2 or 3'} things to mix!` : c.picks.length === 3 ? 'Bowl is full. Time to mix!' : 'Add one more, or mix now!'}</p>
+    <div class="cookbowl" aria-label="In the bowl: ${c.picks.map(id => ingr(id).name).join(', ') || 'nothing yet'}">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span></div>
+    <div class="grid treats ingrid" role="group" aria-label="Ingredients">${COOK_INGREDIENTS.map(i => { const on = c.picks.includes(i.id); return `<button class="card treat ${on ? 'sel' : ''}" data-ingr="${i.id}" aria-pressed="${on}" ${!on && c.picks.length >= 3 ? 'disabled' : ''}><span class="te">${i.e}</span>${esc(i.name)}</button>`; }).join('')}</div>
+    <div class="row center"><button class="btn" data-act="mix" ${c.picks.length >= 2 ? '' : 'disabled'}>🥄 Mix it!</button><button class="btn ghost" data-act="cancelcare">✖ Not now</button></div></div>`;
+  if (c.stage === 'stir') return `<div class="carebox cook"><p class="caremsg" aria-live="polite">Stir, stir, stir! ${5 - c.stirs} more.</p>
+    <button class="cookbowl stirbtn spin${c.stirs % 2}" data-act="stir" aria-label="Stir the bowl (${c.stirs} of 5)">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span><span class="spoon" aria-hidden="true">🥄</span></button>
+    <div class="stirbar" role="img" aria-label="${c.stirs} of 5 stirs"><i style="width:${c.stirs * 20}%"></i></div></div>`;
+  const d = c.dish;
+  return `<div class="carebox cook done"><p class="caremsg" aria-live="polite">${c.isNew ? '🌟 New recipe! ' : ''}You made ${esc(d.name)}!</p>${dishPic(d, 'dishpic big')}
+    <div class="row center"><button class="btn" data-act="serve">🍽️ Give it to ${esc(S.pet.name)}</button><button class="btn ghost" data-act="cookagain">🔁 Cook again</button></div></div>`;
+}
+function recipeBook() {
+  const p = S.pet;
+  modal(`<h3>📖 Recipe book (${p.recipes.length} of ${RECIPES.length})</h3><div class="recipes">${RECIPES.map(r => { const got = p.recipes.includes(r.id);
+    return `<div class="recipe ${got ? '' : 'locked'}">${got ? dishPic(r) : '<span class="dishpic emo" aria-hidden="true">❔</span>'}<b>${got ? esc(r.name) : 'Secret recipe'}</b><small>${got ? r.needs.map(id => ingr(id).e + ' ' + ingr(id).name).join(' + ') : `Hint: ${ingr(r.needs[0]).e} + ${r.needs.slice(1).map(() => '❓').join(' + ')}`}</small></div>`; }).join('')}</div><div class="row center"><button class="btn" data-m="x">Close</button></div>`, () => { });
+}
 function careBar() {
+  if (M.act && M.act.kind === 'cook') return cookPanel();
   if (M.act) {
     const a = M.act, left = a.targets ? a.targets.filter(t => !t.done).length : 0;
     const msg = { feed: a.food ? `Tap Feed, or drag the ${esc(foodInfo(a.food).name)} to ${esc(S.pet.name)}.` : 'Pick a snack.', wash: left ? `Pop the bubbles! ${left} to go.` : 'All soapy! Now rinse.', brush: `Brush ${left} more time${left === 1 ? '' : 's'}.`, play: left ? `Catch the ${esc(a.icon)}! ${left} to go.` : '' }[a.kind];
     const foods = a.kind === 'feed' ? `<div class="grid treats foodtray">${['basic', ...PET_FOOD.filter(f => S.inv.food[f.id]).map(f => f.id)].map(id => { const f = foodInfo(id); return `<button class="card treat ${a.food === id ? 'sel' : ''}" data-pickfood="${id}" aria-pressed="${a.food === id}"><span class="te">${f.e}</span>${esc(f.name)}<small>${id === 'basic' ? 'Free' : '× ' + S.inv.food[id]}</small></button>`; }).join('')}</div>` : '';
     const toys = a.kind === 'play' && !a.toy ? `<div class="grid treats">${MOCHI_TOYS.filter(t => S.owned.toys.includes(t.id)).map(t => `<button class="card treat" data-picktoy="${t.id}"><span class="te">${t.e}</span>${esc(t.name)}</button>`).join('')}</div>` : '';
     return `<div class="carebox"><p class="caremsg" aria-live="polite">${a.kind === 'play' && !a.toy ? 'Pick a toy to play with.' : msg}</p>${foods}${toys}<div class="row center">
-      ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
+      ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'feed' && M.view === 'kitchen' ? `<button class="btn amber" data-act="cook">🥣 Cook something</button><button class="btn ghost" data-act="recipes">📖 Recipes ${S.pet.recipes.length}/${RECIPES.length}</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
       <button class="btn ghost" data-act="cancelcare">✖ Not now</button></div></div>`;
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
@@ -184,6 +205,24 @@ HANDLERS.pet = t => {
     M.act = a === 'feed' ? { kind: 'feed', food: null } : a === 'wash' ? startTargets('wash', '🫧') : a === 'brush' ? startTargets('brush', '✨') : { kind: 'play', toy: null };
     return render();
   }
+  if (d.act === 'cook') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; render(); return speak('Let\'s cook! Pick 2 or 3 things to mix.'); }
+  if (d.act === 'recipes') return recipeBook();
+  if (d.ingr && M.act && M.act.kind === 'cook' && M.act.stage === 'pick') {
+    const c = M.act, k = c.picks.indexOf(d.ingr);
+    if (k >= 0) c.picks.splice(k, 1); else if (c.picks.length < 3 && ingr(d.ingr)) { c.picks.push(d.ingr); speak(ingr(d.ingr).name); }
+    SFX.tap(); return render();
+  }
+  if (d.act === 'mix' && M.act && M.act.kind === 'cook' && M.act.picks.length >= 2) { M.act.stage = 'stir'; SFX.pop(); return render(); }
+  if (d.act === 'stir' && M.act && M.act.kind === 'cook' && M.act.stage === 'stir') {
+    const c = M.act; c.stirs++; SFX.pop();
+    if (c.stirs >= 5) {
+      c.dish = cookDish(c.picks); c.isNew = recordRecipe(S, c.dish.id); S.pet.cooked = Math.min(1e6, S.pet.cooked + 1); syncScrapbook(S, today()); save();
+      c.stage = 'done'; render(); speak(`${c.isNew ? 'A new recipe! ' : ''}You made ${c.dish.name}!`); if (c.isNew) burst('🌟'); return;
+    }
+    return render();
+  }
+  if (d.act === 'cookagain') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; return render(); }
+  if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done') { const dish = M.act.dish; finishCare('feed', { food: 'basic' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
   if (d.act === 'cancelcare') { M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; return render(); } // nothing was used or changed
   if (d.pickfood) { M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
   if (d.act === 'dofeed' && M.act && M.act.food) return finishCare('feed', { food: M.act.food });

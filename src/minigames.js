@@ -5,6 +5,7 @@ const PLAY_MODES = [['sprout', '🌱', 'Sprout'], ['explorer', '🧭', 'Explorer
 const PLAY_GAMES = [
   { id: 'forestdash', e: '🏃', name: "Mochi's Forest Dash", art: 'game_forestdash', blurb: 'Jump logs, bounce on mushrooms, grab stars!' },
   { id: 'bubblemagic', e: '🫧', name: 'Bubble Magic', art: 'game_bubblemagic', blurb: 'Match 3 bubbles to free the forest babies!' },
+  { id: 'cafe', e: '☕', name: "Mochi's Café", art: 'game_cafe', blurb: 'Cook what the forest babies order!' },
 ];
 const PLAY_GAME_IDS = PLAY_GAMES.map(g => g.id), PLAY_MODE_IDS = PLAY_MODES.map(m => m[0]);
 // A mode opens after finishing the one before it once, in that game. Sprout is always open and free.
@@ -261,3 +262,66 @@ function bestAim(bd, t, steps = 61) {
   }
   return best;
 }
+
+// ================= Mochi's Café =================
+// Forest babies order a dish; Addison works through the recipe's steps: gather, slice, pour, stir, bake, decorate, serve.
+// No timers and no failing: a wrong tap just gets a gentle "not that one". Harder modes add amounts to count and fractions.
+const CAFE_STEPS = { // per recipe: the stages after gathering (serve is always last)
+  smoothie: [['slice', 'banana'], ['pour', 'milk'], ['stir']],
+  berrybowl: [['decorate', 'blueberry']],
+  oatmeal: [['pour', 'milk'], ['stir'], ['decorate', 'honey']],
+  chocobanana: [['slice', 'banana'], ['decorate', 'chocolate']],
+  honeyapple: [['slice', 'apple'], ['decorate', 'honey']],
+  sunsalad: [['slice', 'carrot'], ['stir']],
+  parfait: [['decorate', 'blueberry'], ['decorate', 'honey']],
+  cheeseplate: [['slice', 'apple'], ['slice', 'cheese']],
+  muffin: [['stir'], ['bake'], ['decorate', 'carrot']],
+  cocoa: [['pour', 'milk'], ['stir']],
+};
+const CAFE_LAYOUTS = [
+  { id: 'morning', name: 'Morning Café', menu: ['smoothie', 'oatmeal', 'berrybowl', 'honeyapple', 'cocoa'] },
+  { id: 'picnic', name: 'Picnic Stand', menu: ['sunsalad', 'cheeseplate', 'chocobanana', 'berrybowl', 'honeyapple'] },
+  { id: 'bakery', name: 'Starlight Bakery', menu: ['muffin', 'cocoa', 'parfait', 'oatmeal', 'smoothie'] },
+];
+const CAFE_MODES = {
+  sprout: { orders: 3, amount: [1, 1], fills: [1], cuts: [2], dots: [3], stir: 3, glow: true },
+  explorer: { orders: 4, amount: [1, 3], fills: [1, 0.5], cuts: [2, 3, 4], dots: [3, 4, 5], stir: 3, glow: true },
+  guardian: { orders: 5, amount: [1, 4], fills: [0.25, 0.5, 0.75, 1], cuts: [3, 4, 6], dots: [4, 5, 6], stir: 4, glow: false },
+};
+const FRACTION_NAMES = { 0.25: 'a quarter', 0.5: 'half', 0.75: 'three quarters', 1: 'all the way' };
+function makeCafeDay(layoutIx, mode, seed = 1) {
+  const L = CAFE_LAYOUTS[layoutIx % CAFE_LAYOUTS.length], M = CAFE_MODES[mode] || CAFE_MODES.sprout, rnd = bubRng(seed * 3 + layoutIx);
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const orders = [], who = BUB_CRITTERS.map(c => c[0]);
+  let lastRecipe = null;
+  for (let i = 0; i < M.orders; i++) {
+    let rid; do { rid = pick(L.menu); } while (rid === lastRecipe); lastRecipe = rid;
+    const r = RECIPES.find(x => x.id === rid), items = {};
+    for (const id of r.needs) items[id] = M.amount[0] + Math.floor(rnd() * (M.amount[1] - M.amount[0] + 1));
+    const steps = [{ k: 'gather' }].concat(CAFE_STEPS[rid].map(([k, item]) => k === 'slice' ? { k, item, n: pick(M.cuts) } : k === 'pour' ? { k, item, fill: pick(M.fills) } : k === 'stir' ? { k, n: M.stir } : k === 'decorate' ? { k, item, n: pick(M.dots) } : { k }), [{ k: 'serve' }]);
+    orders.push({ who: who[(i + seed) % who.length], recipe: rid, items, steps });
+  }
+  return { layout: layoutIx % CAFE_LAYOUTS.length, mode, orders, at: 0, step: 0, got: {}, progress: 0, mistakes: 0, served: 0 };
+}
+const cafeOrder = d => d.orders[d.at], cafeStep = d => cafeOrder(d) && cafeOrder(d).steps[d.step];
+// Put an ingredient in the bowl. 'ok' (still gathering), 'done' (all gathered), 'wrong' (not in this recipe), 'enough' (already have them all).
+function cafeGather(d, id) {
+  const o = cafeOrder(d), st = cafeStep(d); if (!o || !st || st.k !== 'gather') return null;
+  if (!o.items[id]) { d.mistakes++; return 'wrong'; }
+  if ((d.got[id] || 0) >= o.items[id]) return 'enough';
+  d.got[id] = (d.got[id] || 0) + 1;
+  return Object.entries(o.items).every(([k, n]) => (d.got[k] || 0) >= n) ? 'done' : 'ok';
+}
+// Pouring is right within a sixteenth of the line.
+const cafePourOk = (target, level) => Math.abs(level - target) <= 1 / 16 + 1e-9;
+// One tap (cut, stir turn or topping); returns true when that step is finished.
+function cafeTap(d) { const st = cafeStep(d); if (!st || !['slice', 'stir', 'decorate'].includes(st.k)) return false; d.progress = Math.min(cafeNeed(st), d.progress + 1); return d.progress >= cafeNeed(st); }
+const cafeNeed = st => st.k === 'slice' ? st.n - 1 : st.n; // n pieces need n-1 cuts
+// Move to the next step (or the next customer). Returns 'step', 'order' or 'day'.
+function cafeNext(d) {
+  const o = cafeOrder(d); d.progress = 0;
+  if (d.step < o.steps.length - 1) { d.step++; return 'step'; }
+  d.served++; d.at++; d.step = 0; d.got = {};
+  return d.at >= d.orders.length ? 'day' : 'order';
+}
+const cafeRating = d => d.mistakes <= 2 ? 3 : d.mistakes <= 6 ? 2 : 1;

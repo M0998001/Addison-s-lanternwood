@@ -119,3 +119,5 @@ Made in ChatGPT in the same chat as the outfits and dishes, in Mochi's style (mi
 | `bub_bunny`, `bub_hedgehog`, `bub_fox`, `bub_owl`, `bub_squirrel` | Baby woodland animals' smiling faces, drawn inside rescue bubbles | transparent |
 
 Convert with `python3 tools/prepare_art.py <file> <name> …` (`dash_` and `bub_` keep transparency and are trimmed).
+
+`dash_bg` note: ChatGPT faded the picture's outer edges to fake a loop, which showed ghost trees. The shipped file is cropped (x 432–1198 of the 1536 px original) through the middles of the pink and yellow trees, and the game mirrors every other copy, so the repeats join into whole trees with no seam.

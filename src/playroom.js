@@ -130,12 +130,14 @@ function startDash() {
   };
   const draw = () => {
     const { W, H, x } = fitCanvas($('#gcv')); if (!x) return;
-    const U = Math.min(H / 7, W / 9), gy = H - U * 1.3, st = PG.st, calmish = calm();
+    const U = Math.min(H / 7, W / 8), gy = H - U * 1.3, st = PG.st, calmish = calm();
     PG.cam += ((st.x - W / U * 0.28) - PG.cam) * (calmish ? 1 : 0.25); const cam = Math.max(0, PG.cam);
     const sx = wx => (wx - cam) * U, sy = wy => gy - wy * U;
     // sky and scenery (parallax)
     const bg = artImage('dash_bg');
-    if (bg) { const bw = H * 1.5, off = -((cam * U * 0.3) % bw); for (let k = off; k < W; k += bw) x.drawImage(bg, k, 0, bw, H); }
+    if (bg) { // every other copy is mirrored, so the scenery repeats without a seam
+      const bw = H * bg.naturalWidth / bg.naturalHeight, scroll = cam * U * 0.3, first = Math.floor(scroll / bw);
+      for (let i = first, k = first * bw - scroll; k < W; i++, k += bw) { if (i % 2) { x.save(); x.translate(k + bw, 0); x.scale(-1, 1); x.drawImage(bg, 0, 0, bw, H); x.restore(); } else x.drawImage(bg, k, 0, bw, H); } }
     else { const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, L.sky[0]); gr.addColorStop(1, L.sky[1]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
       x.fillStyle = 'rgba(120,180,110,.45)'; for (let k = -1; k < W / (U * 6) + 2; k++) { const hx = k * U * 6 - ((cam * U * 0.3) % (U * 6)); x.beginPath(); x.ellipse(hx, gy, U * 4, U * 2.2, 0, Math.PI, 0); x.fill(); } }
     // ground with gaps (a little creek)

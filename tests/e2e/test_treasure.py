@@ -4,7 +4,8 @@ from test_release20 import SIZES, mochi, visit, box, in_view, boxes, overlaps
 from test_release21 import play
 
 def tap_item(a, it):
-    b = box(a, '#hscene'); a.page.mouse.click(b['x'] + it['x'] * b['w'], b['y'] + it['y'] * b['h'])
+    # tap relative to the scene (Playwright scrolls it into view first, so items near the bottom are reachable)
+    b = box(a, '#hscene'); a.page.click('#hscene', position={'x': it['x'] * b['w'], 'y': it['y'] * b['h']}, force=True)
 
 def test_hunt_full_round_records_and_unlock(make_app):
     a = mochi(make_app); a.js("S.coins = 0; S.tickets = 0; save(); 0")
@@ -21,13 +22,14 @@ def test_hunt_decoys_misses_hint_pause_and_cover_lets_taps_through(make_app):
     visit(a, 'playroom'); a.page.click('[data-gmode="treasure:explorer"]'); a.page.click('[data-gplay="treasure"]')
     h = a.js('PG.h'); decoy = next(i for i in h['items'] if not i['target'])
     tap_item(a, decoy); assert a.js('PG.h.misses') == 1 and a.js('PG.h.found.length') == 0
-    b = box(a, '#hscene'); a.page.mouse.click(b['x'] + b['w'] * 0.5, b['y'] + 6); assert a.js('PG.h.misses') == 2  # the sky: nothing there
+    tap_item(a, {'x': 0.5, 'y': 0.02}); assert a.js('PG.h.misses') == 2  # the sky: nothing there
     a.page.click('[data-gact="hhint"]'); assert a.page.locator('.hring').count() == 1
     # a partly covered item is still found by tapping on it (the leaves let the tap through)
     target = next(i for i in h['items'] if i['target'] and i['cover']); tap_item(a, target); assert a.js('PG.h.found.length') == 1
     tap_item(a, target); assert a.js('PG.h.misses') == 2  # tapping it again is fine
     a.page.click('[data-gact="pause"]'); nxt = next(i for i in h['items'] if i['target'] and not i['id'] == target['id'])
-    a.page.mouse.click(b['x'] + nxt['x'] * b['w'], b['y'] + nxt['y'] * b['h']); assert a.js('PG.h.found.length') == 1  # paused: nothing happens
+    a.js("(p) => { const s = document.getElementById('hscene'), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, clientX: r.left + p[0] * r.width, clientY: r.top + p[1] * r.height})); }", [nxt['x'], nxt['y']])
+    assert a.js('PG.h.found.length') == 1  # paused: nothing happens (the pause card covers the scene, so the tap is sent to it directly)
     a.page.click('[data-gact="resume"]'); a.page.click('.pethead .menubtn'); a.page.wait_for_timeout(300)
     assert a.screen() == 'home' and a.js('PG') is None and a.js("S.pet.games.treasure.explorer") is None and a.errors == []
 

@@ -183,3 +183,25 @@ test('wrong ingredients are a gentle mistake; extra taps of a full item do nothi
   assert.ok(G.cafePourOk(0.5, 0.55) && !G.cafePourOk(0.5, 0.6));
   const d2 = G.makeCafeDay(1, 'explorer', 3); d2.mistakes = 7; assert.strictEqual(G.cafeRating(d2), 1);
 });
+
+// ---------- Treasure Hunt (PLAY-04, game 2) ----------
+test('three hunt scenes, three modes; every list item is hidden exactly once inside the scene, never touching another', () => {
+  assert.strictEqual(G.HUNT_SCENES.length, 3);
+  for (let l = 0; l < 3; l++) for (const m of MODES) for (let seed = 1; seed <= 100; seed++) {
+    const h = G.makeHunt(l, m, seed), M = G.HUNT_MODES[m], [x0, y0, x1, y1] = G.HUNT_SCENES[l].zone;
+    assert.strictEqual(h.list.length, M.find); assert.strictEqual(h.items.length, M.find + M.decoys, `${l}/${m}/${seed} all placed`);
+    for (const id of h.list) assert.strictEqual(h.items.filter(i => i.id === id).length, 1);
+    for (const it of h.items) { assert.ok(it.x >= x0 && it.x <= x1 && it.y >= y0 && it.y <= y1); if (it.cover) assert.ok(it.cover.k < 0.5, 'never more than half hidden'); }
+    for (let i = 0; i < h.items.length; i++) for (let j = i + 1; j < h.items.length; j++) assert.ok(G.huntDist(h.items[i], h.items[j]) >= M.size * 1.9 - 1e-9);
+    assert.ok(h.items.filter(i => !i.target).every(i => !h.list.includes(i.id)), 'decoys are never on the list');
+  }
+  assert.ok(G.makeHunt(0, 'sprout', 1).items.every(i => !i.cover)); assert.ok(G.makeHunt(0, 'guardian', 1).items.every(i => i.cover));
+  assert.notDeepStrictEqual(clone(G.makeHunt(0, 'explorer', 1).items), clone(G.makeHunt(0, 'explorer', 2).items), 'random layouts');
+});
+test('tapping finds list items once; decoys and empty spots are gentle misses; the hunt ends when the list is done', () => {
+  const h = G.makeHunt(1, 'explorer', 5), decoy = h.items.find(i => !i.target);
+  assert.strictEqual(G.huntTap(h, decoy.x, decoy.y).k, 'decoy'); assert.strictEqual(G.huntTap(h, 0.5, 0.02).k, 'miss'); assert.strictEqual(h.misses, 2);
+  let last;
+  for (const id of h.list) { const it = h.items.find(i => i.id === id); assert.strictEqual(G.huntHint(h).target, true); last = G.huntTap(h, it.x + it.s * 0.3, it.y); assert.strictEqual(last.k, 'found'); assert.strictEqual(G.huntTap(h, it.x, it.y).k, 'again', 'already found, not a miss'); }
+  assert.ok(last.done); assert.strictEqual(G.huntHint(h), null); assert.strictEqual(h.misses, 2); assert.strictEqual(G.huntRating(h), 3);
+});

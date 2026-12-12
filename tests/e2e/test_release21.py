@@ -33,7 +33,7 @@ def test_cards_show_modes_locks_and_records(make_app):
 def test_games_fit_the_first_viewport(make_app, W, H):
     a = mochi(make_app, viewport={'width': W, 'height': H}); bad = []
     visit(a, 'playroom'); a.js('scrollTo(0,0)')
-    for sel in ['.pethead .menubtn', '.psub .backbtn', '[data-gplay="forestdash"]', '[data-gplay="bubblemagic"]']:
+    for sel in ['.pethead .menubtn', '.psub .backbtn'] + [f'[data-gplay="{g}"]' for g in a.js('PLAY_GAME_IDS') if W > H or g in ('forestdash', 'bubblemagic')]:  # landscape: every game card in view
         if not in_view(a, sel, W, H): bad.append(f'playroom {sel} {box(a, sel)}')
     for game, ctl in [('forestdash', ['[data-gact="jump"]']), ('bubblemagic', ['[data-gact="fire"]', '[data-gact="left"]', '[data-gact="right"]', '[data-gact="swap"]'])]:
         play(a, game); a.js('scrollTo(0,0)')

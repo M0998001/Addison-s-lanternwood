@@ -6,6 +6,7 @@ const PLAY_GAMES = [
   { id: 'forestdash', e: '🏃', name: "Mochi's Forest Dash", art: 'game_forestdash', blurb: 'Jump logs, bounce on mushrooms, grab stars!' },
   { id: 'bubblemagic', e: '🫧', name: 'Bubble Magic', art: 'game_bubblemagic', blurb: 'Match 3 bubbles to free the forest babies!' },
   { id: 'cafe', e: '☕', name: "Mochi's Café", art: 'game_cafe', blurb: 'Cook what the forest babies order!' },
+  { id: 'treasure', e: '🔍', name: 'Treasure Hunt', art: 'game_treasure', blurb: 'Find the hidden treasures!' },
 ];
 const PLAY_GAME_IDS = PLAY_GAMES.map(g => g.id), PLAY_MODE_IDS = PLAY_MODES.map(m => m[0]);
 // A mode opens after finishing the one before it once, in that game. Sprout is always open and free.
@@ -325,3 +326,50 @@ function cafeNext(d) {
   return d.at >= d.orders.length ? 'day' : 'order';
 }
 const cafeRating = d => d.mistakes <= 2 ? 3 : d.mistakes <= 6 ? 2 : 1;
+
+// ================= Treasure Hunt =================
+// Real hidden objects in illustrated scenes: small things tucked in random places, some partly behind leaves or grass.
+// Scene coordinates: x and y from 0 to 1 over a 3:2 picture. Distances use the picture's shape (x counts 1.5×).
+const HUNT_ITEMS = [['key', '🔑', 'golden key'], ['acorn', '🌰', 'acorn'], ['feather', '🪶', 'feather'], ['shell', '🐚', 'seashell'],
+  ['teacup', '☕', 'teacup'], ['crown', '👑', 'little crown'], ['mitten', '🧤', 'mitten'], ['bell', '🔔', 'bell']];
+const HUNT_SCENES = [
+  { id: 'meadow', name: 'Sunny Meadow', zone: [0.05, 0.38, 0.95, 0.93], sky: ['#cdeeff', '#bfe3a8'] },
+  { id: 'attic', name: 'Cozy Attic', zone: [0.05, 0.2, 0.95, 0.93], sky: ['#f3dcc0', '#d9b88f'] },
+  { id: 'pond', name: 'Lily Pond', zone: [0.05, 0.33, 0.95, 0.93], sky: ['#d6ecff', '#9fd4c4'] },
+];
+const HUNT_MODES = {
+  sprout: { find: 4, size: 0.1, cover: 0, decoys: 0, list: 'picture', hint: true },
+  explorer: { find: 6, size: 0.08, cover: 0.35, decoys: 2, list: 'picture', hint: true },
+  guardian: { find: 7, size: 0.065, cover: 0.45, decoys: 1, list: 'shape', hint: false },
+};
+const huntDist = (a, b) => Math.hypot((a.x - b.x) * 1.5, a.y - b.y);
+function makeHunt(layoutIx, mode, seed = 1) {
+  const S0 = HUNT_SCENES[layoutIx % HUNT_SCENES.length], M = HUNT_MODES[mode] || HUNT_MODES.sprout, rnd = bubRng(seed * 7 + layoutIx * 31);
+  const ids = HUNT_ITEMS.map(i => i[0]);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const list = ids.slice(0, M.find), decoys = ids.slice(M.find, M.find + M.decoys), items = [];
+  const [x0, y0, x1, y1] = S0.zone, minD = M.size * 1.9;
+  for (const id of list.concat(decoys)) {
+    let p = null;
+    for (let tries = 0; tries < 400 && !p; tries++) {
+      const c = { x: x0 + M.size / 2 + rnd() * (x1 - x0 - M.size), y: y0 + M.size + rnd() * (y1 - y0 - M.size * 1.5) };
+      if (items.every(o => huntDist(o, c) >= minD)) p = c;
+    }
+    if (!p) continue; // the zone is full (never happens with these sizes; checked by tests)
+    const side = Math.floor(rnd() * 3); // 0: grass from below, 1: leaves from the left, 2: from the right
+    items.push({ id, x: +p.x.toFixed(4), y: +p.y.toFixed(4), s: M.size, target: list.includes(id), found: false, cover: M.cover ? { side, k: M.cover * (0.7 + rnd() * 0.3) } : null });
+  }
+  return { scene: layoutIx % HUNT_SCENES.length, mode, list, items, found: [], misses: 0 };
+}
+// A tap at (x, y). r is the tap radius in picture units (at least the item's own size, so small things stay tappable).
+function huntTap(h, x, y, r = 0) {
+  let best = null, bd = Infinity;
+  for (const it of h.items) { const d = huntDist(it, { x, y }); if (d <= Math.max(r, it.s * 0.75) && d < bd) { bd = d; best = it; } }
+  if (best && best.found) return { k: 'again', id: best.id }; // already found: no harm in tapping it again
+  if (!best) { h.misses++; return { k: 'miss' }; }
+  if (!best.target) { h.misses++; return { k: 'decoy', id: best.id }; }
+  best.found = true; h.found.push(best.id);
+  return { k: 'found', id: best.id, done: h.found.length >= h.list.length };
+}
+const huntHint = h => h.items.find(i => i.target && !i.found) || null;
+const huntRating = h => h.misses <= 2 ? 3 : h.misses <= 6 ? 2 : 1;

@@ -20,7 +20,7 @@ def prepare(src, name):
         if bbox: im = im.crop(bbox)
         side = max(im.size); sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2)); im = sq
         im = im.resize((320, 320), Image.LANCZOS); q = 82
-    elif name.startswith(('wear_', 'dish_', 'cook_', 'dash_', 'bub_')):
+    elif name.startswith(('wear_', 'dish_', 'cook_', 'dash_', 'bub_')) or (name.startswith('hunt_') and name not in ('hunt_meadow', 'hunt_attic', 'hunt_pond')):
         im = im.convert('RGBA')
         if im.getextrema()[3][0] == 255:  # no transparency: clear the white background from the edges inward
             from PIL import ImageDraw

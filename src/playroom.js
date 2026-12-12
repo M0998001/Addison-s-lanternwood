@@ -604,10 +604,11 @@ function crystalGoalHtml(b) {
 function crystalDraw() {
   const box = $('#crystal'); if (!box || !PG) return; const b = PG.b, Mo = CRYSTAL_MODES[b.mode];
   const cells = b.cells.map((row, r) => row.map((x, c) => {
-    if (!x) return '<span class="ccell hole"></span>';
-    if (x.rock) return `<span class="ccell rock" aria-label="rock">🪨</span>`;
+    const at = `grid-area:${r + 1}/${c + 1}`; // fixed places, so the sparkles drawn on top never push crystals around
+    if (!x) return `<span class="ccell hole" style="${at}"></span>`;
+    if (x.rock) return `<span class="ccell rock" style="${at}" aria-label="rock">🪨</span>`;
     const K = BUB.kinds[x.k], sel = PG.sel && PG.sel[0] === r && PG.sel[1] === c;
-    return `<button class="ccell gem ${sel ? 'sel' : ''} ${b.ice[r][c] ? 'ice' : ''}" data-cx="${r},${c}" style="--gc:${K[2]}" aria-label="${K[0]}${x.sp ? ' special' : ''}${b.ice[r][c] ? ', under ice' : ''}"><span class="csym">${K[1]}</span>${x.sp ? `<i class="csp">${SP_MARK[x.sp]}</i>` : ''}</button>`;
+    return `<button class="ccell gem ${sel ? 'sel' : ''} ${b.ice[r][c] ? 'ice' : ''}" data-cx="${r},${c}" style="--gc:${K[2]};${at}" aria-label="${K[0]}${x.sp ? ' special' : ''}${b.ice[r][c] ? ', under ice' : ''}"><span class="csym">${K[1]}</span>${x.sp ? `<i class="csp">${SP_MARK[x.sp]}</i>` : ''}</button>`;
   }).join('')).join('');
   box.innerHTML = `<div class="cbar"><div class="cgoals" aria-label="Goal">${crystalGoalHtml(b)}</div><span class="cmoves">${Mo.moves ? `👣 ${Mo.moves - b.moves} moves` : `👣 ${b.moves}`}</span>
       <button class="btn ghost small" data-gact="chint" ${PG.hints <= 0 ? 'disabled' : ''}>✨ Hint${PG.hints !== Infinity ? ` (${PG.hints})` : ''}</button><button class="btn ghost small cpause" data-gact="pause" aria-label="Pause">Ⅱ</button></div>

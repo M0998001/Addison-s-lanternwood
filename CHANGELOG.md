@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.0 — Mochi made easy to use (Work Order 02, release 2.0)
+
+- **🏠 Main Menu is always on screen** in Mochi's places: a sticky header with a labeled Main Menu button that works from anywhere, even in the middle of a bath, cooking or an adventure. Leaving costs nothing.
+- **Mochi's Home** is the first thing you see: a small room with Mochi, the friend level, four big buttons (Play Games, Feed & Cook, Bath Time, Dress Up) and every other place (Bedroom, Garden, Treasures, Adventures, Boutique). A "Back to the …" button returns to the last room.
+- **A clear way back** in every place: "⬅️ Mochi's Home", "Back to Bedroom" (decorating), "Back to Map" (adventures), "Back to Prize Shop" (Boutique opened from the shop). A labeled **🚪 Rooms** picker replaces the row of nine emoji tabs.
+- **Nothing to scroll for:** buttons sit above the room on tall screens and beside it on wide ones, the room picture has a bounded height, and long lists (wardrobe, treasures, food) scroll inside their own box. Checked at 390×844, 844×390, 768×1024, 1024×768 and 1366×1024.
+- **Every activity has a title and its own exit at the top** ("Back to Kitchen", "Back to Bathroom"…), and a short "✅ Bubble bath done! +3 friendship XP" when it finishes.
+- **Fixes:** changing rooms always works, even during an animation, and stops leftover timers, speech and puzzle callbacks; a cuddle can't interrupt cooking and a dish can't be served twice; photos are one at a time, dropped if you leave before they finish, and a failed save restores the whole album; swiping a finger across bubbles or brush spots now works on touch screens; tap spots never overlap and are at least 44 px; scroll position and keyboard focus survive small updates.
+- **Daily friendship caps no longer reset on reload** on dates with a one-digit month or day (for example 3 January or 3 December). Old saves with either date style are read correctly.
+- **The daily game limit now ends timed games too** (before, only relaxed games stopped), including Paint Studio (which offers to save the painting). Each game ends once; no extra coins or tickets.
+- **Grown-ups' week view and CSV** show Mochi care time and Mochi play time separately; neither counts as game time.
+- The update banner waits until a pet activity or adventure is finished.
+
+### Save format
+- Daily-log entries may include `petcare` and `petplay` seconds (optional, default 0). Day keys are stored in one form, `YYYY-M-D`; padded keys are converted and duplicates merged. Schema version stays 2; older builds ignore the new fields.
+
+### Not changed (owner decisions)
+- No limit on Mochi play time was added. If wanted, a separate optional "Mochi play limit" (off by default) can be added after approval.
+
 ## 1.9.0 — Cooking in Mochi's kitchen
 
 - **🥣 Cook something** in the kitchen: pick 2 or 3 of 10 free ingredients, stir 5 times, and give the dish to Mochi. No coins; serving counts as a normal free snack (the usual daily care XP).

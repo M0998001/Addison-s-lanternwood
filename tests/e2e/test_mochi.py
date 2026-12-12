@@ -1,4 +1,20 @@
 # Mochi handoff P0: positive care on the pet screen.
+# Release 2.0: tests move around with the visible controls only (Main Menu, Back, the Home tiles), never go().
+
+def visit(a, view):
+    """Walk to a Mochi place the way Addison would: Back until Mochi's Home, then tap the tile."""
+    for _ in range(4):
+        if a.js("M.view") in ('home', view): break
+        a.page.click('.psub .backbtn')
+    if view == 'decorate':
+        visit(a, 'bedroom'); a.page.click('#petmain [data-mview="decorate"]'); return
+    if a.js("M.view") != view:
+        a.page.click(f'#petmain [data-mview="{view}"]')
+    assert a.js("M.view") == view
+
+def main_menu_then_mochi(a):
+    a.page.click('.pethead .menubtn'); assert a.screen() == 'home'
+    a.page.click('[data-go="pet"]'); assert a.screen() == 'pet' and a.js("M.view") == 'home'
 
 def test_care_is_free_positive_and_never_doubles(make_app):
     a = make_app().open()
@@ -10,14 +26,14 @@ def test_care_is_free_positive_and_never_doubles(make_app):
     a.page.dblclick('#petsvg', force=True); assert a.js("S.pet.daily.counts.cuddle") == 1
     a.page.wait_for_timeout(1700)
     # bath: 3 bubbles, then rinse; leaving halfway changes nothing
-    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)
+    visit(a, 'bathroom'); a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)
     a.page.click('[data-act=cancelcare]'); assert a.js("S.pet.daily.counts.wash") is None
     a.page.click('[data-care="wash"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     a.page.click('[data-act=rinse]'); assert a.js("S.pet.daily.counts.wash") == 1
     a.page.wait_for_timeout(1700)
     # feed: a treat at a full tummy asks first; "save it" keeps it; the free snack is always there
-    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-pickfood="cupcake"]'); a.page.click('[data-act=dofeed]'); a.page.click('.modal [data-m=no]')
+    visit(a, 'kitchen'); a.page.click('[data-pickfood="cupcake"]'); a.page.click('[data-act=dofeed]'); a.page.click('.modal [data-m=no]')
     assert a.js('S.inv.food.cupcake') == 1 and a.js('S.pet.fedCount') == 0
     a.page.click('[data-pickfood="basic"]')
     # drag the snack onto Mochi
@@ -26,20 +42,20 @@ def test_care_is_free_positive_and_never_doubles(make_app):
     assert a.js('S.pet.fedCount') == 1 and a.js('S.inv.food.cupcake') == 1
     a.page.wait_for_timeout(1700)
     # brush: 3 taps finishes it
-    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="brush"]')
+    visit(a, 'bathroom'); a.page.click('[data-care="brush"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     assert a.js("S.pet.daily.counts.brush") == 1
     a.page.wait_for_timeout(1700)
     # play with the free pinecone
-    a.page.click('[data-mview="playroom"]'); a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
+    visit(a, 'playroom'); a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
     for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
     assert a.js("S.pet.daily.counts.play") == 1
     a.page.wait_for_timeout(1700)
     # nap, then wake right away
-    a.page.click('[data-mview="bedroom"]'); a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')
+    visit(a, 'bedroom'); a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')
     a.page.click('[data-care="rest"]'); assert 'Nap' in a.page.inner_text('[data-care="rest"]')
     # leaving mid-activity leaves nothing stuck
-    a.page.click('[data-mview="bathroom"]'); a.page.click('[data-care="brush"]'); a.js("go('home')"); a.js("go('pet')")
+    visit(a, 'bathroom'); a.page.click('[data-care="brush"]'); main_menu_then_mochi(a); visit(a, 'bathroom')
     assert a.page.locator('[data-care="brush"]').count() == 1 and a.page.locator('[data-target]').count() == 0
     assert a.js('S.coins') == 0 and a.js('S.tickets') == 0
     assert a.errors == []
@@ -48,7 +64,7 @@ def test_boutique_wardrobe_decorate_and_evolution(make_app):
     a = make_app().open()
     a.js("S.coins = 160; S.pet.seenForm = 0; save(); go('pet')")
     a.page.wait_for_timeout(300); assert a.page.locator('.modal').count() == 0, 'no celebration at level 1'
-    a.page.click('[data-mview="boutique"]'); a.page.click('[data-btab="clothes"]')
+    visit(a, 'boutique'); a.page.click('[data-btab="clothes"]')
     a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=no]'); assert a.js('S.coins') == 160
     a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=buy]')
     assert a.js('S.coins') == 110 and a.js('S.pet.wear.head') == 'rbow'
@@ -56,17 +72,17 @@ def test_boutique_wardrobe_decorate_and_evolution(make_app):
     a.page.click('[data-bitem="acc:wizard"]'); assert 'Finish a lesson' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=no]')
     a.page.click('[data-btab="furniture"]'); a.page.click('[data-bitem="furniture:plant"]'); a.page.click('.modal [data-m=buy]')
     assert a.js('S.coins') == 70
-    a.page.click('[data-mview="bedroom"]'); a.page.click('[data-mview="decorate"]'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
+    visit(a, 'bedroom'); visit(a, 'decorate'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
     assert a.js('S.pet.room.floorL') == 'plant'
     a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="__away"]'); assert a.js('S.pet.room') == {} and a.js('S.owned.furniture') == ['plant']
-    a.page.click('[data-mview="wardrobe"]'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
+    visit(a, 'wardrobe'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
     assert a.page.locator('[data-form="forest"]').count() == 0, 'locked forms cannot be picked'
     # growing: celebration once, then the newest form shows
     a.js("addPetXp(S, 400); save(); M.view = 'bedroom'; render()"); a.page.wait_for_timeout(700)
     assert 'Forest Sprout' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
     assert a.js('S.pet.seenForm') == 1 and a.js('currentForm(S.pet).id') == 'forest'
     a.js("render(); celebrate()"); a.page.wait_for_timeout(700); assert a.page.locator('.modal').count() == 0
-    a.page.click('[data-mview="wardrobe"]'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
+    visit(a, 'wardrobe'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
     a.page.reload(); a.page.wait_for_timeout(500); assert a.js('S.pet.activeForm') == 'baby' and a.js('S.pet.xp') >= 400
     assert a.errors == []
 
@@ -98,16 +114,16 @@ def test_rooms_garden_treasures_photos(make_app):
     a = make_app().open()
     a.js("S.pet.seenForm = 4; S.prog.math.best = {5: 9}; S.stats.perfect = 1; save(); go('pet')")
     for room in ['bedroom', 'kitchen', 'bathroom', 'playroom', 'wardrobe', 'garden', 'treasure']:
-        a.page.click(f'[data-mview="{room}"]'); a.page.wait_for_timeout(150)
+        visit(a, room); a.page.wait_for_timeout(150)
         assert a.page.locator(f'.mroom.room-{room} img.mbg').count() == 1, room
         assert a.js(f"document.querySelector('.mroom img.mbg').complete && document.querySelector('.mroom img.mbg').naturalWidth > 0"), f'{room} backdrop loads'
     # garden: plant, water 3 times, pick
-    a.page.click('[data-mview="garden"]'); a.page.click('[data-plot="0"]'); a.page.click('.modal [data-m="tulip"]')
+    visit(a, 'garden'); a.page.click('[data-plot="0"]'); a.page.click('.modal [data-m="tulip"]')
     for _ in range(3): a.page.click('[data-plot="0"]', force=True)
     assert a.js("gardenStage(S.pet.garden[0])") == 'bloom'
     a.page.click('[data-plot="0"]', force=True); assert a.js('S.pet.picked') == 1 and a.js('S.pet.garden[0]') is None
     # treasure room: math magic unlocked, others locked; scrapbook has milestones
-    a.page.click('[data-mview="treasure"]')
+    visit(a, 'treasure')
     assert a.page.locator('[data-magic="math"]').count() == 1 and a.page.locator('[data-magic="reading"]').count() == 0
     a.page.click('[data-magic="math"]'); assert a.page.locator('.magicfx').count() == 1
     txt = a.page.inner_text('.scrapbook')
@@ -161,10 +177,10 @@ def test_adventures_companions_and_finds(make_app):
     a = make_app().open()
     a.js("for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; S.prog.math.best[10] = 10; S.pet.seenForm = 4; save(); go('pet')")
     assert a.js('lanternsLit(S)') == 37
-    a.page.click('[data-mview="adventures"]'); assert a.page.locator('[data-adv]').count() == 8
+    visit(a, 'adventures'); assert a.page.locator('[data-adv]').count() == 8
     xp0 = a.js('S.pet.xp'); coins0 = a.js('S.coins')
     for adv in ['mushroom', 'caverns', 'falls', 'secretgarden']:
-        a.page.click('[data-mview="adventures"]'); a.page.click(f'[data-adv="{adv}"]'); a.page.wait_for_timeout(200)
+        visit(a, 'adventures'); a.page.click(f'[data-adv="{adv}"]'); a.page.wait_for_timeout(200)
         _solve(a)
         assert a.js('M.adv.stage') == 'done' and a.js('M.adv.first') is True, adv
         assert 'You found' in a.page.inner_text('#petsay')
@@ -173,20 +189,20 @@ def test_adventures_companions_and_finds(make_app):
     a.page.click('[data-advagain="1"]'); _solve(a); assert a.js('M.adv.first') is False and a.js('S.pet.xp') == xp0 + 120
     assert a.js("S.owned.furniture.filter(f => f === 'mushlamp').length") == 1 and a.js("S.owned.colors.includes('aqua')")
     # companion: Ember (math level 10) can visit; others are locked
-    a.page.click('[data-mview="treasure"]'); assert a.page.locator('[data-companion]').count() == 1
+    visit(a, 'treasure'); assert a.page.locator('[data-companion]').count() == 1
     a.page.click('[data-companion="ember"]'); assert a.js('S.pet.companion') == 'ember'
-    a.page.click('[data-mview="bedroom"]'); assert a.page.locator('img.mcomp').count() == 1
+    visit(a, 'bedroom'); assert a.page.locator('img.mcomp').count() == 1
     assert 'Glow Gem' in a.js("document.body.innerText") or True
-    a.page.click('[data-mview="treasure"]'); assert 'Glow Gem' in a.page.inner_text('body') and 'Mushroom Forest' in a.page.inner_text('.scrapbook')
+    visit(a, 'treasure'); assert 'Glow Gem' in a.page.inner_text('body') and 'Mushroom Forest' in a.page.inner_text('.scrapbook')
     # leaving mid-sequence leaves no timers behind
-    a.page.click('[data-mview="adventures"]'); a.page.click('[data-adv="ruins"]'); a.js("go('home')"); a.page.wait_for_timeout(1500)
+    visit(a, 'adventures'); a.page.click('[data-adv="ruins"]'); a.page.click('.pethead .menubtn'); a.page.wait_for_timeout(1500)
     assert a.screen() == 'home'
     assert a.errors == []
 
 def test_kitchen_cooking(make_app):
     a = make_app().open()
     a.js("S.coins = 0; S.pet.seenForm = 4; save(); go('pet')")
-    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-act=cook]')
+    visit(a, 'kitchen'); a.page.click('[data-act=cook]')
     assert a.page.is_disabled('[data-act=mix]')
     for i in ['banana', 'chocolate']: a.page.click(f'[data-ingr="{i}"]')
     a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="milk"]')  # tap again to take it out
@@ -203,8 +219,8 @@ def test_kitchen_cooking(make_app):
     for _ in range(5): a.page.click('[data-act=stir]')
     assert "Mystery Mix" in a.page.inner_text('.carebox') and a.js('S.pet.recipes') == ['chocobanana']
     a.page.click('[data-act=cookagain]'); a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]'); a.page.click('[data-act=stir]')
-    a.js("go('home')"); a.js("go('pet')")
+    main_menu_then_mochi(a)
     assert a.js('S.pet.recipes') == ['chocobanana'] and a.js('S.pet.cooked') == 2
-    a.page.click('[data-mview="kitchen"]'); a.page.click('[data-act=recipes]')
+    visit(a, 'kitchen'); a.page.click('[data-act=recipes]')
     assert 'Recipe book (1 of 10)' in a.page.inner_text('.modal') and 'Hint' in a.page.inner_text('.modal')
     assert a.errors == []

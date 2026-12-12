@@ -75,7 +75,7 @@ function recommendation(state, now = Date.now()) {
 
 // ---- Daily log: learning vs game vs other time, lessons, first-try accuracy ----
 function dayEntry(state, day = today()) {
-  const d = state.daily[day] || (state.daily[day] = { learn: 0, play: 0, other: 0, lessons: 0, q: 0, first: 0, hinted: 0 });
+  const d = state.daily[day] || (state.daily[day] = Object.fromEntries(DAILY_FIELDS.map(f => [f, 0])));
   const keys = Object.keys(state.daily);
   if (keys.length > DAILY_KEEP) keys.sort((x, y) => dayNum(x) - dayNum(y)).slice(0, keys.length - DAILY_KEEP).forEach(k => delete state.daily[k]);
   return d;
@@ -89,9 +89,9 @@ function logLesson(state, outcomes, now = Date.now()) {
   state.stats.firstQ = (state.stats.firstQ || 0) + outcomes.length;
 }
 function weekSummary(state, now = Date.now()) {
-  const days = []; for (let i = 6; i >= 0; i--) { const t = new Date(now - i * DAY_MS); const k = today(t); days.push({ key: k, date: t, ...(state.daily[k] || { learn: 0, play: 0, other: 0, lessons: 0, q: 0, first: 0, hinted: 0 }) }); }
+  const days = []; for (let i = 6; i >= 0; i--) { const t = new Date(now - i * DAY_MS); const k = today(t); days.push({ key: k, date: t, ...Object.fromEntries(DAILY_FIELDS.map(f => [f, 0])), ...(state.daily[k] || {}) }); }
   const sum = f => days.reduce((s, d) => s + (d[f] || 0), 0);
-  return { days, learnMin: Math.round(sum('learn') / 60), playMin: Math.round(sum('play') / 60), otherMin: Math.round(sum('other') / 60), lessons: sum('lessons'), q: sum('q'), first: sum('first'), hinted: sum('hinted') };
+  return { days, learnMin: Math.round(sum('learn') / 60), playMin: Math.round(sum('play') / 60), otherMin: Math.round(sum('other') / 60), petCareMin: Math.round(sum('petcare') / 60), petPlayMin: Math.round(sum('petplay') / 60), lessons: sum('lessons'), q: sum('q'), first: sum('first'), hinted: sum('hinted') };
 }
 const lanternsLit = state => SUBJECT_KEYS.reduce((n, k) => n + Object.values(state.prog[k].best).filter(b => b >= PASS_SCORE).length, 0);
 
@@ -99,8 +99,8 @@ const lanternsLit = state => SUBJECT_KEYS.reduce((n, k) => n + Object.values(sta
 function reportCSV(state, now = Date.now()) {
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [['Lanternwood progress report', state.name, new Date(now).toISOString().slice(0, 10)].map(q).join(','), '',
-    ['Day', 'Learning minutes', 'Game minutes', 'Other minutes', 'Lessons', 'Questions', 'Right first try', 'With a hint'].map(q).join(',')];
-  for (const d of weekSummary(state, now).days) rows.push([d.key, Math.round(d.learn / 60), Math.round(d.play / 60), Math.round(d.other / 60), d.lessons, d.q, d.first, d.hinted].join(','));
+    ['Day', 'Learning minutes', 'Game minutes', 'Other minutes', 'Mochi care minutes', 'Mochi play minutes', 'Lessons', 'Questions', 'Right first try', 'With a hint'].map(q).join(',')];
+  for (const d of weekSummary(state, now).days) rows.push([d.key, Math.round(d.learn / 60), Math.round(d.play / 60), Math.round(d.other / 60), Math.round(d.petcare / 60), Math.round(d.petplay / 60), d.lessons, d.q, d.first, d.hinted].join(','));
   rows.push('', ['Skill', 'Status', 'Answered', 'Right first try (no hint)', 'With a hint', 'Last practiced'].map(q).join(','));
   for (const [id, k] of Object.entries(state.skills)) { const info = skillInfo(id); if (!info) continue; rows.push([q(info.name), skillStatus(k, now), k.n, k.ok, k.hinted, k.last ? new Date(k.last).toISOString().slice(0, 10) : ''].join(',')); }
   rows.push('', ['Date', 'Subject', 'Level', 'Score', 'Coins'].map(q).join(','));

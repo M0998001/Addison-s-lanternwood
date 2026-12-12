@@ -62,6 +62,14 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 - Game clocks must pause while `isHidden()`.
 - Grown-up screens (`pin`, `parent`) are never interrupted by the time limit.
 
+## Mochi navigation (2.0)
+
+- Places are `M.view`: `home` (dashboard, default), a room id, `decorate`, `adventures`, `adv`, `boutique`. Move between them only with `mochiGo(view)` (buttons use `data-mview`); it resets `Timers`, speech and modals, bumps `M.sid` and scrolls to the top. Async work (photos) must check its session before touching the screen.
+- Open Mochi at a place with `go('pet', {view, from})`; `from: 'shop'` makes Back return to the Prize Shop.
+- Every activity panel starts with `actHead(title)` (title + exit). Keep primary controls in `.mctl` and the scene in `.mscene` inside `.mlayout`; long lists go in `.mscroll`.
+- Browser tests must move with visible controls (Main Menu, Back, tiles); `go()` only for setup. `tests/e2e/test_release20.py` checks the first viewport at five sizes; set `LW_SHOTS=<dir>` to keep screenshots.
+- Day keys: use `today()` and `normDay()`; one form, `YYYY-M-D`, local time.
+
 ## Questions
 
 - Answers are select → Check → Next; nothing auto-advances. Mark question types whose choices must not be read aloud with `noRead(...)` (see the end of `reading.js` and `art.js`); `choiceSpeech` (or a choice's `say`, set via `MC(..., {sayChoice})`) is what the read-aloud button says. A unit test checks that readable answers never sound identical.

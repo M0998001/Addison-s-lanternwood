@@ -428,3 +428,60 @@ body.calm .seqbtn.lit{transform:none}
 .recipe.locked{opacity:.75}
 @media (prefers-reduced-motion: reduce){.stirbtn{transform:none!important}.carebox.done .dishpic.big{animation:none}}
 body.calm .stirbtn{transform:none!important}
+
+/* ---------- Release 2.0: Mochi navigation and layout (NAV-01..05, BUG-05) ---------- */
+.pethead{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;margin:calc(-1 * max(12px, env(safe-area-inset-top))) -16px 10px;
+  padding:max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background:rgba(35,42,87,.94);border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgba(10,5,30,.3)}
+.pethead .title{flex:1;min-width:0;color:#fff;font-weight:600;font-size:clamp(18px,3vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pethead .menubtn{white-space:nowrap;min-height:48px;flex:none}
+.pethead .pill{flex:none;font-size:18px;padding:4px 12px 4px 6px}
+.psub{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0 0 10px}
+.psub .btn{font-size:18px;padding:8px 16px;min-height:48px;white-space:nowrap}
+.psub .backbtn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.roompick .card{min-height:84px}
+.mlayout{display:flex;flex-direction:column;gap:8px}
+.mctl,.mscene{min-width:0}
+.mctl .carebox{margin:0}
+.mscene .mroom{max-width:calc(46vh * 5 / 3);max-width:calc(46dvh * 5 / 3);margin:0 auto}
+.mscroll{max-height:38vh;max-height:38dvh;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(35,42,87,.35);border-radius:18px;padding:0 8px 8px;overscroll-behavior:contain}
+.mscroll .sectionh:first-child{margin-top:10px}
+.foodtray{max-height:26vh;max-height:26dvh;overflow:auto;overscroll-behavior:contain;padding:4px}
+.acttitle{margin:2px 0 0;text-align:center;font-size:22px}
+.caremsg.result{color:#2f6b3a}
+.mroom.swipe{touch-action:none}
+.ctarget{min-width:0;min-height:0;width:max(44px,min(64px,17cqw));height:max(44px,min(64px,17cqw));display:grid;place-items:center;padding:0}
+.gplot{min-width:0;min-height:0;width:max(44px,min(56px,14cqw));height:max(44px,min(56px,14cqw));padding:0;display:grid;place-items:center}
+.advitem{min-width:0;min-height:0;width:max(44px,min(52px,14cqw));height:max(44px,min(52px,14cqw));padding:0;display:grid;place-items:center}
+.pethome{display:flex;flex-direction:column;gap:10px}
+.phscene .mroom{max-width:calc(30vh * 5 / 3);max-width:calc(30dvh * 5 / 3);margin:0 auto}
+.phside{display:flex;flex-direction:column;gap:10px}
+.phlevel{background:rgba(255,255,255,.8);border-radius:16px;padding:8px 14px;font-size:18px}
+.phbig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phbtn{min-height:76px;font-size:20px;font-weight:700;padding:8px}
+.phbtn .te{font-size:32px}
+.phmore{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.phmore .btn{font-size:18px;padding:8px 16px;min-height:48px}
+.resume{align-self:center}
+@media (min-aspect-ratio:4/3) and (min-width:700px){
+  .mlayout{flex-direction:row;align-items:flex-start;gap:12px}
+  .mscene{order:-1;flex:1.25 1 0}
+  .mctl{flex:1 1 0;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overflow:auto;overscroll-behavior:contain}
+  .mscene .mroom{max-width:calc((100vh - 140px) * 5 / 3);max-width:calc((100dvh - 140px) * 5 / 3)}
+  .mctl .mscroll{max-height:none}
+  .pethome{flex-direction:row;align-items:flex-start;flex-wrap:wrap}
+  .pethome .phscene{flex:1.2 1 0;min-width:0}
+  .pethome .phside{flex:1 1 0;min-width:280px}
+  .pethome .sectionh,.pethome .phmore,.pethome .petlevel{flex:1 1 100%}
+  .phscene .mroom{max-width:calc((100vh - 130px) * 5 / 3);max-width:calc((100dvh - 130px) * 5 / 3)}
+}
+@media (max-height:500px){.pethead{padding-top:max(4px, env(safe-area-inset-top));padding-bottom:4px}.psub{margin-bottom:6px}.phbtn{min-height:60px}.phbtn .te{font-size:26px}.phbtn small{display:none}}
+.acthead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.acthead .acttitle{margin:0;text-align:left;flex:1}
+.acthead .btn{font-size:17px;padding:8px 14px;min-height:48px}
+.advlayout .mctl .carebox{margin:0}
+@media (max-height:500px){.carebox.cook .cookbowl{width:110px;height:80px}.mctl .caremsg{font-size:17px;margin:2px 0 4px}.mctl .btn{min-height:48px;font-size:18px;padding:8px 16px}.foodtray{max-height:30dvh}}
+@media (max-width:480px){.pethead .pill{display:none}.pethead .title{font-size:19px}}
+.view-boutique .btabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px;scrollbar-width:thin}
+.view-boutique .btabs .tab{white-space:nowrap;flex:none}
+@media (max-height:500px){.view-boutique .btabs .tab{padding:8px 14px;font-size:17px}.view-boutique .bitem .te{font-size:30px}.view-boutique .bitem{padding:6px}}

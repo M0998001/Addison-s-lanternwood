@@ -17,7 +17,16 @@ const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
 const GALLERY_MAX = 12;
 const GALLERY_ITEM_MAX = 400000;
 
+// One day-key format everywhere: local calendar date, unpadded "YYYY-M-D" (what every build has written).
+// normDay accepts padded or unpadded keys ("2027-01-03" → "2027-1-3") and returns null for anything else.
 function today(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+// Daily log fields: learn/play (ticket games)/other, Mochi care and Mochi play time (seconds), lesson counts.
+const DAILY_FIELDS = ['learn', 'play', 'other', 'petcare', 'petplay', 'lessons', 'q', 'first', 'hinted'];
+function normDay(s) {
+  const m = typeof s === 'string' && /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s); if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return `${y}-${mo}-${d}`;
+}
 
 function emptyStats() {
   const bySubj = {}; SUBJECT_KEYS.forEach(k => bySubj[k] = { lessons: 0, questions: 0, correct: 0, passed: 0 });
@@ -148,9 +157,9 @@ function normalize(input, { strict = false } = {}) {
   const pc = isObj(p.care) ? p.care : (p.care !== undefined && note('pet.care invalid'), {});
   s.pet.care = {}; for (const k of CARE_KEYS) s.pet.care[k] = int(pc[k], CARE_FLOOR, CARE_MAX, CARE_START[k], `pet.care.${k}`);
   s.pet.daily = null;
-  if (isObj(p.daily) && typeof p.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.daily.day)) {
+  if (isObj(p.daily) && normDay(p.daily.day)) {
     const counts = {}; if (isObj(p.daily.counts)) for (const k of Object.keys(CARE_ACTIONS)) { const v = p.daily.counts[k]; if (Number.isInteger(v) && v >= 0 && v <= 9999) counts[k] = v; else if (v !== undefined) note(`pet.daily.counts.${k} invalid`); }
-    s.pet.daily = { day: p.daily.day, xp: int(p.daily.xp, 0, CARE_XP_DAILY_CAP, 0, 'pet.daily.xp'), counts };
+    s.pet.daily = { day: normDay(p.daily.day), xp: int(p.daily.xp, 0, CARE_XP_DAILY_CAP, 0, 'pet.daily.xp'), counts };
   } else if (p.daily !== undefined && p.daily !== null) note('pet.daily invalid');
   s.pet.masteryXp = Array.isArray(p.masteryXp) ? [...new Set(p.masteryXp.filter(id => typeof id === 'string' && id.length <= 40))].slice(0, 500) : (p.masteryXp !== undefined && note('pet.masteryXp invalid'), []);
   s.pet.room = {};
@@ -163,7 +172,7 @@ function normalize(input, { strict = false } = {}) {
   s.pet.companion = p.companion === null || p.companion === undefined ? null : (MOCHI_COMPANIONS.some(c => c.id === p.companion) ? p.companion : (note('pet.companion invalid'), null));
   const dayRe = /^\d{4}-\d{1,2}-\d{1,2}$/, ms = milestoneIds();
   s.pet.scrapbook = {};
-  if (isObj(p.scrapbook)) for (const [k, v] of Object.entries(p.scrapbook)) { if (ms.includes(k) && typeof v === 'string' && dayRe.test(v)) s.pet.scrapbook[k] = v; else note(`pet.scrapbook.${k} invalid`); }
+  if (isObj(p.scrapbook)) for (const [k, v] of Object.entries(p.scrapbook)) { if (ms.includes(k) && dayRe.test(v) && normDay(v)) s.pet.scrapbook[k] = normDay(v); else note(`pet.scrapbook.${k} invalid`); }
   else if (p.scrapbook !== undefined) note('pet.scrapbook invalid');
   s.pet.garden = Array(GARDEN_PLOTS).fill(null);
   if (Array.isArray(p.garden)) p.garden.slice(0, GARDEN_PLOTS).forEach((pl, i) => { if (pl === null) return; if (isObj(pl) && GARDEN_FLOWERS.some(f => f.id === pl.f) && Number.isInteger(pl.w) && pl.w >= 0 && pl.w <= GARDEN_GROW) s.pet.garden[i] = { f: pl.f, w: pl.w }; else note(`pet.garden.${i} invalid`); });
@@ -226,18 +235,20 @@ function normalize(input, { strict = false } = {}) {
   if (dk.length > 400) note('daily too long');
   for (const day of dk.slice(-400)) {
     const d = input.daily[day];
-    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(day) || !isObj(d)) { note('daily entry invalid'); continue; }
-    const out = {}; for (const f of ['learn', 'play', 'other', 'lessons', 'q', 'first', 'hinted']) { const v = d[f] === undefined ? 0 : d[f]; out[f] = Number.isInteger(v) && v >= 0 && v <= 1e6 ? v : (note(`daily.${f} invalid`), 0); }
-    s.daily[day] = out;
+    const key = normDay(day);
+    if (!key || !isObj(d)) { note('daily entry invalid'); continue; }
+    const out = {}; for (const f of DAILY_FIELDS) { const v = d[f] === undefined ? 0 : d[f]; out[f] = Number.isInteger(v) && v >= 0 && v <= 1e6 ? v : (note(`daily.${f} invalid`), 0); }
+    // a padded and an unpadded key for the same day merge (largest value per field, so nothing is double-counted)
+    s.daily[key] = s.daily[key] ? Object.fromEntries(DAILY_FIELDS.map(f => [f, Math.max(s.daily[key][f], out[f])])) : out;
   }
   const as = input.assignment;
   s.assignment = (as === null || as === undefined) ? null : (isObj(as) && SUBJECT_KEYS.includes(as.subj) && Number.isInteger(as.lvl) && as.lvl >= 1 && as.lvl <= 10
-    ? { subj: as.subj, lvl: as.lvl, set: num(as.set, 0, 1e14, Date.now(), 'assignment.set'), doneDay: typeof as.doneDay === 'string' && as.doneDay.length <= 12 ? as.doneDay : null }
+    ? { subj: as.subj, lvl: as.lvl, set: num(as.set, 0, 1e14, Date.now(), 'assignment.set'), doneDay: normDay(as.doneDay) }
     : (note('assignment invalid'), null));
   s.seenTeach = input.seenTeach === undefined ? [] : (Array.isArray(input.seenTeach) && input.seenTeach.length <= 100 && input.seenTeach.every(x => typeof x === 'string' && x.length <= 40) ? input.seenTeach.slice() : (note('seenTeach invalid'), []));
   s.trackingSince = num(input.trackingSince, 0, 1e14, Date.now(), 'trackingSince');
   const tm = isObj(input.time) ? input.time : {};
-  s.time = { day: typeof tm.day === 'string' && tm.day.length <= 12 ? tm.day : today(), sec: int(tm.sec, 0, 200000, 0, 'time.sec') };
+  s.time = { day: normDay(tm.day) || today(), sec: int(tm.sec, 0, 200000, 0, 'time.sec') };
   s.updated = num(input.updated, 0, 1e14, Date.now(), 'updated');
   if (strict && issues.length) return { state: null, issues };
   return { state: s, issues };

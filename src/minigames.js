@@ -7,6 +7,7 @@ const PLAY_GAMES = [
   { id: 'bubblemagic', e: '🫧', name: 'Bubble Magic', art: 'game_bubblemagic', blurb: 'Match 3 bubbles to free the forest babies!' },
   { id: 'cafe', e: '☕', name: "Mochi's Café", art: 'game_cafe', blurb: 'Cook what the forest babies order!' },
   { id: 'treasure', e: '🔍', name: 'Treasure Hunt', art: 'game_treasure', blurb: 'Find the hidden treasures!' },
+  { id: 'music', e: '🎵', name: 'Music Party', art: 'game_music', blurb: 'Play back Mochi\'s songs!' },
 ];
 const PLAY_GAME_IDS = PLAY_GAMES.map(g => g.id), PLAY_MODE_IDS = PLAY_MODES.map(m => m[0]);
 // A mode opens after finishing the one before it once, in that game. Sprout is always open and free.
@@ -373,3 +374,38 @@ function huntTap(h, x, y, r = 0) {
 }
 const huntHint = h => h.items.find(i => i.target && !i.found) || null;
 const huntRating = h => h.misses <= 2 ? 3 : h.misses <= 6 ? 2 : 1;
+
+// ================= Music Party =================
+// Mochi plays a pattern on the instrument; Addison plays it back. Every pad has its own color, symbol and sound,
+// and lights up, so the game also works with the sound off. Patterns grow each round; a slip just replays it.
+const MUSIC_LAYOUTS = [
+  { id: 'xylo', name: 'Xylophone Garden', kind: 'xylo', pads: [['C', 523, '#e9839b', '♥'], ['D', 587, '#f4b942', '★'], ['E', 659, '#86b47a', '♣'], ['G', 784, '#6fb7ef', '●'], ['A', 880, '#b48ef0', '▲'], ['C2', 1047, '#f08a5a', '◆']] },
+  { id: 'bells', name: 'Bell Tower', kind: 'bell', pads: [['do', 659, '#f7c948', '🔔'], ['re', 740, '#f08aa8', '🌸'], ['mi', 831, '#7cc77a', '🍀'], ['sol', 988, '#6fb7ef', '💧'], ['la', 1109, '#b48ef0', '🌙'], ['do2', 1319, '#f4a261', '☀️']] },
+  { id: 'drums', name: 'Drum Circle', kind: 'drum', pads: [['boom', 70, '#c9785a', '🥁'], ['tap', 200, '#86b47a', '🪵'], ['clap', 0, '#f4b942', '👏'], ['shake', -1, '#6fb7ef', '🌰'], ['tok', 400, '#e9839b', '🥥'], ['ding', 1200, '#b48ef0', '🔺']] },
+];
+const MUSIC_MODES = {
+  sprout: { pads: 3, rounds: [2, 3, 4, 5], gap: 900 },
+  explorer: { pads: 5, rounds: [3, 4, 5, 6, 7], gap: 700 },
+  guardian: { pads: 6, rounds: [4, 5, 6, 7, 8, 9], gap: 520 },
+};
+function makeMusic(layoutIx, mode, seed = 1) {
+  const L = MUSIC_LAYOUTS[layoutIx % MUSIC_LAYOUTS.length], M = MUSIC_MODES[mode] || MUSIC_MODES.sprout, rnd = bubRng(seed * 13 + layoutIx * 17);
+  const pads = L.pads.slice(0, M.pads).map((p, i) => i);
+  // each round's pattern starts with the last round's, plus new notes (like a song you learn bit by bit)
+  const rounds = []; let seq = [];
+  for (const len of M.rounds) {
+    while (seq.length < len) { let k; do { k = pads[Math.floor(rnd() * pads.length)]; } while (seq.length >= 2 && seq[seq.length - 1] === k && seq[seq.length - 2] === k); seq.push(k); }
+    rounds.push(seq.slice());
+  }
+  return { layout: layoutIx % MUSIC_LAYOUTS.length, mode, pads, rounds, round: 0, pos: 0, mistakes: 0 };
+}
+// One tap on pad k: 'ok' (keep going), 'round' (pattern finished), 'done' (song finished) or 'oops' (start the pattern again).
+function musicTap(m, k) {
+  const seq = m.rounds[m.round]; if (!seq) return null;
+  if (seq[m.pos] !== k) { m.mistakes++; m.pos = 0; return 'oops'; }
+  m.pos++;
+  if (m.pos < seq.length) return 'ok';
+  m.pos = 0; m.round++;
+  return m.round >= m.rounds.length ? 'done' : 'round';
+}
+const musicRating = m => m.mistakes <= 1 ? 3 : m.mistakes <= 4 ? 2 : 1;

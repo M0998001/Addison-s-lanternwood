@@ -246,6 +246,7 @@ HANDLERS.pet = t => {
   if (d.gmode) { const [g, m] = d.gmode.split(':'); if (modeOpen(S, g, m)) { playModeChoice[g] = m; SFX.tap(); render(); } return; }
   if (d.cact) return cafeAction(d.cact, t);
   if (d.cing) return cafeAction('ing', t);
+  if (d.mpad !== undefined) return musicTapPad(+d.mpad);
   if (d.gact) { if (d.gact !== 'jump') gameAction(d.gact); return; } // Jump reacts on touch-down
   if (d.act === 'photo') return takePhoto();
   if (d.act === 'lullaby') { mochiSay('La la la, little lantern light… 🎵'); SFX.good(); return; }

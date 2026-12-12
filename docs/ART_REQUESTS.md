@@ -139,3 +139,12 @@ The customers reuse the `bub_` baby animals and the dishes reuse `dish_<recipe>`
 | `hunt_meadow`, `hunt_attic`, `hunt_pond` | Busy, cheerful scenes full of small details, with no characters and no loose objects of their own | full 3:2 |
 | `hunt_key`, `hunt_acorn`, `hunt_feather`, `hunt_shell`, `hunt_teacup`, `hunt_crown`, `hunt_mitten`, `hunt_bell` | The treasures, simple and recognizable at small sizes | transparent |
 | `hunt_leaves`, `hunt_grass` | A leafy clump and a grass tuft drawn partly over some treasures | transparent |
+
+## Music Party (2.1.3)
+
+| File | What it is | Background |
+|---|---|---|
+| `game_music` | Game card: Mochi playing a rainbow xylophone, bells and a drum nearby, the baby bunny and owlet clapping | full 3:2 |
+| `music_bg` | Soft woodland stage at dusk behind the game panel | full 3:2 |
+
+The instruments themselves are drawn by the app (colored pads with symbols); sounds are synthesized.

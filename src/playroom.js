@@ -16,7 +16,7 @@ function playroomPanel() {
     const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
       return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
     const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
-    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
+    const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' || g.id === 'music' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
     return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
@@ -31,7 +31,10 @@ function startGame(id, mode, layout) {
 }
 function playGameView() {
   const g = M.game, def = PLAY_GAMES.find(x => x.id === g.id), mode = PLAY_MODES.find(m => m[0] === g.mode);
-  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : g.id === 'treasure' ? HUNT_SCENES[g.layout] : BUB_LAYOUTS[g.layout];
+  const lay = g.id === 'forestdash' ? DASH_LAYOUTS[g.layout] : g.id === 'cafe' ? CAFE_LAYOUTS[g.layout] : g.id === 'treasure' ? HUNT_SCENES[g.layout] : g.id === 'music' ? MUSIC_LAYOUTS[g.layout] : BUB_LAYOUTS[g.layout];
+  if (g.id === 'music') return `<div class="gwrap game-music"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
+      <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
+    <div class="gstage musicstage" id="gstage"${ART_FILES.includes('music_bg') ? ` style="background:linear-gradient(rgba(255,248,236,.55),rgba(255,248,236,.75)),url(art/music_bg.webp) center/cover"` : ''}><div class="music" id="music"></div><div class="gover" id="gover"></div></div></div>`;
   if (g.id === 'treasure') return `<div class="gwrap game-treasure"><div class="ghud2"><span class="gtitle">${def.e} ${esc(lay.name)} <small>${mode[1]} ${mode[2]}</small></span><span class="gstat" id="gstat"></span>
       <button class="btn ghost small" data-gact="help" aria-label="How to play">❓</button><button class="btn ghost small" data-gact="pause" aria-label="Pause">Ⅱ Pause</button></div>
     <div class="gstage huntstage" id="gstage"><div class="hunt" id="hunt"></div><div class="gover" id="gover"></div></div></div>`;
@@ -50,6 +53,7 @@ function playGameView() {
 function gOverlay(html) { const o = $('#gover'); if (!o) return; o.innerHTML = html ? `<div class="gcardo" role="dialog" aria-modal="false">${html}</div>` : ''; o.classList.toggle('on', !!html); const b = o.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }
 const HOWTO = {
   forestdash: [['⬆️', 'Tap JUMP (or press Space, or tap the picture) to hop.'], ['🪵', 'Hop over logs and onto tree stumps.'], ['🍄', 'Mushrooms bounce you up high. Grab the ⭐ stars!'], ['🚩', 'Flags save your place. Reach the finish!']],
+  music: [['👂', 'Mochi plays a little tune. Watch the lights and listen.'], ['👆', 'Then tap the same pads in the same order.'], ['🔁', 'Oops? Mochi plays it again. Tap 👂 any time to hear it again.'], ['🎉', 'Each part gets a little longer. Play the whole song!']],
   treasure: [['📜', 'Look at the list: those are the things to find.'], ['🔍', 'Tap a thing in the picture when you spot it.'], ['🍃', 'Some are peeking out from behind leaves and grass!'], ['✨', 'Stuck? Tap Hint for a clue.']],
   cafe: [['🐰', 'A forest friend orders a dish. Look at the picture!'], ['🧺', 'Tap the glowing foods to put them in the bowl.'], ['🥄', 'Then cut, pour to the line, stir, bake or decorate, one step at a time.'], ['🍽️', 'Serve it and make your friend happy!']],
   bubblemagic: [['👆', 'Point where to shoot: touch the picture, or use ◀ ▶.'], ['🫧', 'Tap Launch (or lift your finger). Bubbles bounce off the sides.'], ['★', 'Join 3 or more with the same symbol to pop them.'], ['🐰', 'Pop the bubbles holding forest babies to rescue them all!']],
@@ -64,7 +68,7 @@ function pauseGame() {
   if (!gameRunning() || PG.paused) return; PG.paused = true; stopSpeech();
   gOverlay(`<h3>Ⅱ Paused</h3><div class="pausebtns"><button class="btn" data-gact="resume">▶ Keep playing</button><button class="btn ghost" data-gact="restart">🔁 Start over</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button></div>`);
 }
-function resumeGame() { if (!PG || PG.over) return; PG.paused = false; PG.last = 0; gOverlay(''); }
+function resumeGame() { if (!PG || PG.over) return; PG.paused = false; PG.last = 0; gOverlay(''); if (PG.id === 'music') musicPlay(); } // music: hear the part again from the start
 function showResults(lines, rec, btns) {
   const badges = rec ? [rec.bestScore && '🏆 New best!', rec.bestTime && '⏱️ Fastest yet!', rec.bestShots && '🎯 Fewest shots yet!', rec.unlocked && `🔓 ${PLAY_MODES.find(m => m[0] === rec.unlocked)[2]} mode is open!`].filter(Boolean) : [];
   gOverlay(`${lines}${badges.length ? `<p class="gbadges">${badges.join('<br>')}</p>` : ''}<div class="pausebtns">${btns}</div>`);
@@ -308,6 +312,7 @@ function gameAction(a) {
   if (!PG) return;
   if (a === 'pause') return PG.paused ? resumeGame() : pauseGame();
   if (a === 'hhint') return huntHintShow();
+  if (a === 'mreplay') { if (PG.id === 'music' && !PG.paused && !PG.over && !PG.listening) musicPlay(); return; }
   if (a === 'resume') return resumeGame();
   if (a === 'help') { if (!PG.over) showHowTo(false); return; }
   if (a === 'restart' || a === 'again') { const g = M.game; g.tutorial = false; return startGame(g.id, g.mode, g.layout); }
@@ -336,7 +341,7 @@ document.addEventListener('keydown', e => {
   if (PG.id === 'bubblemagic') { const m = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', ArrowUp: 'fire', s: 'swap' }[k]; if (m) { gameAction(m); e.preventDefault(); } }
 });
 document.addEventListener('visibilitychange', () => { if (isHidden() && gameRunning()) pauseGame(); });
-function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else if (M.game.id === 'treasure') startHunt(); else startBubbles(); }
+function afterGameRender() { stopPlay(); if (M.game.id === 'forestdash') startDash(); else if (M.game.id === 'cafe') startCafe(); else if (M.game.id === 'treasure') startHunt(); else if (M.game.id === 'music') startMusic(); else startBubbles(); }
 
 // ================= Mochi's Café =================
 // A DOM game (no canvas): one customer at a time, one step at a time, every step with its own picture, words and voice.
@@ -510,3 +515,62 @@ function huntFinish() {
     `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next place</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
   speak('You found them all!');
 }
+
+// ================= Music Party =================
+// Sounds are made right here with the Web Audio API (no sound files). With sound effects off, the lights still play.
+function musicNoise(dur, hp) {
+  if (!S.settings.sfx) return; const ac = audio(); if (!ac) return;
+  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.value = 0.35 * (S.settings.sfxVol ?? 0.8); src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function playPad(L, k) {
+  const [, f] = L.pads[k];
+  if (L.kind === 'xylo') { tone(f, .4, 'sine', 0, .2); tone(f * 2, .12, 'triangle', 0, .05); }
+  else if (L.kind === 'bell') { tone(f, 1.1, 'sine', 0, .16); tone(f * 2.76, .45, 'sine', 0, .04); tone(f * 5.4, .2, 'sine', 0, .02); }
+  else if (f > 0) { tone(f, f < 100 ? .35 : .15, f < 100 ? 'sine' : 'triangle', 0, f < 100 ? .35 : .18); if (f < 100) tone(f * 1.5, .08, 'sine', 0, .12); }
+  else musicNoise(f === 0 ? .12 : .22, f === 0 ? 1200 : 4000); // clap / shaker
+}
+function startMusic() {
+  const g = M.game, m = makeMusic(g.layout, g.mode, Date.now() % 100000 + 1);
+  PG = { id: 'music', mode: g.mode, sid: M.sid, m, L: MUSIC_LAYOUTS[m.layout], paused: false, over: false, listening: true, play: 0 };
+  musicDraw(); if (g.tutorial) showHowTo(true); else Timers.later(() => musicPlay(), 700);
+}
+function musicDraw() {
+  const box = $('#music'); if (!box || !PG) return; const m = PG.m, L = PG.L;
+  const dots = m.rounds.map((_, i) => `<span class="mdot ${i < m.round ? 'done' : i === m.round ? 'now' : ''}"></span>`).join('');
+  box.innerHTML = `<div class="mstage"><div class="mmochi ${PG.dance ? 'dance' : ''}" aria-hidden="true">${hasMochiArt() ? mochiFigure(S.pet, PG.happy ? 'happy' : 'idle') : '🎵'}</div>
+      <div class="mstatus"><p class="mmsg" id="mmsg" aria-live="polite">${PG.listening ? '👂 Listen…' : `Your turn! ${m.pos} of ${(m.rounds[m.round] || []).length}`}</p><div class="mdots" aria-label="Song part ${m.round + 1} of ${m.rounds.length}">${dots}</div>${S.settings.sfx ? '' : '<small>🔇 Sounds are off: watch the lights!</small>'}</div></div>
+    <div class="mpads mpads-${L.kind}" role="group" aria-label="${esc(L.name)}">${m.pads.map(k => { const [n, , c, sym] = L.pads[k];
+      return `<button class="mpad" data-mpad="${k}" style="--pc:${c}${L.kind === 'xylo' ? `;--ph:${100 - k * 8}%` : ''}" aria-label="${esc(n)} ${sym}" ${PG.listening ? 'disabled' : ''}><span class="msym">${sym}</span><small>${esc(n)}</small><kbd>${k + 1}</kbd></button>`; }).join('')}</div>
+    <div class="row center"><button class="btn ghost" data-gact="mreplay" ${PG.listening ? 'disabled' : ''}>👂 Play it again</button></div>`;
+  const s = $('#gstat'); if (s) s.textContent = `🎵 ${Math.min(m.round + 1, m.rounds.length)}/${m.rounds.length}`;
+}
+function lightPad(k, ms = 380) { const b = document.querySelector(`[data-mpad="${k}"]`); if (!b) return; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
+function musicPlay() {
+  if (!PG || PG.id !== 'music' || PG.over || PG.paused) return;
+  const seq = PG.m.rounds[PG.m.round], gap = MUSIC_MODES[PG.m.mode].gap, sid = M.sid, play = ++PG.play;
+  PG.listening = true; PG.happy = false; PG.dance = false; PG.m.pos = 0; musicDraw(); speak('Listen!');
+  const ok = () => PG && PG.sid === sid && PG.play === play && !PG.paused && !PG.over;
+  seq.forEach((k, i) => Timers.later(() => { if (!ok()) return; playPad(PG.L, k); lightPad(k, gap * 0.6); }, 600 + i * gap));
+  Timers.later(() => { if (!ok()) return; PG.listening = false; musicDraw(); speak('Your turn!'); }, 600 + seq.length * gap);
+}
+function musicTapPad(k) {
+  if (!PG || PG.id !== 'music' || PG.paused || PG.over || PG.listening) return;
+  playPad(PG.L, k); lightPad(k, 250);
+  const r = musicTap(PG.m, k), sid = M.sid;
+  if (r === 'ok') { const msg = $('#mmsg'); if (msg) msg.textContent = `Your turn! ${PG.m.pos} of ${PG.m.rounds[PG.m.round].length}`; return; }
+  if (r === 'oops') { PG.listening = true; musicDraw(); const msg = $('#mmsg'); if (msg) msg.textContent = 'Oops! Listen again…'; speak('Oops! Listen again.'); Timers.later(() => { if (PG && PG.sid === sid) musicPlay(); }, 1100); return; }
+  PG.happy = true; PG.dance = !calm(); PG.listening = true; musicDraw(); SFX.good();
+  if (r === 'round') { const msg = $('#mmsg'); if (msg) msg.textContent = R.pick(['🎉 Yes!', '🎶 Beautiful!', '⭐ You got it!']); Timers.later(() => { if (PG && PG.sid === sid) musicPlay(); }, 1400); return; }
+  musicFinish();
+}
+function musicFinish() {
+  const m = PG.m; PG.over = true; SFX.win(); if (!calm() && typeof confetti === 'function') confetti();
+  const rating = musicRating(m), { rec, xp } = gameDone('music', PG.mode, { score: rating });
+  showResults(`<h3>🎵 What a song!</h3><p class="grate" aria-label="${rating} of 3 stars">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</p><p>You played all ${m.rounds.length} parts${m.mistakes ? '' : ' without a slip'}!${xp ? `<br>💚 +${xp} friendship XP` : ''}</p>`, rec,
+    `<button class="btn" data-gact="again">🔁 Play again</button><button class="btn amber" data-gact="next">➡️ Next instrument</button><button class="btn ghost" data-mview="playroom">⬅️ Back to Playroom</button>`);
+  speak('What a song! You did it!');
+}
+document.addEventListener('keydown', e => { if (cur.screen === 'pet' && M.view === 'game' && PG && PG.id === 'music' && /^[1-6]$/.test(e.key)) { const k = +e.key - 1; if (PG.m.pads.includes(k)) { musicTapPad(k); e.preventDefault(); } } });

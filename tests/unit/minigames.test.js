@@ -205,3 +205,24 @@ test('tapping finds list items once; decoys and empty spots are gentle misses; t
   for (const id of h.list) { const it = h.items.find(i => i.id === id); assert.strictEqual(G.huntHint(h).target, true); last = G.huntTap(h, it.x + it.s * 0.3, it.y); assert.strictEqual(last.k, 'found'); assert.strictEqual(G.huntTap(h, it.x, it.y).k, 'again', 'already found, not a miss'); }
   assert.ok(last.done); assert.strictEqual(G.huntHint(h), null); assert.strictEqual(h.misses, 2); assert.strictEqual(G.huntRating(h), 3);
 });
+
+// ---------- Music Party (PLAY-04, game 3) ----------
+test('three instruments, three modes; patterns grow, use only the open pads and never repeat a pad three times', () => {
+  assert.strictEqual(G.MUSIC_LAYOUTS.length, 3); assert.deepStrictEqual(new Set(G.MUSIC_LAYOUTS.map(l => l.kind)).size, 3);
+  for (const L of G.MUSIC_LAYOUTS) for (const p of L.pads) assert.ok(p[3] && p[2], 'every pad has a color and a symbol');
+  for (let l = 0; l < 3; l++) for (const m of MODES) for (let seed = 1; seed <= 50; seed++) {
+    const g = G.makeMusic(l, m, seed), M = G.MUSIC_MODES[m];
+    assert.strictEqual(g.pads.length, M.pads); assert.deepStrictEqual(clone(g.rounds.map(r => r.length)), clone(M.rounds));
+    g.rounds.forEach((r, i) => { assert.ok(r.every(k => g.pads.includes(k))); if (i) assert.deepStrictEqual(clone(r.slice(0, g.rounds[i - 1].length)), clone(g.rounds[i - 1]), 'each round builds on the last');
+      for (let j = 2; j < r.length; j++) assert.ok(!(r[j] === r[j - 1] && r[j] === r[j - 2])); });
+  }
+});
+test('playing the pattern back finishes the song; a slip restarts only the current pattern', () => {
+  const g = G.makeMusic(0, 'explorer', 3);
+  const first = g.rounds[0], wrong = g.pads.find(k => k !== first[0]);
+  assert.strictEqual(G.musicTap(g, wrong), 'oops'); assert.strictEqual(g.pos, 0); assert.strictEqual(g.round, 0); assert.strictEqual(g.mistakes, 1);
+  let res;
+  for (let r = 0; r < g.rounds.length; r++) for (const k of g.rounds[r]) res = G.musicTap(g, k);
+  assert.strictEqual(res, 'done'); assert.strictEqual(G.musicRating(g), 3);
+  assert.strictEqual(G.musicTap(g, 0), null);
+});

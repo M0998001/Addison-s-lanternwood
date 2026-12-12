@@ -633,3 +633,28 @@ body.calm .cing.glow{animation:none}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.hside [data-gact="hhint"]{order:-1}}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker{grid-template-columns:repeat(4,minmax(0,1fr))}.gpicker .gcart{width:100%;height:auto;aspect-ratio:3/2}.gmode{padding:4px 8px;font-size:13px}}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker .gcard{grid-template-columns:minmax(0,1fr)}.gpicker .gcbody,.gpicker .gmodes{min-width:0}}
+
+/* ---------- Music Party (PLAY-04) ---------- */
+.musicstage{height:auto!important;max-width:none!important;background:linear-gradient(180deg,#fdf1ff,#e8f4ff);overflow:visible}
+.music{padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.mstage{display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.mmochi{width:min(130px,28vw);flex:none}.mmochi .mfig,.mmochi svg{width:100%;height:auto}
+.mmochi.dance{animation:mdance .5s ease-in-out 3}
+@keyframes mdance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-8deg) translateY(-6px)}75%{transform:rotate(8deg) translateY(-6px)}}
+.mstatus{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mmsg{margin:0;font-size:22px;font-weight:700}
+.mdots{display:flex;gap:6px}.mdot{width:16px;height:16px;border-radius:50%;background:#e2d6ef}.mdot.now{background:var(--amber)}.mdot.done{background:var(--moss)}
+.mpads{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.mpad{position:relative;min-width:72px;min-height:96px;flex:1 1 0;max-width:120px;border-radius:18px;background:var(--pc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s,filter .08s;touch-action:manipulation}
+.mpads-xylo .mpad{height:calc(var(--ph) * 1.6px + 60px);border-radius:14px}
+.mpads-bell .mpad{border-radius:50% 50% 18px 18px}
+.mpads-drum .mpad{border-radius:50%;aspect-ratio:1;min-height:0;max-width:110px}
+.mpad .msym{font-size:32px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.25)}.mpad small{font-weight:700;font-size:14px}
+.mpad kbd{position:absolute;right:6px;bottom:4px;font-size:11px;opacity:.7;font-family:inherit}
+.mpad[disabled]{opacity:.85;pointer-events:none}
+.mpad.lit{transform:translateY(4px) scale(1.06);filter:brightness(1.35) drop-shadow(0 0 14px var(--pc));box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.music{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:center}.mstage{flex-direction:column}.music>.row{grid-column:1/-1}}
+@media (max-height:500px){.mmochi{width:80px}.mpad{min-height:72px}.mpads-xylo .mpad{height:calc(var(--ph) * 0.9px + 50px)}.mmsg{font-size:18px}}
+@media (prefers-reduced-motion: reduce){.mmochi.dance{animation:none}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.music{grid-template-rows:auto auto}.mstage{grid-column:1;grid-row:1}.music>.row{grid-column:1;grid-row:2}.mpads{grid-column:2;grid-row:1/3}}
+@media (max-height:500px){.music>.row .btn{min-height:46px;padding:6px 14px;font-size:17px}.music{padding:6px;gap:6px}}

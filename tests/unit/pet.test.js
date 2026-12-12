@@ -270,3 +270,12 @@ test('new outfits: every art item has a slot box, uses its file when present and
   for (const id of ['sunhat', 'bflywings', 'heartaura']) assert.ok(G.wearItem(s, id));
   assert.deepStrictEqual(clone(s.pet.wear), { head: 'sunhat', wings: 'bflywings', aura: 'heartaura' });
 });
+
+test('every outfit picture is shipped, small, and placed inside a sensible area', () => {
+  const fs2 = require('fs'), p2 = require('path');
+  for (const a of G.PET_ACC.filter(x => x.art)) {
+    const f = p2.join(__dirname, '..', '..', 'art', `wear_${a.id}.webp`);
+    assert.ok(fs2.existsSync(f), `art for ${a.id}`); assert.ok(fs2.statSync(f).size < 150000, `${a.id} under 150 KB`);
+    const [x, y, w, h] = G.wearBox(a); assert.ok(w > 20 && h > 20 && x > -40 && y > -40 && x + w < 360 && y + h < 360, a.id);
+  }
+});

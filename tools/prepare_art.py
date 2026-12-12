@@ -16,7 +16,7 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / 'art'
 def prepare(src, name):
     im = Image.open(src); im.load()
     if name.startswith('pip_'):
-        im = im.convert('RGBA'); bbox = im.getbbox()           # trim empty transparent edges, keep it square
+        im = im.convert('RGBA'); bbox = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()  # trim by transparency, not color           # trim empty transparent edges, keep it square
         if bbox: im = im.crop(bbox)
         side = max(im.size); sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2)); im = sq
         im = im.resize((320, 320), Image.LANCZOS); q = 82
@@ -27,7 +27,7 @@ def prepare(src, name):
             w, h = im.size
             for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
                 if min(im.getpixel(xy)[:3]) > 225: ImageDraw.floodfill(im, xy, (255, 255, 255, 0), thresh=40)
-        bbox = im.getbbox()
+        bbox = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()  # trim by transparency, not color
         if bbox: im = im.crop(bbox)
         im.thumbnail((512, 512), Image.LANCZOS); q = 85
     elif name.startswith('coloring_'):

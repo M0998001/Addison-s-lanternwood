@@ -266,7 +266,7 @@ async function takePhoto() {
     if (room === 'bedroom') { x.textAlign = 'center'; x.textBaseline = 'middle'; for (const sl of ROOM_SLOTS) { const f = p.room[sl.id] && MOCHI_FURNITURE.find(z => z.id === p.room[sl.id]); if (f) { x.font = `${sl.size * W / 100}px serif`; x.fillText(f.e, sl.x * W / 100, sl.y * H / 100); } } }
     const s = H * 0.72, ox = (W - s) / 2, oy = H * 0.96 - s, k = s / 320;
     const artWorn = PET_SLOTS.map(sl => p.wear[sl] && PET_ACC.find(a => a.id === p.wear[sl])).filter(a => wearArt(a, ART_FILES));
-    const drawWear = async a => { try { const im = await loadImg(`art/wear_${a.id}.webp`), [bx, by, bw, bh] = WEAR_BOX[a.slot], r = Math.min(bw / im.width, bh / im.height); x.drawImage(im, ox + (bx + (bw - im.width * r) / 2) * k, oy + (by + (bh - im.height * r) / 2) * k, im.width * r * k, im.height * r * k); } catch (e) { } };
+    const drawWear = async a => { try { const im = await loadImg(`art/wear_${a.id}.webp`), [bx, by, bw, bh] = wearBox(a), r = Math.min(bw / im.width, bh / im.height); x.drawImage(im, ox + (bx + (bw - im.width * r) / 2) * k, oy + (by + (bh - im.height * r) / 2) * k, im.width * r * k, im.height * r * k); } catch (e) { } };
     for (const a of artWorn.filter(a => a.slot === 'wings')) await drawWear(a);
     const url = URL.createObjectURL(new Blob([figureSvgString(p, 'happy')], { type: 'image/svg+xml' }));
     try { const im = await loadImg(url); x.drawImage(im, ox, oy, s, s); } finally { URL.revokeObjectURL(url); }

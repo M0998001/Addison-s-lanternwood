@@ -136,8 +136,17 @@ const MOCHI_WEAR_SVG = {
 // Where ChatGPT clothing art (art/wear_<id>.webp, square, trimmed) sits on Mochi: x, y, width, height in the
 // character's 320×320 space. Wings are drawn behind Mochi.
 const WEAR_BOX = { head: [80, -12, 160, 120], face: [78, 108, 164, 96], neck: [84, 180, 152, 70], body: [62, 168, 196, 124], wings: [-10, 60, 340, 210], friend: [226, 36, 96, 96] };
+// Per-item placement, tuned by looking at each picture on Mochi (x, y, width, height).
+const WEAR_ITEM_BOX = {
+  sunhat: [58, 10, 204, 104], beanie: [84, 22, 152, 104], pirate: [62, 18, 196, 104], bunnyears: [82, 2, 156, 120], astro: [46, 30, 228, 222], tiara: [104, 36, 112, 74],
+  heartshades: [82, 112, 156, 86], freckles: [66, 156, 188, 42], monocle: [172, 116, 62, 96],
+  pearls: [78, 190, 164, 50], bowtie: [110, 192, 100, 54], daisychain: [72, 186, 176, 58],
+  raincoat: [72, 192, 176, 98], tutu: [56, 210, 208, 78], cape: [44, 188, 232, 104], sweater: [68, 192, 184, 94],
+  snail: [222, 40, 98, 96], bunnybud: [224, 32, 94, 104],
+};
+const wearBox = a => WEAR_ITEM_BOX[a.id] || WEAR_BOX[a.slot];
 const wearArt = (a, files) => a && a.art && files.includes('wear_' + a.id);
-function wearImageSvg(a) { const [x, y, w, h] = WEAR_BOX[a.slot]; return `<image href="art/wear_${a.id}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`; }
+function wearImageSvg(a) { const [x, y, w, h] = wearBox(a); return `<image href="art/wear_${a.id}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`; }
 // Buying from the boutique. kind: food | acc | toy | furniture. Rejects unknown items, too few coins and
 // buying something permanent twice. Food is the only thing you can buy more than once.
 function mochiItem(kind, id) { return ({ food: PET_FOOD, acc: PET_ACC, toy: MOCHI_TOYS, furniture: MOCHI_FURNITURE }[kind] || []).find(x => x.id === id) || null; }

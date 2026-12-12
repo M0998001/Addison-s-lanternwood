@@ -148,3 +148,12 @@ The customers reuse the `bub_` baby animals and the dishes reuse `dish_<recipe>`
 | `music_bg` | Soft woodland stage at dusk behind the game panel | full 3:2 |
 
 The instruments themselves are drawn by the app (colored pads with symbols); sounds are synthesized.
+
+## Crystal Quest (2.1.4)
+
+| File | What it is | Background |
+|---|---|---|
+| `game_crystal` | Game card: Mochi with a lantern beside a grid of pastel symbol crystals in a sparkly cave | full 3:2 |
+| `crystal_bg` | Soft glowing cave behind the puzzle, crystals only at the edges | full 3:2 |
+
+The crystals themselves are drawn by the app (colored gems with symbols).

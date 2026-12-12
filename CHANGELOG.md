@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.4 — Crystal Quest (Work Order 02, PLAY-04 game 4 of 4)
+
+- **💎 Crystal Quest** joins the Playroom: a gentle match-three. Tap a crystal and then its neighbor to swap them (or swipe from one to the other). Line up 3 or more with the same symbol to clear them; new crystals drop in. Every crystal has a symbol as well as a color.
+- **Special crystals:** 4 in a row makes a line crystal (⇔ or ⇕, clears its row or column when matched); 5 makes a burst crystal (✸, clears all around it). Chains are celebrated.
+- **Goals and blockers:** Sprout collects crystals (no move limit). Explorer cracks all the ice in 30 moves. Guardian cracks ice around rocks (rocks break when a match lands next to them) in 28 moves, with 3 hints.
+- Three board shapes: Crystal Cave, Heart Lake and Twin Towers. A swap that makes no match just wiggles back and costs nothing; the board reshuffles itself if no moves are left.
+- ✨ Hint shows the most useful swap (one that cracks ice or collects goal crystals); in Sprout and Explorer it also appears after a few quiet seconds. Out of moves → "So close! Try again?".
+- Pause, How to play, Back to Playroom, results with stars (fewer moves, more stars), Play again and Next cave; records per mode. Finishing counts as one play with Mochi. No coins, tickets or prices changed.
+
 ## 2.1.3 — Music Party (Work Order 02, PLAY-04 game 3 of 4)
 
 - **🎵 Music Party** joins the Playroom. Mochi plays a little tune, the pads light up, and Addison plays it back. Each part of the song adds a note or two to the last one.

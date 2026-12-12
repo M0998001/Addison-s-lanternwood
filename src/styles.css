@@ -660,3 +660,30 @@ body.calm .cing.glow{animation:none}
 @media (max-height:500px){.music>.row .btn{min-height:46px;padding:6px 14px;font-size:17px}.music{padding:6px;gap:6px}}
 .mpads{flex-wrap:nowrap;gap:6px}.mpad{min-width:44px}@media (max-width:480px){.mpad .msym{font-size:24px}.mpad small{font-size:12px}}
 @media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker{grid-template-columns:repeat(var(--ng,4),minmax(0,1fr))}.gpicker .gcname{font-size:16px}.gpicker .gcbody small:nth-of-type(1){display:none}.gpicker .gplay{font-size:18px;padding:8px 10px}.gmode{padding:3px 6px;font-size:12px;min-width:44px}}
+
+/* ---------- Crystal Quest (PLAY-04) ---------- */
+.crystalstage{height:auto!important;max-width:none!important;background:linear-gradient(180deg,#3b2f6b,#6a4f9a);overflow:visible;box-shadow:var(--shadow)}
+.crystal{padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.cbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.cgoals{display:flex;gap:6px}.cgoal{background:#fff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:17px;border:3px solid var(--gc)}.cgoal b{color:var(--gc);text-shadow:0 0 1px #0004}.cgoal.ok{background:#d9f0d4}
+.ghud2 .cgoal{font-size:14px;padding:2px 8px}
+.cmoves{background:rgba(255,255,255,.85);border-radius:999px;padding:4px 12px;font-weight:700}
+.cgrid{--cs:min(calc((100vw - 60px) / var(--w)),calc((100dvh - 330px) / var(--h)),64px);display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-template-rows:repeat(var(--h),var(--cs));gap:3px;position:relative;touch-action:none}
+.ccell{width:var(--cs);height:var(--cs);border-radius:30%;display:grid;place-items:center;position:relative;padding:0}
+.ccell.hole{background:transparent}.ccell.rock{background:#8f8aa3;font-size:calc(var(--cs) * .6);border-radius:22%}
+.ccell.gem{background:radial-gradient(circle at 35% 30%,#fff9 0 18%,transparent 19%),var(--gc);box-shadow:inset 0 -4px 0 #0002,0 2px 0 #0003;color:#fff;transition:transform .12s}
+.ccell .csym{font-size:calc(var(--cs) * .48);font-weight:700;text-shadow:0 1px 2px #0005;line-height:1}
+.ccell .csp{position:absolute;inset:auto 2px 0 auto;font-style:normal;font-size:calc(var(--cs) * .34);background:#fff;color:#5a4870;border-radius:50%;width:calc(var(--cs) * .42);height:calc(var(--cs) * .42);display:grid;place-items:center}
+.ccell.ice::after{content:'';position:absolute;inset:0;border-radius:30%;background:linear-gradient(135deg,#e8f6ffcc,#bfe6ff99);border:3px solid #fff;pointer-events:none}
+.ccell.sel{transform:scale(1.12);outline:4px solid #fff;z-index:2}
+.ccell.hint{outline:4px dashed #ffe27a;animation:cglow 1.2s ease-in-out 3}
+.ccell.nope{animation:cnope .3s}
+@keyframes cnope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cspark{pointer-events:none;display:grid;place-items:center;font-size:24px;animation:hrip .6s ease-out forwards;z-index:3}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.crystal{flex-direction:row;align-items:flex-start;justify-content:center}.cbar{flex-direction:column;width:auto;order:2;align-items:stretch}.cgoals{flex-direction:column}
+  .cgrid{--cs:min(calc((100vw - 300px) / var(--w)),calc((100dvh - 230px) / var(--h)),66px)}}
+@media (max-height:500px){.cgrid{--cs:min(calc((100vw - 300px) / var(--w)),calc((100dvh - 200px) / var(--h)),60px)}}
+@media (prefers-reduced-motion: reduce){.ccell.hint,.ccell.nope{animation:none}}
+.cbar .cpause{display:none}
+@media (max-height:500px){.game-crystal .ghud2{display:none}.cbar .cpause{display:inline-flex}.crystal{padding:4px}.cgrid{--cs:min(calc((100vw - 300px) / var(--w)),calc((100dvh - 150px) / var(--h)),60px);gap:2px}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker.many .gmode .mn{display:none}.gpicker.many .gmodes{flex-wrap:nowrap}.gpicker.many .gmode{min-width:44px;font-size:18px;justify-content:center}.gpicker.many .gcrec{font-size:12px}}

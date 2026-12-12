@@ -255,3 +255,27 @@ test('adventure finds can\'t be bought, and the moonflower needs the Secret Gard
   const bad = clone(s); bad.pet.quests = ['mushroom', 'moon']; bad.pet.relics = ['gem', 'crown']; bad.pet.companion = 'dragon';
   const n = G.normalize(bad).state; assert.deepStrictEqual(clone(n.pet.quests), ['mushroom']); assert.deepStrictEqual(clone(n.pet.relics), ['gem']); assert.strictEqual(n.pet.companion, null);
 });
+
+test('new outfits: every art item has a slot box, uses its file when present and an emoji until then', () => {
+  const arts = G.PET_ACC.filter(a => a.art);
+  assert.ok(arts.length >= 20);
+  for (const a of arts) {
+    assert.ok(G.WEAR_BOX[a.slot], a.id); assert.ok(a.boutique && a.price >= 50 && a.price <= 400, a.id); assert.ok(a.e, a.id);
+    assert.ok(!G.wearArt(a, []), 'no file yet → fallback');
+    assert.ok(G.wearArt(a, ['wear_' + a.id]));
+    assert.match(G.wearImageSvg(a), new RegExp(`^<image href="art/wear_${a.id}\\.webp" x="-?\\d+" y="-?\\d+" width="\\d+" height="\\d+"`));
+  }
+  const s = G.freshState(); s.coins = 600;
+  assert.ok(G.buyMochiItem(s, 'acc', 'sunhat').ok && G.buyMochiItem(s, 'acc', 'bflywings').ok && G.buyMochiItem(s, 'acc', 'heartaura').ok);
+  for (const id of ['sunhat', 'bflywings', 'heartaura']) assert.ok(G.wearItem(s, id));
+  assert.deepStrictEqual(clone(s.pet.wear), { head: 'sunhat', wings: 'bflywings', aura: 'heartaura' });
+});
+
+test('every outfit picture is shipped, small, and placed inside a sensible area', () => {
+  const fs2 = require('fs'), p2 = require('path');
+  for (const a of G.PET_ACC.filter(x => x.art)) {
+    const f = p2.join(__dirname, '..', '..', 'art', `wear_${a.id}.webp`);
+    assert.ok(fs2.existsSync(f), `art for ${a.id}`); assert.ok(fs2.statSync(f).size < 150000, `${a.id} under 150 KB`);
+    const [x, y, w, h] = G.wearBox(a); assert.ok(w > 20 && h > 20 && x > -40 && y > -40 && x + w < 360 && y + h < 360, a.id);
+  }
+});

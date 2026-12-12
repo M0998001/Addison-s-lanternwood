@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — More outfits for Mochi
+
+- **23 new boutique items** (70–260 coins): 6 hats (Sunflower Hat, Strawberry Beanie, Pirate Hat, Bunny Ears, Space Helmet, Sparkle Tiara), 3 face items (Heart Sunglasses, Star Freckles, Fancy Monocle), 3 neck items (Pearl Necklace, Polka-dot Bow Tie, Daisy Chain), 4 outfits (Yellow Raincoat, Twirly Tutu, Hero Cape, Cozy Sweater), 2 wings (Butterfly, Dragonfly), 2 buddies (Snail, Bunny) and 3 magic effects (Bubble Aura, Heart Aura, Autumn Leaves).
+- All 20 clothing pictures were drawn in ChatGPT to match Mochi's style (prompts in `docs/ART_REQUESTS.md`) and placed item by item (`WEAR_ITEM_BOX`), checked on the baby and legendary forms. They appear in photos too. An item without a picture would show as an emoji.
+- `prepare_art.py` handles `wear_<id>` art: trims it, removes a plain white background and keeps it small.
+
 ## 1.7.0 — Mochi, Phase 3: adventures and forest friends
 
 - **🗺️ Adventures:** eight places open as Addison lights lanterns (levels passed): Mushroom Forest (1), Crystal Caverns (3), Rainbow Falls (5), Butterfly Meadow (8), Moonlight Lake (12), Ancient Ruins (18), Secret Garden (24), Starlight Mountain (36). Each is a short, untimed puzzle with no lesson questions: find hidden things, match pairs, repeat a glowing pattern ("Show me again" any time), or pick a path. The first visit gives a special find and +30 friendship XP once; after that it's free play.

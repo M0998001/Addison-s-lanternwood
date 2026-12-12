@@ -133,6 +133,20 @@ const MOCHI_WEAR_SVG = {
   fwings: `<g fill="rgba(206,234,255,.85)" stroke="#86a9d6" stroke-width="3"><path d="M78 150 C20 90 6 160 30 186 C50 204 74 184 82 168Z"/><path d="M80 176 C36 196 40 238 70 236 C88 234 92 206 86 186Z"/><path d="M242 150 C300 90 314 160 290 186 C270 204 246 184 238 168Z"/><path d="M240 176 C284 196 280 238 250 236 C232 234 228 206 234 186Z"/></g>`,
   wizard: `<g stroke="#3f2a78" stroke-width="4" stroke-linejoin="round"><path d="M92 196 Q160 222 228 196 L250 268 Q160 282 70 268Z" fill="#7e5bd6"/><path d="M120 204 L160 232 L200 204" fill="none" stroke="#ffe066" stroke-width="5"/></g><g fill="#ffe066"><path d="M110 240l3 7 8 1-6 5 2 8-7-5-7 5 2-8-6-5 8-1z"/><path d="M206 246l3 6 7 1-5 4 2 7-7-4-6 4 2-7-5-4 7-1z"/><circle cx="160" cy="258" r="4"/></g>`,
 };
+// Where ChatGPT clothing art (art/wear_<id>.webp, square, trimmed) sits on Mochi: x, y, width, height in the
+// character's 320×320 space. Wings are drawn behind Mochi.
+const WEAR_BOX = { head: [80, -12, 160, 120], face: [78, 108, 164, 96], neck: [84, 180, 152, 70], body: [62, 168, 196, 124], wings: [-10, 60, 340, 210], friend: [226, 36, 96, 96] };
+// Per-item placement, tuned by looking at each picture on Mochi (x, y, width, height).
+const WEAR_ITEM_BOX = {
+  sunhat: [58, 10, 204, 104], beanie: [84, 22, 152, 104], pirate: [62, 18, 196, 104], bunnyears: [82, 2, 156, 120], astro: [46, 30, 228, 222], tiara: [104, 36, 112, 74],
+  heartshades: [82, 112, 156, 86], freckles: [66, 156, 188, 42], monocle: [172, 116, 62, 96],
+  pearls: [78, 190, 164, 50], bowtie: [110, 192, 100, 54], daisychain: [72, 186, 176, 58],
+  raincoat: [72, 192, 176, 98], tutu: [56, 210, 208, 78], cape: [44, 188, 232, 104], sweater: [68, 192, 184, 94],
+  snail: [222, 40, 98, 96], bunnybud: [224, 32, 94, 104],
+};
+const wearBox = a => WEAR_ITEM_BOX[a.id] || WEAR_BOX[a.slot];
+const wearArt = (a, files) => a && a.art && files.includes('wear_' + a.id);
+function wearImageSvg(a) { const [x, y, w, h] = wearBox(a); return `<image href="art/wear_${a.id}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`; }
 // Buying from the boutique. kind: food | acc | toy | furniture. Rejects unknown items, too few coins and
 // buying something permanent twice. Food is the only thing you can buy more than once.
 function mochiItem(kind, id) { return ({ food: PET_FOOD, acc: PET_ACC, toy: MOCHI_TOYS, furniture: MOCHI_FURNITURE }[kind] || []).find(x => x.id === id) || null; }

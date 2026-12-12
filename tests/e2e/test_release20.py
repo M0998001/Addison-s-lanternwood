@@ -168,7 +168,7 @@ def test_leaving_cancels_timers_and_stale_callbacks(make_app):
     a.page.click('.psub .backbtn'); sid = a.js('M.sid'); a.page.wait_for_timeout(4500)
     assert a.js('M.view') == 'adventures' and a.js('M.sid') == sid and a.page.locator('.seqbtn').count() == 0
     # bath half done, change room through the picker: nothing stays behind
-    visit(a, 'bathroom'); a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]')
+    visit(a, 'bathroom'); a.page.click('[data-care="wash"]'); a.page.click('[data-target="0"]', force=True)  # targets pulse on purpose
     a.page.click('.roomsbtn'); a.page.click('.modal [data-m="playroom"]')
     assert a.js('M.act') is None and a.page.locator('[data-target]').count() == 0 and a.js('S.pet.daily && S.pet.daily.counts.wash') in (None, 0)
     assert a.errors == []

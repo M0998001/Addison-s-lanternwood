@@ -136,3 +136,50 @@ test('modes open in order per game; records keep the best and survive a save rou
   const bad = clone(s); bad.pet.games = { forestdash: { sprout: { done: -1 } }, hack: {} };
   const n = G.normalize(bad); assert.ok(n.issues.length >= 2); assert.strictEqual(n.state.pet.games.forestdash.sprout.done, 0);
 });
+
+// ---------- Mochi's Café (PLAY-04, game 1) ----------
+// Play a whole day with the right actions, counting what a careful player would do.
+function playCafe(d) {
+  let guard = 0;
+  while (d.at < d.orders.length && guard++ < 1000) {
+    const o = G.cafeOrder(d), st = G.cafeStep(d);
+    if (st.k === 'gather') { for (const [id, n] of Object.entries(o.items)) for (let i = 0; i < n; i++) G.cafeGather(d, id); }
+    else if (['slice', 'stir', 'decorate'].includes(st.k)) { while (!G.cafeTap(d)); }
+    else if (st.k === 'pour') assert.ok(G.cafePourOk(st.fill, st.fill));
+    G.cafeNext(d);
+  }
+  return d;
+}
+test('three café scenes, three modes; every order uses a real recipe and ends with serve', () => {
+  assert.strictEqual(G.CAFE_LAYOUTS.length, 3);
+  for (const id of Object.keys(G.CAFE_STEPS)) assert.ok(G.RECIPES.some(r => r.id === id), id);
+  assert.strictEqual(Object.keys(G.CAFE_STEPS).length, G.RECIPES.length, 'all 10 recipes can be ordered');
+  for (let l = 0; l < 3; l++) for (const m of MODES) for (let seed = 1; seed <= 20; seed++) {
+    const d = G.makeCafeDay(l, m, seed); assert.strictEqual(d.orders.length, G.CAFE_MODES[m].orders);
+    for (const o of d.orders) {
+      assert.ok(G.CAFE_LAYOUTS[l].menu.includes(o.recipe)); assert.deepStrictEqual(clone(Object.keys(o.items).sort()), clone(G.RECIPES.find(r => r.id === o.recipe).needs.slice().sort()));
+      assert.strictEqual(o.steps[0].k, 'gather'); assert.strictEqual(o.steps[o.steps.length - 1].k, 'serve');
+    }
+  }
+  const kinds = new Set(); for (let l = 0; l < 3; l++) for (let s = 1; s <= 10; s++) G.makeCafeDay(l, 'guardian', s).orders.forEach(o => o.steps.forEach(s => kinds.add(s.k)));
+  assert.deepStrictEqual([...kinds].sort(), ['bake', 'decorate', 'gather', 'pour', 'serve', 'slice', 'stir']);
+});
+test('every café day can be finished; a careful day has no mistakes and 3 stars', () => {
+  for (let l = 0; l < 3; l++) for (const m of MODES) for (let seed = 1; seed <= 30; seed++) {
+    const d = playCafe(G.makeCafeDay(l, m, seed)); assert.strictEqual(d.served, d.orders.length); assert.strictEqual(d.mistakes, 0); assert.strictEqual(G.cafeRating(d), 3);
+  }
+});
+test('difficulty grows by mode: amounts to count, fractions to pour, more customers', () => {
+  const all = m => [1, 2, 3, 4, 5, 6].flatMap(s => [0, 1, 2].flatMap(l => G.makeCafeDay(l, m, s).orders));
+  const maxAmt = m => Math.max(...all(m).flatMap(o => Object.values(o.items)));
+  assert.strictEqual(maxAmt('sprout'), 1); assert.ok(maxAmt('explorer') >= 2); assert.ok(maxAmt('guardian') >= 3);
+  const fills = m => new Set(all(m).flatMap(o => o.steps.filter(s => s.k === 'pour').map(s => s.fill)));
+  assert.deepStrictEqual([...fills('sprout')], [1]); assert.ok(fills('guardian').has(0.25) || fills('guardian').has(0.75));
+});
+test('wrong ingredients are a gentle mistake; extra taps of a full item do nothing', () => {
+  const d = G.makeCafeDay(0, 'sprout', 1), o = G.cafeOrder(d), need = Object.keys(o.items), wrong = ['cheese', 'carrot', 'oats', 'apple'].find(x => !need.includes(x));
+  assert.strictEqual(G.cafeGather(d, wrong), 'wrong'); assert.strictEqual(d.mistakes, 1);
+  assert.strictEqual(G.cafeGather(d, need[0]), need.length === 1 ? 'done' : 'ok'); assert.strictEqual(G.cafeGather(d, need[0]), 'enough'); assert.strictEqual(d.mistakes, 1);
+  assert.ok(G.cafePourOk(0.5, 0.55) && !G.cafePourOk(0.5, 0.6));
+  const d2 = G.makeCafeDay(1, 'explorer', 3); d2.mistakes = 7; assert.strictEqual(G.cafeRating(d2), 1);
+});

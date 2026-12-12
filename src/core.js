@@ -39,7 +39,7 @@ function freshState() {
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [], toys: ['pinecone'], furniture: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
-      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], quests: [], relics: [], companion: null, recipes: [], cooked: 0, mochiV: 1 },
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], games: {}, quests: [], relics: [], companion: null, recipes: [], cooked: 0, mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
       teach: 'first', mochiInLessons: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
@@ -169,6 +169,18 @@ function normalize(input, { strict = false } = {}) {
   s.pet.relics = idList(p.relics, Object.keys(MOCHI_RELICS), 'pet.relics');
   s.pet.recipes = idList(p.recipes, RECIPES.map(r => r.id), 'pet.recipes');
   s.pet.cooked = int(p.cooked, 0, 1e6, 0, 'pet.cooked');
+  // Playroom game records (2.1): { [game]: { [mode]: {done, best, time, shots} } }
+  s.pet.games = {};
+  if (p.games !== undefined) {
+    if (!isObj(p.games)) note('pet.games invalid');
+    else for (const g of ownKeys(p.games)) {
+      if (!PLAY_GAME_IDS.includes(g) || !isObj(p.games[g])) { note(`pet.games.${g} invalid`); continue; }
+      for (const m of ownKeys(p.games[g])) {
+        const r = p.games[g][m]; if (!PLAY_MODE_IDS.includes(m) || !isObj(r)) { note(`pet.games.${g}.${m} invalid`); continue; }
+        (s.pet.games[g] || (s.pet.games[g] = {}))[m] = { done: int(r.done, 0, 1e6, 0, 'games.done'), best: int(r.best, 0, 1e6, 0, 'games.best'), time: int(r.time, 0, 1e7, 0, 'games.time'), shots: int(r.shots, 0, 1e6, 0, 'games.shots') };
+      }
+    }
+  }
   s.pet.companion = p.companion === null || p.companion === undefined ? null : (MOCHI_COMPANIONS.some(c => c.id === p.companion) ? p.companion : (note('pet.companion invalid'), null));
   const dayRe = /^\d{4}-\d{1,2}-\d{1,2}$/, ms = milestoneIds();
   s.pet.scrapbook = {};

@@ -14,14 +14,14 @@ function playroomPanel() {
     const pick = playModeChoice[g.id] && modeOpen(S, g.id, playModeChoice[g.id]) ? playModeChoice[g.id] : 'sprout';
     const rec = (S.pet.games[g.id] || {})[pick];
     const chips = PLAY_MODES.map(([m, e, n], i) => { const open = modeOpen(S, g.id, m), on = m === pick;
-      return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}">${open ? e : '🔒'} ${n}</button>`; }).join('');
+      return `<button class="gmode ${on ? 'on' : ''}" data-gmode="${g.id}:${m}" ${open ? '' : 'disabled'} aria-pressed="${on}" aria-label="${n} mode${open ? '' : `, locked: finish ${PLAY_MODES[i - 1][2]} first`}" title="${n}">${open ? e : '🔒'}<span class="mn"> ${n}</span></button>`; }).join('');
     const lockNote = PLAY_MODES.slice(1).find(([m]) => !modeOpen(S, g.id, m));
     const recLine = rec && rec.done ? `🏆 Best: ${g.id === 'cafe' || g.id === 'treasure' || g.id === 'music' || g.id === 'crystal' ? `${'★'.repeat(rec.best)}${rec.time ? ` · ${(rec.time / 60000).toFixed(1)} min` : ''}` : g.id === 'forestdash' ? `${rec.best} ⭐${rec.time ? ` · ${(rec.time / 1000).toFixed(0)} s` : ''}` : `${'★'.repeat(rec.best)}${rec.shots ? ` · ${rec.shots} shots` : ''}`} · played ${rec.done}×` : 'New! Free to play';
     return `<div class="gcard" role="group" aria-label="${esc(g.name)}">${gameArt(g.id, 'gcart')}<div class="gcbody"><b class="gcname">${esc(g.name)}</b><small>${esc(g.blurb)}</small>
       <div class="gmodes" role="group" aria-label="Mode">${chips}</div><small class="gcrec">${recLine}${lockNote ? ` · 🔒 ${lockNote[2]}: finish ${PLAY_MODES[PLAY_MODE_IDS.indexOf(lockNote[0]) - 1][2]} first` : ''}</small></div>
       <button class="btn gplay" data-gplay="${g.id}" aria-label="Play ${esc(g.name)} in ${PLAY_MODES.find(m => m[0] === pick)[2]} mode">▶ Play</button></div>`;
   }).join('');
-  return `<div class="gpicker" style="--ng:${PLAY_GAMES.length}"><h3 class="acttitle">🎮 Games</h3>${cards}</div>`;
+  return `<div class="gpicker ${PLAY_GAMES.length >= 5 ? 'many' : ''}" style="--ng:${PLAY_GAMES.length}"><h3 class="acttitle">🎮 Games</h3>${cards}</div>`;
 }
 function startGame(id, mode, layout) {
   if (!PLAY_GAME_IDS.includes(id) || !modeOpen(S, id, mode)) return;

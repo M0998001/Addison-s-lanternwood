@@ -686,3 +686,4 @@ body.calm .cing.glow{animation:none}
 @media (prefers-reduced-motion: reduce){.ccell.hint,.ccell.nope{animation:none}}
 .cbar .cpause{display:none}
 @media (max-height:500px){.game-crystal .ghud2{display:none}.cbar .cpause{display:inline-flex}.crystal{padding:4px}.cgrid{--cs:min(calc((100vw - 300px) / var(--w)),calc((100dvh - 150px) / var(--h)),60px);gap:2px}}
+@media (min-aspect-ratio:4/3) and (min-width:700px){.gpicker.many .gmode .mn{display:none}.gpicker.many .gmodes{flex-wrap:nowrap}.gpicker.many .gmode{min-width:44px;font-size:18px;justify-content:center}.gpicker.many .gcrec{font-size:12px}}

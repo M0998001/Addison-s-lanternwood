@@ -82,7 +82,7 @@ def test_boutique_wardrobe_decorate_and_evolution(make_app):
     assert 'Forest Sprout' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
     assert a.js('S.pet.seenForm') == 1 and a.js('currentForm(S.pet).id') == 'forest'
     a.js("render(); celebrate()"); a.page.wait_for_timeout(700); assert a.page.locator('.modal').count() == 0
-    visit(a, 'wardrobe'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
+    visit(a, 'wardrobe'); a.page.click('[data-wtab="forms"]'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
     a.page.reload(); a.page.wait_for_timeout(500); assert a.js('S.pet.activeForm') == 'baby' and a.js('S.pet.xp') >= 400
     assert a.errors == []
 

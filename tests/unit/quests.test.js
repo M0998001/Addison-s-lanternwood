@@ -37,10 +37,10 @@ test('clues are four different stickers; the chest needs them in order and forgi
 });
 
 test('mushrooms under leaves peek out first; decoys are only "not that one"', () => {
-  const q = L.makeQuest('mushroom', 9), s = q.s; assert.strictEqual(s.items.filter(i => i.target).length, 4);
+  const q = L.makeQuest('mushroom', 9), s = q.s; assert.strictEqual(s.items.filter(i => i.target).length, 4); for (let sd = 1; sd < 300; sd++) assert.strictEqual(L.makeQuest('mushroom', sd).s.items.length, 8, 'always 8 spots');
   const hidden = s.items.findIndex(i => i.target && i.leaf); assert.strictEqual(L.findTap(s, hidden), 'peek'); assert.strictEqual(L.findTap(s, hidden), 'found');
   const decoy = s.items.findIndex(i => !i.target && !i.leaf); assert.strictEqual(L.findTap(s, decoy), 'decoy'); assert.strictEqual(s.found, 1);
-  for (const a of s.items) for (const b of s.items) if (a !== b) assert.ok(Math.hypot(a.x - b.x, (a.y - b.y) * .6) > 13, 'spread out');
+  for (const a of s.items) for (const b of s.items) if (a !== b) assert.ok(Math.hypot(a.x - b.x, (a.y - b.y) * .6) > 16, 'spread out');
 });
 
 test('the raft: a hop only when it is close; early and late are told apart; it speeds up a little', () => {

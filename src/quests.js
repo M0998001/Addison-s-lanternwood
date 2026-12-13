@@ -31,7 +31,9 @@ function makeStage(q) {
   const spots = (n, x0, x1, y0, y1, gap) => { const out = []; for (let t = 0; out.length < n && t < 500; t++) { const p = { x: x0 + r() * (x1 - x0), y: y0 + r() * (y1 - y0) }; if (out.every(o => Math.hypot(o.x - p.x, (o.y - p.y) * 0.6) > gap)) out.push(p); } return out; };
   switch (st.kind) {
     case 'find': { // 4 mushrooms, 2 of them under leaf piles; 4 decoys
-      const ps = spots(8, 10, 90, 38, 88, 14);
+      const cells = []; for (const y of [42, 80]) for (const x of [16, 38.5, 61.5, 84]) cells.push({ x: x + (r() - .5) * 5, y: y + (r() - .5) * 8 });
+      for (let k = cells.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [cells[k], cells[j]] = [cells[j], cells[k]]; }
+      const ps = cells; // a jittered 4×2 grid: never overlapping, even on a small phone
       return { kind: 'find', need: 4, found: 0, items: ps.map((p, k) => ({ x: p.x, y: p.y, target: k < 4, leaf: k < 2 || k === 4, done: false })) };
     }
     case 'raft': return { kind: 'raft', need: 3, hops: 0, speed: 16, phase: r() * 60, tries: 0 };

@@ -112,7 +112,7 @@ CHECKS = {
 ACTIVITIES = {
     'wash': ('bathroom', ['[data-care="wash"]'], ['[data-target="0"]', '[data-target="1"]', '[data-target="2"]', '[data-act=cancelcare]']),
     'stir': ('kitchen', ['[data-act=cook]', '[data-kact=free]', '[data-ingr="banana"]', '[data-ingr="milk"]', '[data-act=mix]'], ['[data-kact=tap]', '[data-act=cancelcare]']),
-    'find': ('adventures', ['[data-adv="mushroom"]'], ['.psub .backbtn', '[data-item]']),
+    'find': ('adventures', ['[data-adv="mushroom"]'], ['.psub .backbtn', '[data-qtap]', '.qmap']),  # ADV-01: the Mushroom Forest trail
 }
 
 @pytest.mark.parametrize('W,H', SIZES)
@@ -124,7 +124,7 @@ def test_first_viewport_layout(make_app, W, H):
         for sel in sels:
             if not in_view(a, sel, W, H): problems.append(f'{W}x{H} {name}: {sel} not fully on screen {box(a, sel)}')
         if a.js("document.documentElement.scrollWidth") > W + 1: problems.append(f'{W}x{H} {name}: horizontal overflow')
-        for sel in ['.ctarget', '.gplot', '.advitem', '.pethead button, .psub button']:
+        for sel in ['.ctarget', '.gplot', '.advitem', '.qitem', '.pethead button, .psub button']:
             bs = boxes(a, sel)
             for i, j in overlaps(bs): problems.append(f'{W}x{H} {name}: {sel} {i} overlaps {j}')
             for b in bs:

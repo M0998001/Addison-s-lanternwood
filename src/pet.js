@@ -13,7 +13,11 @@ const CARE_ACTIONS = {
   brush: { change: { cleanliness: 10 }, xp: 5, xpTimes: 1 },
   play: { change: { playfulness: 20, energy: -5 }, xp: 5, xpTimes: 1 },
   rest: { change: { energy: 25 }, xp: 5, xpTimes: 1 },
+  // CARE-01 (owner-approved values, 2026-12): an adventure is busy fun. Its XP comes from the first clear (claimAdventure), not from care.
+  adventure: { change: { fullness: -10, playfulness: 15, cleanliness: -10, energy: -15 }, xp: 0, xpTimes: 0 },
 };
+// What changed, for showing after an activity: [[emoji, label, +/-n], ...] for each meter that moved.
+const careChangeList = changes => CARE_KEYS.filter(k => changes && changes[k]).map(k => [CARE_LABELS[k][0], CARE_LABELS[k][1], changes[k]]);
 const CARE_XP_DAILY_CAP = 30;
 const BASIC_SNACK = { id: 'basic', e: '🍃', name: 'Leafy snack' };
 // Friendship XP for learning (granted inside applyLessonResult, once per lesson).

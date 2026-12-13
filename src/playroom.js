@@ -75,12 +75,12 @@ function pauseGame() {
 function resumeGame() { if (!PG || PG.over) return; PG.paused = false; PG.last = 0; gOverlay(''); if (PG.id === 'music') musicPlay(); } // music: hear the part again from the start
 function showResults(lines, rec, btns) {
   const badges = rec ? [rec.bestScore && '🏆 New best!', rec.bestTime && '⏱️ Fastest yet!', rec.bestShots && '🎯 Fewest shots yet!', rec.unlocked && `🔓 ${PLAY_MODES.find(m => m[0] === rec.unlocked)[2]} mode is open!`].filter(Boolean) : [];
-  gOverlay(`${lines}${badges.length ? `<p class="gbadges">${badges.join('<br>')}</p>` : ''}<div class="pausebtns">${btns}</div>`);
+  gOverlay(`${lines}${PG && PG.changes ? careChips(PG.changes) : ''}${badges.length ? `<p class="gbadges">${badges.join('<br>')}</p>` : ''}<div class="pausebtns">${btns}</div>`);
 }
 // Finishing a game counts as playing with Mochi (the usual daily care XP; no coins or tickets).
 function gameDone(id, mode, stats) {
   const rec = recordPlay(S, id, mode, stats), care = careAction(S, 'play');
-  save(); checkTrophies();
+  save(); checkTrophies(); if (PG) PG.changes = care.changes;
   return { rec, xp: care.ok ? care.xp : 0 };
 }
 

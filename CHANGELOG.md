@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1 — Care that responds to play (Work Order 02, CARE-01)
+
+- Finishing an adventure (first time or again) now moves Mochi's meters a little: 🍎 Tummy −10, 🎈 Play +15, 🫧 Sparkle −10, 🌙 Energy −15. These are the work order's numbers, approved by the owner.
+- After any activity, small chips show exactly what changed ("🎈 Play +15", "🌙 Energy −15"). This covers care in the rooms, adventures and Playroom game results. After an adventure, a gentle tip suggests a snack, bath or nap "later". It is never a must.
+- Unchanged: snacks, baths and naps still refill their meters, and meters stay between 40 and 100. Nothing goes down while Addison is away, and nothing is ever locked by a low meter. Basic food, cuddles, washing and rest stay free, and the daily care XP limits are the same. Adventures give no care XP; their XP is still the first-clear reward.
+
 ## 2.2.0 — Cooking in the Kitchen (Work Order 02, COOK-01)
 
 - **🥣 Cook** in the Kitchen now asks how to cook:

@@ -66,6 +66,10 @@ function mochiRoom(p, room = 'bedroom', compact = false) {
     ${toyLayer()}<button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
     <div class="petsay" id="petsay" aria-live="polite">${esc(M.say || (M.sleeping ? 'Zzz… sweet dreams!' : petMoodLine(p)))}</div></div>`;
 }
+// CARE-01: the meters that just moved, as small chips ("🎈 Play +15"). Nothing shown when nothing moved (already full).
+const careChips = changes => { const l = careChangeList(changes); return l.length ? `<p class="carechips" aria-label="${l.map(([, n, d]) => `${n} ${d > 0 ? 'up' : 'down'} ${Math.abs(d)}`).join(', ')}">${l.map(([e, n, d]) => `<span class="cchip ${d > 0 ? 'up' : 'down'}">${e} ${n} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`).join('')}</p>` : ''; };
+// After an adventure: a friendly next step when a meter went down (never a must).
+const careTip = changes => { const l = changes ? CARE_KEYS.filter(k => changes[k] < 0) : []; return l.length ? `<p class="caretip">${esc(S.pet.name)} might like ${l.map(k => ({ fullness: 'a snack 🍎', cleanliness: 'a bubble bath 🫧', energy: 'a cozy nap 🌙', playfulness: 'a game 🎈' })[k]).join(', ').replace(/, ([^,]*)$/, ' or $1')} later.</p>` : ''; };
 const foodInfo = id => id === 'basic' ? BASIC_SNACK : PET_FOOD.find(f => f.id === id);
 
 const dishPic = (d, cls = 'dishpic') => ART_FILES.includes('dish_' + d.id) ? `<img class="${cls}" src="art/dish_${d.id}.webp" alt="">` : `<span class="${cls} emo" aria-hidden="true">${d.e}</span>`;
@@ -94,7 +98,7 @@ function careBar() {
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
   const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Quick play with a toy') }[M.view] || '';
-  const done = M.result ? `<p class="caremsg result" aria-live="polite">✅ ${esc(M.result)}</p>` : '';
+  const done = M.result ? `<p class="caremsg result" aria-live="polite">✅ ${esc(M.result)}</p>${careChips(M.changes)}` : '';
   return btns ? `<div class="carebox">${done}<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div></div>` : done;
 }
 
@@ -210,7 +214,7 @@ function finishCare(action, opts = {}) {
   if (!res.ok) return;
   save(); checkTrophies();
   M.act = M.view === 'kitchen' && action === 'feed' ? { kind: 'feed', food: null } : null; M.mood = { feed: 'eat', play: 'play', cuddle: 'cuddle', rest: 'sleep' }[action] || 'happy'; M.sleeping = action === 'rest';
-  M.result = `${{ cuddle: 'Cuddle', feed: 'Snack', wash: 'Bubble bath', brush: 'Brushing', play: 'Play time', rest: 'Nap' }[action]} done!${res.xp ? ` +${res.xp} friendship XP` : ''}`;
+  M.changes = res.changes; M.result = `${{ cuddle: 'Cuddle', feed: 'Snack', wash: 'Bubble bath', brush: 'Brushing', play: 'Play time', rest: 'Nap' }[action]} done!${res.xp ? ` +${res.xp} friendship XP` : ''}`;
   M.say = null; render(); mochiSay(R.pick(CARE_SAY[action]), res.xp); SFX.good();
   const fx = { cuddle: '💕', feed: opts.food ? foodInfo(opts.food).e : '🍃', wash: '🫧', brush: '✨', play: '⭐' }[action]; if (fx) burst(fx);
   if (action !== 'rest') { M.busy = true; Timers.later(() => { M.busy = false; M.mood = null; M.say = null; if (cur.screen === 'pet') render(); }, 1500); }
@@ -437,7 +441,7 @@ function adventureView(p) {
     area = `<div class="pairs">${st.cards.map((c, k) => `<button class="pcard ${c.open || c.done ? 'open' : ''}" data-card="${k}" ${c.done ? 'disabled' : ''} aria-label="${c.open || c.done ? esc(c.e) : 'Card ' + (k + 1)}">${c.open || c.done ? c.e : '❔'}</button>`).join('')}</div>`; }
   else if (a.puzzle === 'sequence') { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
     area = `<div class="seqrow">${a.icons.map((e, k) => `<button class="seqbtn" data-seq="${k}" ${st.showing ? 'disabled' : ''} aria-label="Crystal ${k + 1}: ${esc(e)}">${e}<b>${k + 1}</b></button>`).join('')}</div>${st.showing ? '' : '<div class="advchoice"><button class="btn ghost" data-seqshow="1">👀 Show me again</button></div>'}`; }
-  const ctl = `<div class="carebox"><p class="caremsg">${esc(msg)}</p>${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? area : ''}</div>`;
+  const ctl = `<div class="carebox"><p class="caremsg">${esc(msg)}</p>${st.stage === 'done' ? careChips(st.changes) + careTip(st.changes) : ''}${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? area : ''}</div>`;
   return `<div class="mlayout advlayout"><div class="mctl">${ctl}</div><div class="mscene"><div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div></div></div>`;
 }
 function playSequence() {
@@ -447,8 +451,9 @@ function playSequence() {
 }
 function finishAdventure() {
   const r = claimAdventure(S, M.adv.id); if (!r.ok) return;
+  const care = careAction(S, 'adventure'); // CARE-01: every finished adventure (replays too) moves the meters a little
   syncScrapbook(S, today()); save(); SFX.win();
-  Object.assign(M.adv, { stage: 'done', first: r.first, reward: r.reward, xp: r.xp }); render();
+  Object.assign(M.adv, { stage: 'done', first: r.first, reward: r.reward, xp: r.xp, changes: care.changes }); render();
   speak(r.first ? `Hooray! We found the ${r.reward.name}!` : 'What a fun adventure!');
   if (r.first) burst(r.reward.e);
 }

@@ -31,7 +31,7 @@ def test_try_on_stays_on_screen_and_buy_confirms(make_app):
 
 def test_wardrobe_one_category_at_a_time(make_app):
     a = mochi(make_app); a.js("S.owned.acc = ['bow', 'sunhat', 'fwings', 'pearls']; save(); 0"); visit(a, 'wardrobe')
-    tabs = a.js("[...document.querySelectorAll('[data-wtab]')].map(e => e.dataset.wtab)"); assert tabs == ['forms', 'fur', 'head', 'neck', 'wings']
+    tabs = a.js("[...document.querySelectorAll('[data-wtab]')].map(e => e.dataset.wtab)"); assert tabs == ['forms', 'fur', 'head', 'neck', 'wings', 'outfits', 'sets']
     a.page.click('[data-wtab="head"]'); assert a.page.locator('[data-wear]').count() == 2 and a.page.locator('[data-wear="sunhat"] .thumb img').count() == 1
     a.page.click('[data-wear="sunhat"]'); assert a.js('S.pet.wear.head') == 'sunhat' and 'Wearing' in a.page.inner_text('[data-wear="sunhat"]')
     a.page.click('[data-wtab="fur"]'); assert a.page.locator('[data-color] .swatch').count() == a.js('S.owned.colors.length')

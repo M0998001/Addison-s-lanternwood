@@ -18,7 +18,7 @@ function mochiGo(view) {
   if (!(MOCHI_VIEWS.includes(view) || view === 'adv' || (view === 'game' && M.game) || isRoom(view))) return;
   Timers.reset(); stopSpeech(); closeModals(); if (typeof stopPlay === 'function') stopPlay();
   if (isRoom(M.view) && M.view !== view) mochiLast = M.view;
-  Object.assign(M, { view, act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, magic: null, say: null, result: null, sid: M.sid + 1 });
+  Object.assign(M, { undoWear: null, view, act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, magic: null, say: null, result: null, sid: M.sid + 1 });
   if (view !== 'boutique') M.from = null;
   render(); window.scrollTo(0, 0); focusMain('.pethead .title');
 }
@@ -238,12 +238,13 @@ HANDLERS.pet = t => {
   if (d.act === 'rename') return modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center" aria-label="Pet name"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (k === 'ok' && v) { p.name = v; save(); render(); } });
   // Wardrobe
   if (d.form) { setPetForm(S, d.form); save(); SFX.tap(); return render(); }
-  if (d.wear) { if (wearItem(S, d.wear)) { save(); SFX.tap(); render(); } return; }
+  if (d.wear) { M.undoWear = null; if (wearItem(S, d.wear)) { save(); SFX.tap(); render(); } return; }
   if (d.takeoff) { takeOff(S, d.takeoff); save(); SFX.tap(); return render(); }
   if (d.color) { if (S.owned.colors.includes(d.color)) { p.color = d.color; save(); SFX.tap(); render(); } return; }
   // Boutique
   if (d.btab) { M.tab = d.btab; return render(); }
   if (boutiqueHandle(d)) return; // SHOP-01: try on, then Buy
+  if (outfitsHandle(d)) return; // SHOP-02
   if (d.wtab) { M.wtab = d.wtab; SFX.tap(); return render(); }
   // Decorate
   if (decoHandle(t)) return; // HOME-01

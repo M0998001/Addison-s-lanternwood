@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.5 — Saved outfits and dress-up sets (Work Order 02, SHOP-02)
+
+- **💾 My outfits** (Wardrobe): save how Mochi looks now, clothes and fur together, up to 6 outfits. Wear one with a single tap, rename it or delete it. Each saved outfit shows a little Mochi wearing it. Pieces Addison doesn't own are never put on.
+- **✨ Sets:** seven dress-up ideas made from clothes already in the Boutique: Princess, Space Explorer, Woodland Fairy, Superhero, Cozy Winter, Pirate and Rainy Day. Each shows which pieces she has.
+  - "Wear the set" puts on the ones she owns.
+  - "Find the rest" opens the Boutique showing just that set's pieces, each still bought on its own at its usual price. There are no bundles or new prices.
+- **⭐ Favorites:** a star on any piece she owns. Starred pieces get their own tab.
+- **🧺 Take everything off**, with **↩️ Undo** right after.
+- No new pictures were needed. Fur, aura and buddy all come back correctly after a reload. New save fields are optional (`pet.outfits`, `pet.favorites`); an older version would just ignore them.
+- On phones, the Wardrobe and Boutique tab rows scroll sideways instead of stacking.
+
 ## 2.2.4 — Real pictures in the Wardrobe and Boutique (Work Order 02, SHOP-01)
 
 - **Pictures on the cards:** Wardrobe and Boutique cards now show each item's own picture: the 20 ChatGPT outfit illustrations, the clothes drawn on Mochi (bows, crowns, wings, wizard outfit…) and drawn props like the bouncy ball. An emoji appears only for items without a picture.

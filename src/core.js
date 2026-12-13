@@ -39,7 +39,7 @@ function freshState() {
     stats: emptyStats(), rewarded: [], skills: {}, daily: {}, assignment: null, seenTeach: [], trackingSince: Date.now(),
     owned: { games: [], acc: [], colors: ['mint'], sky: [], toys: ['pinecone'], furniture: [] }, inv: { food: {}, village: {} },
     pet: { name: 'Mochi', color: 'mint', wear: {}, hearts: 3, lastTick: Date.now(), fedCount: 0,
-      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, rooms: {}, looks: {}, roomPresets: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], games: {}, quests: [], relics: [], companion: null, recipes: [], cooked: 0, mochiV: 1 },
+      xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, rooms: {}, looks: {}, roomPresets: {}, outfits: [], favorites: [], seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], games: {}, quests: [], relics: [], companion: null, recipes: [], cooked: 0, mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
       teach: 'first', mochiInLessons: true, mochiVoice: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
@@ -199,6 +199,7 @@ function normalize(input, { strict = false } = {}) {
   s.pet.wear = {};
   if (p.wear !== undefined && !isObj(p.wear)) note('pet.wear invalid');
   for (const slot of PET_SLOTS) { const id = isObj(p.wear) ? p.wear[slot] : null; if (id === null || id === undefined) continue; const a = PET_ACC.find(x => x.id === id); if (a && a.slot === slot && s.owned.acc.includes(id)) s.pet.wear[slot] = id; else note(`pet.wear.${slot} invalid`); }
+  normalizeOutfits(p, s, note); // SHOP-02: saved outfits and favorites (optional fields)
   // collections
   s.stickers = countMap(input.stickers, STICKERS.map(x => x[0]), 'stickers');
   s.trophies = idList(input.trophies, TROPHIES.map(t => t.id), 'trophies');

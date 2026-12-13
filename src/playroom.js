@@ -406,13 +406,13 @@ function cafeDraw(say) {
   if (say) speak(stepText(st, o));
   if (st.k === 'stir') bindStir();
 }
-function bindStir() { // circular stirring: every full turn of a finger around the bowl counts as one stir
-  const el = $('#cstir'); if (!el) return; let last = null, acc = 0;
+function bindStir(cb, sel = '#cstir') { // circular stirring: every full turn of a finger around the bowl counts as one stir
+  const el = $(sel); const busy = () => cb ? false : (!PG || PG.paused || PG.ready); if (!el) return; let last = null, acc = 0;
   const ang = e => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
-  el.addEventListener('pointerdown', e => { if (!PG || PG.paused || PG.ready) return; last = ang(e); acc = 0; try { el.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
-  el.addEventListener('pointermove', e => { if (last === null || !PG || PG.paused) return; let a = ang(e), da = a - last; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; acc += Math.abs(da); last = a;
+  el.addEventListener('pointerdown', e => { if (busy()) return; last = ang(e); acc = 0; try { el.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (last === null || busy()) return; let a = ang(e), da = a - last; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; acc += Math.abs(da); last = a;
     const sp = el.querySelector('.cspoon'); if (sp) sp.style.transform = `rotate(${a * 180 / Math.PI + 90}deg)`;
-    if (acc >= Math.PI * 2) { acc -= Math.PI * 2; cafeAction('tap'); } });
+    if (acc >= Math.PI * 2) { acc -= Math.PI * 2; cb ? cb() : cafeAction('tap'); } });
   ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, () => { last = null; }));
 }
 function cafeAction(a, t) {
@@ -432,7 +432,7 @@ function cafeAction(a, t) {
     SFX.pop(); speak(ingrN(id)); if (res === 'done') { cafeSay('All in the bowl!'); return done(); } return cafeDraw(false);
   }
   if (a === 'card') { PG.card = true; SFX.tap(); return cafeDraw(false); }
-  if (a === 'tap' && ['slice', 'stir', 'decorate'].includes(st.k)) { SFX.pop(); if (cafeTap(d)) { cafeSay({ slice: 'Nice cutting!', stir: 'All mixed!', decorate: 'So pretty!' }[st.k]); return done(); } return cafeDraw(false); }
+  if (a === 'tap' && ['slice', 'stir', 'decorate'].includes(st.k)) { SFX.pop(); if (cafeTap(d)) { cafeSay({ slice: 'Nice cutting!', stir: 'All mixed!', decorate: 'So pretty!' }[st.k]); return done(); } if (st.k === 'stir' && $('#cstir')) { const n = $('#cafe .ccount'); if (n) n.textContent = `${d.progress} of ${st.n} stirs`; return; } return cafeDraw(false); }
   if (st.k === 'pour') {
     if (a === 'drop') { PG.pour = Math.min(1.12, PG.pour + 1 / 16); SFX.tap(); return cafeDraw(false); }
     if (a === 'empty') { PG.pour = 0; PG.holding = false; return cafeDraw(false); }

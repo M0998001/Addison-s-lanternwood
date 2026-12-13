@@ -75,19 +75,6 @@ const cancelBtn = () => `<button class="btn ghost" data-act="cancelcare">⬅️ 
 // NAV-05: every activity opens with a header row: what it is, and the way out (always at the top, never scrolled away).
 const actHead = title => `<div class="acthead"><h3 class="acttitle">${title}</h3>${cancelBtn()}</div>`;
 const ACT_TITLES = { feed: ['🍽️', 'Snack time'], wash: ['🫧', 'Bubble bath'], brush: ['🪮', 'Brushing'], play: ['🎾', 'Play time'], cook: ['🥣', 'Cooking'] };
-function cookPanel() {
-  const c = M.act, bowl = ART_FILES.includes('cook_bowl') ? '<img class="bowlpic" src="art/cook_bowl.webp" alt="">' : '<span class="bowlpic emo" aria-hidden="true">🥣</span>';
-  if (c.stage === 'pick') return `<div class="carebox cook">${actHead('🥣 Cooking')}<p class="caremsg" aria-live="polite">${c.picks.length < 2 ? `Pick ${c.picks.length ? 'one or two more' : '2 or 3'} things to mix!` : c.picks.length === 3 ? 'Bowl is full. Time to mix!' : 'Add one more, or mix now!'}</p>
-    <div class="cookbowl" aria-label="In the bowl: ${c.picks.map(id => ingr(id).name).join(', ') || 'nothing yet'}">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span></div>
-    <div class="grid treats ingrid" role="group" aria-label="Ingredients">${COOK_INGREDIENTS.map(i => { const on = c.picks.includes(i.id); return `<button class="card treat ${on ? 'sel' : ''}" data-ingr="${i.id}" aria-pressed="${on}" ${!on && c.picks.length >= 3 ? 'disabled' : ''}><span class="te">${i.e}</span>${esc(i.name)}</button>`; }).join('')}</div>
-    <div class="row center"><button class="btn" data-act="mix" ${c.picks.length >= 2 ? '' : 'disabled'}>🥄 Mix it!</button></div></div>`;
-  if (c.stage === 'stir') return `<div class="carebox cook">${actHead('🥣 Cooking')}<p class="caremsg" aria-live="polite">Stir, stir, stir! ${5 - c.stirs} more.</p>
-    <button class="cookbowl stirbtn spin${c.stirs % 2}" data-act="stir" aria-label="Stir the bowl (${c.stirs} of 5)">${bowl}<span class="inbowl">${c.picks.map(id => ingr(id).e).join('')}</span><span class="spoon" aria-hidden="true">🥄</span></button>
-    <div class="stirbar" role="img" aria-label="${c.stirs} of 5 stirs"><i style="width:${c.stirs * 20}%"></i></div></div>`;
-  const d = c.dish;
-  return `<div class="carebox cook done">${actHead('🥣 Cooking')}<p class="caremsg" aria-live="polite">${c.isNew ? '🌟 New recipe! ' : ''}You made ${esc(d.name)}!</p>${dishPic(d, 'dishpic big')}
-    <div class="row center"><button class="btn" data-act="serve">🍽️ Give it to ${esc(S.pet.name)}</button><button class="btn ghost" data-act="cookagain">🔁 Cook again</button></div></div>`;
-}
 function recipeBook() {
   const p = S.pet;
   modal(`<h3>📖 Recipe book (${p.recipes.length} of ${RECIPES.length})</h3><div class="recipes">${RECIPES.map(r => { const got = p.recipes.includes(r.id);
@@ -285,23 +272,9 @@ HANDLERS.pet = t => {
     M.result = null; M.act = a === 'feed' ? { kind: 'feed', food: null } : a === 'wash' ? startTargets('wash', '🫧') : a === 'brush' ? startTargets('brush', '✨') : { kind: 'play', toy: null };
     return render();
   }
-  if (d.act === 'cook') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; render(); return speak('Let\'s cook! Pick 2 or 3 things to mix.'); }
+  if (d.act === 'cook') return cookStart(); // COOK-01: Free cooking, Recipe challenge or Café orders
   if (d.act === 'recipes') return recipeBook();
-  if (d.ingr && M.act && M.act.kind === 'cook' && M.act.stage === 'pick') {
-    const c = M.act, k = c.picks.indexOf(d.ingr);
-    if (k >= 0) c.picks.splice(k, 1); else if (c.picks.length < 3 && ingr(d.ingr)) { c.picks.push(d.ingr); speak(ingr(d.ingr).name); }
-    SFX.tap(); return render();
-  }
-  if (d.act === 'mix' && M.act && M.act.kind === 'cook' && M.act.picks.length >= 2) { M.act.stage = 'stir'; SFX.pop(); return render(); }
-  if (d.act === 'stir' && M.act && M.act.kind === 'cook' && M.act.stage === 'stir') {
-    const c = M.act; c.stirs++; SFX.pop();
-    if (c.stirs >= 5) {
-      c.dish = cookDish(c.picks); c.isNew = recordRecipe(S, c.dish.id); S.pet.cooked = Math.min(1e6, S.pet.cooked + 1); syncScrapbook(S, today()); save();
-      c.stage = 'done'; render(); speak(`${c.isNew ? 'A new recipe! ' : ''}You made ${c.dish.name}!`); if (c.isNew) burst('🌟'); return;
-    }
-    return render();
-  }
-  if (d.act === 'cookagain' && M.act && M.act.kind === 'cook' && M.act.stage === 'done') { M.act = { kind: 'cook', stage: 'pick', picks: [], stirs: 0 }; return render(); }
+  if (KCOOK() && kitchenHandle(t)) return;
   if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done' && !M.act.served) { M.act.served = true; const dish = M.act.dish; finishCare('feed', { food: 'basic' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
   if (d.act === 'cancelcare') { Timers.reset(); stopSpeech(); M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; M.result = null; M.busy = false; M.sid++; render(); return focusMain('.mctl'); } // nothing was used or changed
   if (d.pickfood) { if (!M.act || M.act.kind !== 'feed') return; M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
@@ -325,6 +298,7 @@ AFTER.pet = () => {
   showUpdateBanner(); // hidden while an activity runs, back once it ends
   const st = $('#stage'); if (!st) return;
   if (toyAct()) afterToyRender(); else stopToy();
+  afterKitchenRender();
   st.classList.toggle('swipe', !!(M.act && (M.act.kind === 'wash' || M.act.kind === 'brush')));
   // Drag the chosen food onto Mochi to feed.
   const chip = $('#foodchip'); if (!chip) return;

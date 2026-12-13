@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0 — Cooking in the Kitchen (Work Order 02, COOK-01)
+
+- **🥣 Cook** in the Kitchen now asks how to cook:
+  - **🍳 Free cooking:** pick 2 or 3 things as before, then cook that dish its own way.
+  - **📖 Recipe challenge:** pick a recipe card and gather what it needs, counting each thing (1 to 3 of each). Recipes not found yet stay secret: the card shows only the first ingredient, and the rest is for Addison to discover. 💡 points to the next thing to add.
+  - **☕ Café orders:** opens the Café game straight from the Kitchen.
+- The same five taps of stirring no longer make every dish. Each of the 10 recipes has its own steps: wash (scrub), cut into pieces, measure spoonfuls, pour milk to a line (a quarter, half, three quarters or full), stir (circle a finger around the bowl or tap Stir), blend, melt or warm on the stove, bake, and decorate. Every step has a picture, spoken words (🔊 says them again) and a 💡 hint.
+- Mixes that aren't a recipe get a name of their own ("Carrot-Cheese Crumble") instead of always being Mystery Mix.
+- All 10 recipes, their ids and Addison's discovered recipes are unchanged. Back to Kitchen leaves at any step and uses nothing up. A dish is served once, ingredients are free, and nothing can fail. No coins, prices or rewards changed.
+- Café: stirring with a finger now keeps counting while the finger keeps going round (it used to need lifting after each turn). The milk in the cup is easier to see.
+
 ## 2.1.5 — Every toy has its own game (Work Order 02, PLAY-05)
 
 - Quick play in the Playroom is no longer "tap three times" for every toy. Each toy Addison owns now plays its own way:

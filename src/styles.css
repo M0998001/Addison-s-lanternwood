@@ -576,7 +576,7 @@ body.calm .stirbtn{transform:none!important}
 .ccount{margin:0;font-size:19px;font-weight:700}
 .cpourrow{align-items:stretch}
 .ccup{position:relative;width:110px;height:170px;border:5px solid #9ec7e6;border-top:0;border-radius:0 0 26px 26px;background:#fff;overflow:visible}
-.ccup i{position:absolute;left:0;right:0;bottom:0;background:#f4f8ff;background:linear-gradient(#ffffff,#e9f1fb);border-top:3px solid #c9dcf0;border-radius:0 0 20px 20px;transition:height .05s linear}
+.ccup i{position:absolute;left:0;right:0;bottom:0;background:#f4f8ff;background:linear-gradient(#eef5ff,#cfe1f5);border-top:4px solid #a9c6e6;border-radius:0 0 20px 20px;transition:height .05s linear}
 .cline{position:absolute;left:-12px;right:-12px;border-top:4px dashed #e0685a}
 .cline span{position:absolute;right:-44px;top:-16px;background:#e0685a;color:#fff;border-radius:10px;padding:2px 8px;font-size:18px}
 .cpourbtns{display:flex;flex-direction:column;gap:6px;margin-left:30px}.cpourbtns .btn{min-height:52px;font-size:18px;padding:8px 14px}
@@ -745,3 +745,18 @@ button.dcell{cursor:pointer;background:#fff}.dcell.lit{background:#ffe27a;transf
 /* stacked layout: keep the whole room on screen while a toy plays */
 @media not ((min-aspect-ratio:4/3) and (min-width:700px)){.mlayout:has(.act-play) .mscene .mroom{max-width:calc((100dvh - 330px) * 5 / 3);margin:0 auto}}
 @media (max-height:500px){.toymsg{font-size:15px!important}.toy-train .tgrid{width:min(100%,calc(var(--tc) * 44px))}.tstation{font-size:20px}}
+/* ---- COOK-01: kitchen cooking ---- */
+.kmodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.kmode{display:grid;justify-items:center;gap:2px;padding:10px;text-align:center;cursor:pointer}.kmode .te{font-size:40px}.kmode b{font-size:18px}.kmode small{font-size:13px;opacity:.8}
+.kcards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.kcard{display:grid;justify-items:center;gap:2px;padding:8px;cursor:pointer;text-align:center}.kcard .dishpic{width:64px;height:64px;font-size:46px}.kcard b{font-size:15px}.kcard small{font-size:16px}.kcard.secret{background:#f4eefc}
+.ktop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px;margin:2px 4px 6px}.ktop small{font-weight:700;opacity:.75}
+.ksteps .csteps{margin-bottom:4px}.kmsgrow{align-items:center;gap:6px;flex-wrap:nowrap}.kmsgrow .cmsg{flex:1;margin:4px 0;text-align:center;font-size:19px;font-weight:700}
+.ksteps .cwork{margin:6px 0}.ksteps .cnext{display:block;margin:6px auto 0}
+.kwash,.kjar,.kblend{cursor:pointer}.kdrops{position:absolute;top:6px;left:0;right:0;font-size:24px;letter-spacing:4px}
+.kspoon{position:absolute;right:12%;bottom:8%;font-size:42px;transform:rotate(-30deg)}.kcount{min-width:110px;min-height:80px;font-size:26px;display:grid;place-items:center}
+.kblade{position:absolute;bottom:14%;font-size:36px}.kblend.whirr .kblade{transform:rotate(180deg)}
+.kstove{position:relative}.kstove span,.coven span{position:absolute;top:10%;font-size:40px}.kstove.hot{background:#ffe7cf}
+.cbig.glow,.btn.glow,.cspot.glow{box-shadow:0 0 0 5px var(--amber);animation:cglow 1.6s ease-in-out infinite}
+@media (max-height:500px){.kmode .te{font-size:28px}.kmode small{display:none}.kmsgrow .cmsg{font-size:16px}.ksteps .cstep{width:30px;height:30px;font-size:15px}}
+.kside{display:grid;justify-items:center;gap:6px}
+@media (max-height:500px){.ksteps .ktop{display:none}.ksteps .csteps{margin:0}.ksteps .cbig{height:96px;width:min(170px,40vw);font-size:54px}.ksteps .cwork{margin:2px 0}.ksteps .ccount{margin:2px 0}.ksteps .cnext{min-height:48px;font-size:18px;margin-top:2px}}

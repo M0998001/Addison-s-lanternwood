@@ -70,7 +70,7 @@ function kitchenWork(c) {
     work = `<div class="crow cpourrow"><div class="ccup" aria-label="Cup, filled ${Math.round(Math.min(1, c.pour) * 100)} percent; the line is at ${FRAC_SIGN[st.fill]}"><i id="kfill" style="height:${Math.min(100, c.pour * 100)}%"></i><b class="cline" style="bottom:${st.fill * 100}%"><span>${FRAC_SIGN[st.fill]}</span></b></div>
       <div class="cpourbtns">${kbtn('drop', '🥛 Pour a little', glow, dis)}${kbtn('empty', '↺ Start over', 'ghost', dis)}${kbtn('check', '✔ Done pouring', 'amber', dis)}</div></div><p class="ccount">The line is at ${FRACTION_NAMES[st.fill]}${st.fill < 1 ? ` (${FRAC_SIGN[st.fill]})` : ''}.</p>`;
   } else if (st.k === 'stir') {
-    work = `<div class="cbig cstir" id="kstir" role="img" aria-label="Bowl: stir around with your finger">🥣<span class="cspoon" style="transform:rotate(${d.progress * 90}deg)">🥄</span></div><p class="ccount">${d.progress} of ${st.n} stirs</p>${kbtn('tap', '🥄 Stir', glow, dis)}`;
+    work = `<div class="crow"><div class="cbig cstir" id="kstir" role="img" aria-label="Bowl: stir around with your finger">🥣<span class="cspoon" style="transform:rotate(${d.progress * 90}deg)">🥄</span></div><div class="kside"><p class="ccount">${d.progress} of ${st.n} stirs</p>${kbtn('tap', '🥄 Stir', glow, dis)}</div></div>`;
   } else if (st.k === 'blend') {
     work = `<button class="cbig kblend ${glow} ${d.progress % 2 ? 'whirr' : ''}" data-kact="tap" aria-label="Blender button (${d.progress} of ${st.n})" ${dis}><span class="cfood">🫙</span><span class="kblade" aria-hidden="true">🌀</span></button><p class="ccount">${d.progress} of ${st.n} whirrs</p>`;
   } else if (st.k === 'warm' || st.k === 'bake') {

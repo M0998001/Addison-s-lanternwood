@@ -38,6 +38,8 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `playroom.js` | Playroom game picker and the game screens: Forest Dash and Bubble Magic (canvas), Mochi's Café, Treasure Hunt, Music Party and Crystal Quest (DOM; Music Party sounds are Web Audio synthesis) | yes |
 | `toys.js` | Quick-play rules for each toy (pure): pinecone catch, ball bounce paths, bubble splits, tea party, puzzle box, kite, drum beats, train tracks, carousel | no |
 | `toyplay.js` | Toy quick-play screens: moving toys play on top of the room (`#toyfx`), board toys in the side panel | yes |
+| `cooking.js` | Kitchen cooking rules (pure): each recipe's steps (`KITCHEN_FLOWS`), Free cooking and Recipe challenge dishes, hints, mix names; uses the Café step engine from `minigames.js` | no |
+| `kitchen.js` | Kitchen cooking screens (`cookPanel`, `kitchenHandle`, `data-kact`) | yes |
 | `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 
@@ -74,6 +76,7 @@ Unit tests load the no-DOM files into a VM (`tests/unit/load.js`); keep logic th
 - Browser tests must move with visible controls (Main Menu, Back, tiles); `go()` only for setup. `tests/e2e/test_release20.py` checks the first viewport at five sizes; set `LW_SHOTS=<dir>` to keep screenshots.
 - Playroom games: rules in `minigames.js` (no DOM, unit-tested with seeded automatic play-throughs), screens in `playroom.js`. A game is the `game` view (`M.game = {id, mode, layout}`); the loop uses fixed 1/120 s steps, pauses while hidden or paused, and stops when `M.sid` changes. Don't call `render()` while a game runs. New games need a card, How to play, pause, results, replay and records, and a drawn fallback for every picture.
 - Toy quick play (PLAY-05): `M.act = {kind:'play', toy, s}` with `s` from `makeToy`. Input goes through `toyHandle` (data-ttap/-tact/-tguest/-ttreat/-ttile/-tdrum/-ttrack); moving toys run `toyFrame` (stops when `M.act` changes). Finishing calls `toyFinish` once, then `finishCare('play')`. A new toy needs its rules in `toys.js`, a `TOY_PLAY` entry and a test that plays it to the end.
+- Kitchen cooking (COOK-01): `M.act = {kind:'cook', stage}`; stages menu → pick/choose → steps → done. A dish is a one-order Café day from `makeKitchenDish`; tests can finish one with `tests/e2e/cookhelp.py`. Recording a recipe happens once, on reaching the done screen; serving is one free `feed`.
 - The page's CSP forbids eval, so Playwright's string `wait_for_function` fails; poll with `a.js(...)` instead (see `tests/e2e/test_music.py`).
 - Day keys: use `today()` and `normDay()`; one form, `YYYY-M-D`, local time.
 

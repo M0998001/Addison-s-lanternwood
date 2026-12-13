@@ -758,3 +758,5 @@ button.dcell{cursor:pointer;background:#fff}.dcell.lit{background:#ffe27a;transf
 .kstove{position:relative}.kstove span,.coven span{position:absolute;top:10%;font-size:40px}.kstove.hot{background:#ffe7cf}
 .cbig.glow,.btn.glow,.cspot.glow{box-shadow:0 0 0 5px var(--amber);animation:cglow 1.6s ease-in-out infinite}
 @media (max-height:500px){.kmode .te{font-size:28px}.kmode small{display:none}.kmsgrow .cmsg{font-size:16px}.ksteps .cstep{width:30px;height:30px;font-size:15px}}
+.kside{display:grid;justify-items:center;gap:6px}
+@media (max-height:500px){.ksteps .ktop{display:none}.ksteps .csteps{margin:0}.ksteps .cbig{height:96px;width:min(170px,40vw);font-size:54px}.ksteps .cwork{margin:2px 0}.ksteps .ccount{margin:2px 0}.ksteps .cnext{min-height:48px;font-size:18px;margin-top:2px}}

@@ -145,7 +145,7 @@ def test_first_viewport_layout(make_app, W, H):
 def test_scroll_resets_on_room_change_and_focus_survives_small_updates(make_app):
     a = mochi(make_app, viewport={'width': 390, 'height': 700})
     visit(a, 'boutique'); a.page.click('[data-btab="clothes"]'); a.js("window.scrollTo(0, 400)"); a.page.wait_for_timeout(50)
-    y = a.js('scrollY'); assert y > 100
+    y = a.js('scrollY'); assert y > 50  # (the item list has its own scroller since 2.2.4, so the page itself scrolls less)
     a.js("document.querySelector('[data-btab=\"clothes\"]').click(); 0")  # same-size re-render (a real tap doesn't scroll first)
     assert abs(a.js('scrollY') - y) <= 2  # small update keeps the place
     a.page.focus('[data-btab="toys"]'); a.page.keyboard.press('Enter')

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.4 — Real pictures in the Wardrobe and Boutique (Work Order 02, SHOP-01)
+
+- **Pictures on the cards:** Wardrobe and Boutique cards now show each item's own picture: the 20 ChatGPT outfit illustrations, the clothes drawn on Mochi (bows, crowns, wings, wizard outfit…) and drawn props like the bouncy ball. An emoji appears only for items without a picture.
+- **Boutique try-on that stays on screen:** tapping a card shows Mochi wearing it (or the new fur color, or holding the item) beside the list, on top on phones. The try-on says what Addison has, what it costs and how many more coins she needs. Buy is greyed out when she can't afford it and still asks to confirm. Owned clothes can be put on or taken off right there.
+- **Clothes filters:** All, Head, Face, Neck, Outfit, Wings and Buddy.
+- **Wardrobe tabs:** one tab per category (Forms, Fur, then each kind of clothing she owns), each with its own scrolling list. Mochi stays in view while dressing, on phones too.
+- Every outfit was checked on all five forms (a contact sheet is in the pull request). Wings no longer get trimmed at the edges. No prices or purchases changed.
+
 ## 2.2.3 — Decorate every room (Work Order 02, HOME-01)
 
 - **🪑 Decorate** is now in the Bedroom, Kitchen, Bathroom, Playroom and Garden. Each room has large spots (three in each indoor room, two hills in the Garden; the Bedroom keeps its four).

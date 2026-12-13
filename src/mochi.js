@@ -143,16 +143,6 @@ function petHome(p) {
 }
 
 // ---- Wardrobe ----
-function wardrobeView(p) {
-  const top = unlockedForms(p.xp).slice(-1)[0];
-  const forms = PET_FORMS.map(f => { const open = p.xp >= f.xp, on = currentForm(p).id === f.id;
-    return `<button class="card treat formcard ${on ? 'sel' : ''}" ${open ? `data-form="${f.id}"` : 'disabled'} aria-pressed="${on}">${open && hasMochiArt() ? `<span class="formmini">${mochiSvg(formStage(f), 'idle', p.color)}</span>` : `<span class="te">${open ? '🌱' : '🔒'}</span>`}${esc(f.name)}<small>${open ? (on ? 'Showing ✓' : 'Tap to show') : `${f.xp} XP`}</small></button>`; }).join('');
-  const auto = `<label class="setrow" style="justify-content:center;gap:8px"><input type="checkbox" id="autoform" ${p.activeForm === null ? 'checked' : ''}> Always show ${esc(p.name)}'s newest form${p.activeForm === null ? '' : ` (now: ${esc(top.name)})`}</label>`;
-  const colors = `<div class="row">${S.owned.colors.map(id => { const c = PET_COLORS.find(x => x.id === id); return `<button data-color="${id}" class="swatch ${p.color === id ? 'on' : ''}" style="background:${c.c}" aria-label="${esc(c.name)} fur" aria-pressed="${p.color === id}"></button>`; }).join('')}</div>`;
-  const slots = PET_SLOTS.map(sl => { const own = PET_ACC.filter(a => a.slot === sl && S.owned.acc.includes(a.id)); if (!own.length) return '';
-    return `<div class="sectionh">${SLOT_NAMES[sl]}</div><div class="grid treats">${own.map(a => `<button class="card treat ${p.wear[sl] === a.id ? 'sel' : ''}" data-wear="${a.id}" aria-pressed="${p.wear[sl] === a.id}"><span class="te">${a.e}</span>${esc(a.name)}<small>${p.wear[sl] === a.id ? 'Wearing ✓' : 'Tap to wear'}</small></button>`).join('')}${p.wear[sl] ? `<button class="card treat" data-takeoff="${sl}"><span class="te">🚫</span>Take off</button>` : ''}</div>`; }).join('');
-  return `<div class="sectionh">🌱 Forms</div><div class="grid treats">${forms}</div>${auto}<div class="sectionh">🎨 Fur color</div>${colors}${slots || `<div class="card">Visit the 🛍️ Boutique for bows, hats, wings and magic!</div>`}`;
-}
 
 // ---- Boutique ----
 const BTABS = [['food', '🍎 Food'], ['clothes', '👒 Clothes'], ['toys', '🧸 Toys'], ['furniture', '🛋️ Furniture'], ['magic', '✨ Magic'], ['colors', '🎨 Colors']];
@@ -163,10 +153,6 @@ function boutiqueItems(tab) {
   if (tab === 'toys') return MOCHI_TOYS.filter(t => t.price).map(t => ({ kind: 'toy', it: t, owned: S.owned.toys.includes(t.id), note: TOY_PLAY[t.id].title }));
   if (tab === 'furniture') return MOCHI_FURNITURE.filter(f => !f.reward).map(f => ({ kind: 'furniture', it: f, owned: S.owned.furniture.includes(f.id) }));
   return PET_COLORS.filter(c => c.price).map(c => ({ kind: 'color', it: Object.assign({ e: '🎨' }, c, { name: c.name + ' Fur' }), owned: S.owned.colors.includes(c.id) }));
-}
-function boutiqueView() {
-  const items = boutiqueItems(M.tab).map(({ kind, it, owned, note }) => `<button class="card treat bitem ${owned ? 'owned' : ''}" data-bitem="${kind}:${it.id}" aria-label="${esc(it.name)}, ${owned ? 'owned' : it.price + ' coins'}">${kind === 'color' ? `<span class="te"><span class="swatch" style="background:${it.c};display:inline-block"></span></span>` : `<span class="te">${it.e}</span>`}${esc(it.name)}<small>${owned ? 'Owned ✓' : `🪙 ${it.price}`}${note ? ' · ' + note : ''}</small></button>`).join('');
-  return `<div class="row" style="justify-content:space-between;align-items:center"><div class="tabs btabs" role="tablist">${BTABS.map(([k, n]) => `<button class="tab ${M.tab === k ? 'on' : ''}" role="tab" aria-selected="${M.tab === k}" data-btab="${k}">${n}</button>`).join('')}</div><span class="pill">🪙 ${S.coins}</span></div><div class="grid treats">${items}</div>`;
 }
 function previewBuy(kind, id) {
   const p = S.pet, it = kind === 'color' ? PET_COLORS.find(c => c.id === id) : mochiItem(kind, id); if (!it) return;
@@ -194,8 +180,8 @@ SCREENS.pet = () => {
   // NAV-04: controls come first (above the scene in portrait, beside it in landscape); the scene's height is bounded.
   const lay = (ctl, scene) => `<div class="mlayout"><div class="mctl">${ctl}</div><div class="mscene">${scene}</div></div>`;
   const body = v === 'home' ? petHome(p)
-    : v === 'wardrobe' ? lay(`<div class="mscroll">${wardrobeView(p)}</div>`, mochiRoom(p, 'wardrobe'))
-    : v === 'boutique' ? boutiqueView()
+    : v === 'wardrobe' ? lay(wardrobeView2(p), mochiRoom(p, 'wardrobe'))
+    : v === 'boutique' ? boutiqueView2()
     : v === 'decorate' ? lay(decoPanel(), mochiRoom(p, decoRoomNow()))
     : v === 'garden' ? lay(`<div class="carebox"><p class="caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p><div class="row center"><button class="btn ghost" data-deco="garden">🪑 Decorate</button></div></div>`, mochiRoom(p, 'garden'))
     : v === 'treasure' ? lay(`<div class="mscroll">${treasureView(p)}</div>`, mochiRoom(p, 'treasure'))
@@ -257,7 +243,8 @@ HANDLERS.pet = t => {
   if (d.color) { if (S.owned.colors.includes(d.color)) { p.color = d.color; save(); SFX.tap(); render(); } return; }
   // Boutique
   if (d.btab) { M.tab = d.btab; return render(); }
-  if (d.bitem) { const [kind, id] = d.bitem.split(':'); return previewBuy(kind, id); }
+  if (boutiqueHandle(d)) return; // SHOP-01: try on, then Buy
+  if (d.wtab) { M.wtab = d.wtab; SFX.tap(); return render(); }
   // Decorate
   if (decoHandle(t)) return; // HOME-01
   if (furnitureHandle(t)) return;

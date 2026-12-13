@@ -65,24 +65,24 @@ def test_boutique_wardrobe_decorate_and_evolution(make_app):
     a.js("S.coins = 160; S.pet.seenForm = 0; save(); go('pet')")
     a.page.wait_for_timeout(300); assert a.page.locator('.modal').count() == 0, 'no celebration at level 1'
     visit(a, 'boutique'); a.page.click('[data-btab="clothes"]')
-    a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=no]'); assert a.js('S.coins') == 160
-    a.page.click('[data-bitem="acc:rbow"]'); a.page.click('.modal [data-m=buy]')
+    a.page.click('[data-bitem="acc:rbow"]'); a.page.click('[data-buy="acc:rbow"]'); a.page.click('.modal [data-m=no]'); assert a.js('S.coins') == 160
+    a.page.click('[data-buy="acc:rbow"]'); a.page.click('.modal [data-m=buy]')
     assert a.js('S.coins') == 110 and a.js('S.pet.wear.head') == 'rbow'
-    a.page.click('[data-bitem="acc:rbow"]'); assert 'already have' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
-    a.page.click('[data-bitem="acc:wizard"]'); assert 'Finish a lesson' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=no]')
-    a.page.click('[data-btab="furniture"]'); a.page.click('[data-bitem="furniture:plant"]'); a.page.click('.modal [data-m=buy]')
+    a.page.click('[data-bitem="acc:rbow"]'); assert 'You have this' in a.page.inner_text('.trypanel') or 'Wearing' in a.page.inner_text('.trypanel')
+    a.page.click('[data-bitem="acc:wizard"]'); assert 'Finish a lesson' in a.page.inner_text('.trypanel') and a.page.is_disabled('[data-buy="acc:wizard"]')
+    a.page.click('[data-btab="furniture"]'); a.page.click('[data-bitem="furniture:plant"]'); a.page.click('[data-buy="furniture:plant"]'); a.page.click('.modal [data-m=buy]')
     assert a.js('S.coins') == 70
     visit(a, 'bedroom'); visit(a, 'decorate'); a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="plant"]')
     assert a.js('S.pet.room.floorL') == 'plant'
     a.page.click('[data-rslot="floorL"]'); a.page.click('.modal [data-m="__away"]'); assert a.js('S.pet.room') == {} and a.js('S.owned.furniture') == ['plant']
-    visit(a, 'wardrobe'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
+    visit(a, 'wardrobe'); a.page.click('[data-wtab="head"]'); a.page.click('[data-takeoff="head"]'); assert a.js('S.pet.wear.head') is None
     assert a.page.locator('[data-form="forest"]').count() == 0, 'locked forms cannot be picked'
     # growing: celebration once, then the newest form shows
     a.js("addPetXp(S, 400); save(); M.view = 'bedroom'; render()"); a.page.wait_for_timeout(700)
     assert 'Forest Sprout' in a.page.inner_text('.modal'); a.page.click('.modal [data-m=ok]')
     assert a.js('S.pet.seenForm') == 1 and a.js('currentForm(S.pet).id') == 'forest'
     a.js("render(); celebrate()"); a.page.wait_for_timeout(700); assert a.page.locator('.modal').count() == 0
-    visit(a, 'wardrobe'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
+    visit(a, 'wardrobe'); a.page.click('[data-wtab="forms"]'); a.page.click('[data-form="baby"]'); assert a.js('S.pet.activeForm') == 'baby'
     a.page.reload(); a.page.wait_for_timeout(500); assert a.js('S.pet.activeForm') == 'baby' and a.js('S.pet.xp') >= 400
     assert a.errors == []
 

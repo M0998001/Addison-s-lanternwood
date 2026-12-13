@@ -43,6 +43,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `kitchen.js` | Kitchen cooking screens (`cookPanel`, `kitchenHandle`, `data-kact`) | yes |
 | `personality.js` | Mochi's personality: idle moves, reaction sounds, skipping, the after-lesson cheer (lines and moves in `MOCHI_REACT`, `pet.js`) | yes |
 | `decor.js` | Decorating screens (`decoPanel`, `decoHandle`), furniture and built-in taps (`furnitureHandle`), room look layers | yes |
+| `outfits.js` | Wardrobe tabs and Boutique try-on screens, item thumbnails (`itemThumb`) | yes |
 | `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 

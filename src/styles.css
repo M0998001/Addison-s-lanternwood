@@ -836,3 +836,16 @@ button.rslot.target{outline:4px solid var(--amber,#f4b740);animation:cglow 1.6s 
 .bitem.owned{opacity:1;filter:none}
 @media not ((min-aspect-ratio:4/3) and (min-width:700px)){.view-wardrobe .mscene{order:-1}.view-wardrobe .mscene .mroom{max-width:calc(30dvh * 5 / 3);margin:0 auto}}
 .mfig svg{overflow:visible}
+/* ---- SHOP-02: outfits, sets, favorites ---- */
+.wtop{gap:6px;margin-bottom:6px}
+.wcard{position:relative;display:grid}.favbtn{position:absolute;top:4px;right:4px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.favbtn.on{background:#fff3c4}
+.outfits{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0}
+.outfit{display:grid;justify-items:center;gap:4px;background:#fff8ee;border-radius:16px;padding:8px}.outfit .ofig{width:96px}.outfit .row{gap:4px;flex-wrap:nowrap}
+.sets{display:grid;gap:8px;margin:6px 0}.oset{display:grid;gap:4px;background:#fff8ee;border-radius:16px;padding:8px 10px}.oset small{opacity:.75}
+.osetitems{display:flex;gap:6px;flex-wrap:wrap}.osi{position:relative;opacity:.45;filter:grayscale(.7)}.osi.got{opacity:1;filter:none}.osi i{position:absolute;right:-2px;bottom:-2px;background:var(--moss);color:#fff;border-radius:50%;width:18px;height:18px;font-size:12px;display:grid;place-items:center;font-style:normal}
+.thumb.tiny{width:44px;height:44px;margin:0}.thumb.tiny.emo{font-size:30px}
+.oset .row{gap:6px;flex-wrap:wrap}
+.outfit .row{flex-wrap:wrap;justify-content:center}
+@media (max-width:600px){.wtabs,.bslots{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.wtabs .tab,.bslots .tab{flex:none}}
+@media (max-height:500px){.wscroll .formcard{padding:4px}.wscroll .formmini{width:56px;height:56px}.wtop{margin-bottom:2px}.wtop .btn{min-height:40px;padding:4px 12px}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:4px}.wtabs .tab{flex:none;min-height:40px}}

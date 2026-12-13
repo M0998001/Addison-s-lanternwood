@@ -760,3 +760,7 @@ button.dcell{cursor:pointer;background:#fff}.dcell.lit{background:#ffe27a;transf
 @media (max-height:500px){.kmode .te{font-size:28px}.kmode small{display:none}.kmsgrow .cmsg{font-size:16px}.ksteps .cstep{width:30px;height:30px;font-size:15px}}
 .kside{display:grid;justify-items:center;gap:6px}
 @media (max-height:500px){.ksteps .ktop{display:none}.ksteps .csteps{margin:0}.ksteps .cbig{height:96px;width:min(170px,40vw);font-size:54px}.ksteps .cwork{margin:2px 0}.ksteps .ccount{margin:2px 0}.ksteps .cnext{min-height:48px;font-size:18px;margin-top:2px}}
+/* CARE-01: meter changes after an activity */
+.carechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 6px}
+.cchip{border-radius:999px;padding:3px 10px;font-weight:800;font-size:15px;background:#eef6ea;color:#2f6b2a}.cchip.down{background:#f6efe6;color:#8a5a2b}
+.caretip{text-align:center;font-size:15px;margin:2px 0 6px;opacity:.85}

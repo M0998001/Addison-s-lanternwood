@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.5 — Every toy has its own game (Work Order 02, PLAY-05)
+
+- Quick play in the Playroom is no longer "tap three times" for every toy. Each toy Addison owns now plays its own way:
+  - 🌰 **Pinecone** (free): pinecones roll and hop around the room; tap to catch all five.
+  - ⚽ **Bouncy Ball**: tap where to throw (or use ◀ ▶ and Throw). The ball bounces off the walls; clouds block straight shots, so later hoops need a bounce.
+  - 🫧 **Bubble Wand**: big bubbles split in two when tapped; pop all the little ones.
+  - 🧸 **Teddy**: a tea party. Tap a treat, then the friend who wants it (Teddy, Bunny, Owlet). Two rounds.
+  - 🧩 **Puzzle Box**: tap tiles to turn them until the picture is whole. Three pictures.
+  - 🪁 **Kite**: tap high or low in the sky (or Up/Down) to steer around clouds and catch six stars.
+  - 🥁 **Drum**: copy Mochi's beat. Tap each box for Boom, Tap or quiet, then Play. Three beats; wrong boxes get a ring.
+  - 🚂 **Toy Train**: tap the empty spots to choose track pieces, then Go. The train stops where the track breaks. Three tracks.
+  - 🎠 **Carousel**: tap Grab when Mochi's glowing horse is under the golden ring. Three rings.
+- The toy picker and the Boutique say what each toy does.
+- Nothing to lose, nothing charged again, no new rewards: finishing counts as one play with Mochi (friendship XP stays once a day). All owned toys and saves are untouched; no save changes.
+- The work order also lists jump rope, magic wand, blocks and telescope. Those aren't in the catalog, so none were added (items come only with their gameplay).
+
 ## 2.1.4 — Crystal Quest (Work Order 02, PLAY-04 game 4 of 4)
 
 - **💎 Crystal Quest** joins the Playroom: a gentle match-three. Tap a crystal and then its neighbor to swap them (or swipe from one to the other). Line up 3 or more with the same symbol to clear them; new crystals drop in. Every crystal has a symbol as well as a color.

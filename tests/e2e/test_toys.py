@@ -136,7 +136,7 @@ def test_toys_are_kept_never_recharged_and_xp_once_a_day(make_app):
     a.js("startToy('kite'); 0"); assert a.js('M.act.toy') is None
     # the boutique says what each toy does
     a.js("S.owned.toys = ['pinecone']; save(); 0"); a.page.click('[data-act=cancelcare]'); a.page.click('.psub .backbtn'); a.page.click('[data-mview="boutique"]'); a.page.click('[data-btab="toys"]')
-    a.page.click('[data-bitem="toy:kite"]'); assert 'Kite flying' in a.page.inner_text('.modal') and 'steer' in a.page.inner_text('.modal')
+    a.page.click('[data-bitem="toy:kite"]'); assert 'steer' in a.page.inner_text('.trypanel'); a.page.click('[data-buy="toy:kite"]'); assert 'Kite flying' in a.page.inner_text('.modal') and 'steer' in a.page.inner_text('.modal')
     assert a.errors == []
 
 def test_leaving_mid_toy_stops_everything(make_app):

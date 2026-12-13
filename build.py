@@ -9,12 +9,12 @@ whenever anything the app ships changes, and builds are reproducible.
 """
 import hashlib, re, json, pathlib, sys
 
-APP_VERSION = '2.2.3'
+APP_VERSION = '2.2.4'
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 ART = ROOT / 'art'  # optional illustrations (webp), picked up automatically
 JS = ['util.js', 'math.js', 'reading.js', 'science.js', 'art.js', 'health.js', 'history.js', 'explain.js',
-      'catalog.js', 'pet.js', 'minigames.js', 'toys.js', 'cooking.js', 'rooms.js', 'core.js', 'skills.js', 'app.js', 'teach.js', 'music.js', 'shop.js', 'mochi.js', 'playroom.js', 'toyplay.js', 'kitchen.js', 'personality.js', 'decor.js', 'settings.js', 'games.js']
+      'catalog.js', 'pet.js', 'minigames.js', 'toys.js', 'cooking.js', 'rooms.js', 'core.js', 'skills.js', 'app.js', 'teach.js', 'music.js', 'shop.js', 'mochi.js', 'playroom.js', 'toyplay.js', 'kitchen.js', 'personality.js', 'decor.js', 'outfits.js', 'settings.js', 'games.js']
 STATIC = ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
 
 MOCHI = ART / 'mochi'  # Mochi art pack: characters are embedded (recolorable); rooms, props, companions ship as files

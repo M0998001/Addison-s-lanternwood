@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.3 — Decorate every room (Work Order 02, HOME-01)
+
+- **🪑 Decorate** is now in the Bedroom, Kitchen, Bathroom, Playroom and Garden. Each room has large spots (three in each indoor room, two hills in the Garden; the Bedroom keeps its four).
+- **Tap to place:** tap a piece in the list, then a glowing ＋ spot. Or tap a spot and choose. Each piece is in one place at a time: putting it somewhere new moves it, and "Put away" keeps it. Nothing is ever bought twice or lost. The list shows where each piece is ("In the Bedroom", "Put away").
+- **Walls & floor** (8 walls, 6 floors) and **Themes** (Sunny Day, Starry Night, Candy Shop, Ocean, Forest, Just Mochi) for the four indoor rooms. All free, and furniture stays where it is.
+- **Saved rooms:** save up to 3 layouts per room, use one later, rename it or delete it. Using a saved room brings back the pieces Addison still owns from wherever they are.
+- **Furniture does things** when tapped:
+  - lamps turn the lights down and up, and a bed or sofa gives a nap or a cuddle
+  - the mirror admires the outfit and the bookshelf reads a line
+  - the fountain splashes, the plant gets watered, and Mochi peeks out of the playhouse
+- **Built-ins are tappable too:** the bed (nap), the Kitchen cupboard (cooking), the bathtub (bubble bath) and the Playroom toy box (toys).
+- Photos include the room's furniture and colors. Everything already placed in the Bedroom stays put. New save fields are optional (`pet.rooms`, `pet.looks`, `pet.roomPresets`). An older version would still show the Bedroom, and pieces placed in other rooms would just show as put away.
+
 ## 2.2.2 — Mochi's personality (Work Order 02, CARE-02)
 
 - **Mochi blinks**, and every so often, when nothing else is happening, stretches, sways, looks around, bounces or does a double blink.

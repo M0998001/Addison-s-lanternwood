@@ -7,7 +7,7 @@ def visit(a, view):
         if a.js("M.view") in ('home', view): break
         a.page.click('.psub .backbtn')
     if view == 'decorate':
-        visit(a, 'bedroom'); a.page.click('#petmain [data-mview="decorate"]'); return
+        visit(a, 'bedroom'); a.page.click('#petmain [data-deco="bedroom"]'); return
     if a.js("M.view") != view:
         a.page.click(f'#petmain [data-mview="{view}"]')
     assert a.js("M.view") == view

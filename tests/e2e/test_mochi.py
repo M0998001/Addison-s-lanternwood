@@ -48,8 +48,8 @@ def test_care_is_free_positive_and_never_doubles(make_app):
     a.page.wait_for_timeout(1700)
     # play with the free pinecone
     visit(a, 'playroom'); a.page.click('[data-care="play"]'); a.page.click('[data-picktoy="pinecone"]')
-    for k in range(3): a.page.click(f'[data-target="{k}"]', force=True)
-    assert a.js("S.pet.daily.counts.play") == 1
+    for k in range(5): a.page.dispatch_event(f'[data-ttap="{k}"]', 'click')
+    a.page.wait_for_timeout(1400); assert a.js("S.pet.daily.counts.play") == 1
     a.page.wait_for_timeout(1700)
     # nap, then wake right away
     visit(a, 'bedroom'); a.page.click('[data-care="rest"]'); assert 'Wake up' in a.page.inner_text('[data-care="rest"]')

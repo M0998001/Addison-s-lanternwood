@@ -63,7 +63,7 @@ function mochiRoom(p, room = 'bedroom', compact = false) {
   return `<div class="mroom room-${room}${compact ? ' compact' : ''}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
     <button class="iconbtn camera" data-act="photo" aria-label="Take a photo of ${esc(p.name)}">📷</button>
     ${p.companion && MOCHI_FILES.includes('mochi/companions/' + p.companion) ? `<img class="mcomp bob" src="art/mochi/companions/${p.companion}.svg" alt="${esc(MOCHI_COMPANIONS.find(c => c.id === p.companion).name)} is visiting">` : ''}
-    <button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
+    ${toyLayer()}<button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
     <div class="petsay" id="petsay" aria-live="polite">${esc(M.say || (M.sleeping ? 'Zzz… sweet dreams!' : petMoodLine(p)))}</div></div>`;
 }
 const foodInfo = id => id === 'basic' ? BASIC_SNACK : PET_FOOD.find(f => f.id === id);
@@ -95,11 +95,12 @@ function recipeBook() {
 }
 function careBar() {
   if (M.act && M.act.kind === 'cook') return cookPanel();
+  if (toyAct()) return toyPanel();
   if (M.act) {
     const a = M.act, left = a.targets ? a.targets.filter(t => !t.done).length : 0;
     const msg = { feed: a.food ? `Tap Feed, or drag the ${esc(foodInfo(a.food).name)} to ${esc(S.pet.name)}.` : 'Pick a snack.', wash: left ? `Pop the bubbles! ${left} to go.` : 'All soapy! Now rinse.', brush: `Brush ${left} more time${left === 1 ? '' : 's'}.`, play: left ? `Catch the ${esc(a.icon)}! ${left} to go.` : '' }[a.kind];
     const foods = a.kind === 'feed' ? `<div class="grid treats foodtray">${['basic', ...PET_FOOD.filter(f => S.inv.food[f.id]).map(f => f.id)].map(id => { const f = foodInfo(id); return `<button class="card treat ${a.food === id ? 'sel' : ''}" data-pickfood="${id}" aria-pressed="${a.food === id}"><span class="te">${f.e}</span>${esc(f.name)}<small>${id === 'basic' ? 'Free' : '× ' + S.inv.food[id]}</small></button>`; }).join('')}</div>` : '';
-    const toys = a.kind === 'play' && !a.toy ? `<div class="grid treats">${MOCHI_TOYS.filter(t => S.owned.toys.includes(t.id)).map(t => `<button class="card treat" data-picktoy="${t.id}"><span class="te">${t.e}</span>${esc(t.name)}</button>`).join('')}</div>` : '';
+    const toys = a.kind === 'play' && !a.toy ? toyPicker() : '';
     return `<div class="carebox act-${a.kind}" role="region" aria-label="${ACT_TITLES[a.kind][1]}">${a.kind === 'feed' ? '' : actHead(ACT_TITLES[a.kind].join(' '))}<p class="caremsg" aria-live="polite">${a.kind === 'play' && !a.toy ? 'Pick a toy to play with.' : msg}</p><div class="row center">
       ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'feed' && M.view === 'kitchen' ? `<button class="btn amber" data-act="cook">🥣 Cook something</button><button class="btn ghost" data-act="recipes">📖 Recipes ${S.pet.recipes.length}/${RECIPES.length}</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
       </div>${foods}${toys}</div>`;
@@ -169,7 +170,7 @@ function boutiqueItems(tab) {
   if (tab === 'food') return PET_FOOD.map(f => ({ kind: 'food', it: f, owned: false, note: `You have ${S.inv.food[f.id] || 0}` }));
   if (tab === 'clothes') return PET_ACC.filter(a => a.slot !== 'aura' && !a.reward).map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
   if (tab === 'magic') return PET_ACC.filter(a => a.slot === 'aura' && !a.reward).map(a => ({ kind: 'acc', it: a, owned: S.owned.acc.includes(a.id) }));
-  if (tab === 'toys') return MOCHI_TOYS.filter(t => t.price).map(t => ({ kind: 'toy', it: t, owned: S.owned.toys.includes(t.id) }));
+  if (tab === 'toys') return MOCHI_TOYS.filter(t => t.price).map(t => ({ kind: 'toy', it: t, owned: S.owned.toys.includes(t.id), note: TOY_PLAY[t.id].title }));
   if (tab === 'furniture') return MOCHI_FURNITURE.filter(f => !f.reward).map(f => ({ kind: 'furniture', it: f, owned: S.owned.furniture.includes(f.id) }));
   return PET_COLORS.filter(c => c.price).map(c => ({ kind: 'color', it: Object.assign({ e: '🎨' }, c, { name: c.name + ' Fur' }), owned: S.owned.colors.includes(c.id) }));
 }
@@ -182,10 +183,10 @@ function previewBuy(kind, id) {
   const owned = kind === 'color' ? S.owned.colors.includes(id) : (kind === 'acc' ? S.owned.acc : kind === 'toy' ? S.owned.toys : kind === 'furniture' ? S.owned.furniture : []).includes(id);
   const look = kind === 'acc' ? Object.assign({}, p, { wear: Object.assign({}, p.wear, { [it.slot]: id }) }) : kind === 'color' ? Object.assign({}, p, { color: id }) : null;
   const pic = look ? `<div class="bpreview">${mochiFigure(look, 'happy')}</div>` : `<div class="bigemoji">${it.e}</div>`;
-  const name = kind === 'color' ? it.name + ' Fur' : it.name;
-  if (owned) return modal(`${pic}<h3>${esc(name)}</h3><p>You already have this!</p><div class="row center"><button class="btn" data-m="ok">OK</button></div>`, () => { });
+  const name = kind === 'color' ? it.name + ' Fur' : it.name, plays = kind === 'toy' && TOY_PLAY[id] ? `<p class="toyhow">🎮 <b>${esc(TOY_PLAY[id].title)}:</b> ${esc(TOY_PLAY[id].how)}</p>` : '';
+  if (owned) return modal(`${pic}<h3>${esc(name)}</h3>${plays}<p>You already have this!</p><div class="row center"><button class="btn" data-m="ok">OK</button></div>`, () => { });
   const can = S.coins >= it.price;
-  modal(`${pic}<h3>${esc(name)}</h3><p style="font-size:19px">${can ? `Buy it for 🪙 ${it.price}?` : `This costs 🪙 ${it.price}. You have 🪙 ${S.coins}. Finish a lesson to earn more!`}</p><div class="row center">${can ? `<button class="btn ghost" data-m="no">Not now</button><button class="btn" data-m="buy">Buy</button>` : '<button class="btn" data-m="no">OK</button>'}</div>`, k => {
+  modal(`${pic}<h3>${esc(name)}</h3>${plays}<p style="font-size:19px">${can ? `Buy it for 🪙 ${it.price}?` : `This costs 🪙 ${it.price}. You have 🪙 ${S.coins}. Finish a lesson to earn more!`}</p><div class="row center">${can ? `<button class="btn ghost" data-m="no">Not now</button><button class="btn" data-m="buy">Buy</button>` : '<button class="btn" data-m="no">OK</button>'}</div>`, k => {
     if (k !== 'buy') return;
     let r;
     if (kind === 'color') { r = S.owned.colors.includes(id) ? { ok: false } : spendCoins(S, it.price) ? (S.owned.colors.push(id), { ok: true }) : { ok: false }; }
@@ -240,6 +241,7 @@ const startTargets = (kind, icon, n = 3) => ({ kind, icon, targets: Array.from({
 HANDLERS.pet = t => {
   const p = S.pet, d = t.dataset;
   if (d.mview) { SFX.tap(); return mochiGo(d.mview); } // never blocked by an animation (BUG-01)
+  if (toyAct() && toyHandle(t)) return;
   if (d.act === 'rooms') return roomPicker();
   // Playroom games (2.1)
   if (d.gplay) { const m = playModeChoice[d.gplay]; SFX.tap(); return startGame(d.gplay, m && modeOpen(S, d.gplay, m) ? m : 'sprout'); }
@@ -304,7 +306,7 @@ HANDLERS.pet = t => {
   if (d.act === 'cancelcare') { Timers.reset(); stopSpeech(); M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; M.result = null; M.busy = false; M.sid++; render(); return focusMain('.mctl'); } // nothing was used or changed
   if (d.pickfood) { if (!M.act || M.act.kind !== 'feed') return; M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
   if (d.act === 'dofeed' && M.act && M.act.food) return finishCare('feed', { food: M.act.food });
-  if (d.picktoy) { const toy = MOCHI_TOYS.find(x => x.id === d.picktoy); if (!toy || !S.owned.toys.includes(toy.id)) return; M.act = Object.assign(startTargets('play', toy.e), { toy: toy.id }); return render(); }
+  if (d.picktoy) { SFX.tap(); return startToy(d.picktoy); } // PLAY-05: each toy has its own game
   if (d.target !== undefined && M.act && M.act.targets) {
     const tg = M.act.targets[+d.target]; if (!tg || tg.done) return;
     tg.done = true; SFX.pop(); t.remove();
@@ -322,6 +324,7 @@ AFTER.pet = () => {
   // Swiping across bubbles or brush spots works as well as tapping them.
   showUpdateBanner(); // hidden while an activity runs, back once it ends
   const st = $('#stage'); if (!st) return;
+  if (toyAct()) afterToyRender(); else stopToy();
   st.classList.toggle('swipe', !!(M.act && (M.act.kind === 'wash' || M.act.kind === 'brush')));
   // Drag the chosen food onto Mochi to feed.
   const chip = $('#foodchip'); if (!chip) return;

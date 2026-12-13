@@ -200,25 +200,27 @@ def test_adventures_companions_and_finds(make_app):
     assert a.errors == []
 
 def test_kitchen_cooking(make_app):
+    from cookhelp import cook_through
     a = make_app().open()
     a.js("S.coins = 0; S.pet.seenForm = 4; save(); go('pet')")
-    visit(a, 'kitchen'); a.page.click('[data-act=cook]')
+    visit(a, 'kitchen'); a.page.click('[data-act=cook]'); a.page.click('[data-kact=free]')
     assert a.page.is_disabled('[data-act=mix]')
     for i in ['banana', 'chocolate']: a.page.click(f'[data-ingr="{i}"]')
     a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="milk"]')  # tap again to take it out
     assert a.js('M.act.picks') == ['banana', 'chocolate']
     a.page.click('[data-act=mix]')
-    for _ in range(5): a.page.click('[data-act=stir]')
+    assert [s['k'] for s in a.js('cafeOrder(M.act.d).steps')] == ['slice', 'warm', 'decorate', 'serve']  # Choco-Banana Bites' own steps
+    cook_through(a)
     assert 'Choco-Banana Bites' in a.page.inner_text('.carebox') and 'New recipe' in a.page.inner_text('.carebox')
     assert a.js('S.pet.recipes') == ['chocobanana'] and a.js('S.pet.cooked') == 1
     a.page.click('[data-act=serve]'); a.page.wait_for_timeout(300)
     assert a.js('S.pet.fedCount') == 1 and a.js('S.coins') == 0
     a.page.wait_for_timeout(1500)
-    # a mix that isn't a recipe still makes something yummy, and leaving mid-stir costs nothing
-    a.page.click('[data-act=cook]'); a.page.click('[data-ingr="cheese"]'); a.page.click('[data-ingr="carrot"]'); a.page.click('[data-act=mix]')
-    for _ in range(5): a.page.click('[data-act=stir]')
-    assert "Mystery Mix" in a.page.inner_text('.carebox') and a.js('S.pet.recipes') == ['chocobanana']
-    a.page.click('[data-act=cookagain]'); a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]'); a.page.click('[data-act=stir]')
+    # a mix that isn't a recipe still makes something yummy with a name of its own; leaving mid-way costs nothing
+    a.page.click('[data-act=cook]'); a.page.click('[data-kact=free]'); a.page.click('[data-ingr="cheese"]'); a.page.click('[data-ingr="carrot"]'); a.page.click('[data-act=mix]')
+    cook_through(a)
+    assert a.js('M.act.dish.id') == 'mystery' and a.js('mixName(["cheese", "carrot"])') in a.page.inner_text('.carebox') and a.js('S.pet.recipes') == ['chocobanana']
+    a.page.click('[data-act=cookagain]'); a.page.click('[data-kact=free]'); a.page.click('[data-ingr="milk"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]')
     main_menu_then_mochi(a)
     assert a.js('S.pet.recipes') == ['chocobanana'] and a.js('S.pet.cooked') == 2
     visit(a, 'kitchen'); a.page.click('[data-act=recipes]')

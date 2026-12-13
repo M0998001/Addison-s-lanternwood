@@ -43,7 +43,7 @@ def overlaps(bs):
 def test_main_menu_works_from_every_place_and_mid_activity(make_app):
     a = mochi(make_app)
     places = ['home', 'bedroom', 'kitchen', 'bathroom', 'playroom', 'wardrobe', 'garden', 'treasure', 'adventures', 'boutique', 'decorate']
-    actions = {'bathroom': ['[data-care="wash"]', '[data-target="0"]'], 'kitchen': ['[data-act=cook]', '[data-ingr="banana"]', '[data-ingr="milk"]', '[data-act=mix]', '[data-act=stir]'],
+    actions = {'bathroom': ['[data-care="wash"]', '[data-target="0"]'], 'kitchen': ['[data-act=cook]', '[data-kact=free]', '[data-ingr="banana"]', '[data-ingr="milk"]', '[data-act=mix]', '[data-kact=tap]'],
                'playroom': ['[data-care="play"]', '[data-picktoy="pinecone"]'], 'adventures': ['[data-adv="mushroom"]']}
     for place in places:
         a.page.click('[data-go="pet"]') if a.screen() == 'home' else None
@@ -73,11 +73,11 @@ def test_local_back_routes_and_free_cancel(make_app):
     a.page.click('.psub .backbtn'); assert a.js('M.view') == 'adventures'
     # cooking: cancel at pick, stir and done — nothing used up, nothing fed
     visit(a, 'kitchen')
-    for stage in ['pick', 'stir', 'done']:
-        a.page.click('[data-act=cook]'); a.page.click('[data-ingr="banana"]'); a.page.click('[data-ingr="chocolate"]')
+    from cookhelp import cook_through
+    for stage in ['pick', 'steps', 'done']:
+        a.page.click('[data-act=cook]'); a.page.click('[data-kact=free]'); a.page.click('[data-ingr="banana"]'); a.page.click('[data-ingr="chocolate"]')
         if stage != 'pick': a.page.click('[data-act=mix]')
-        if stage == 'done':
-            for _ in range(5): a.page.click('[data-act=stir]')
+        if stage == 'done': cook_through(a)
         assert a.js('M.act.stage') == stage and 'Back to Kitchen' in a.page.inner_text('[data-act=cancelcare]')
         a.page.click('[data-act=cancelcare]'); assert a.js('M.act.kind') == 'feed' and a.js('M.view') == 'kitchen'
     # bath / brush / play: cancel is named for the room and costs nothing
@@ -111,7 +111,7 @@ CHECKS = {
 }
 ACTIVITIES = {
     'wash': ('bathroom', ['[data-care="wash"]'], ['[data-target="0"]', '[data-target="1"]', '[data-target="2"]', '[data-act=cancelcare]']),
-    'stir': ('kitchen', ['[data-act=cook]', '[data-ingr="banana"]', '[data-ingr="milk"]', '[data-act=mix]'], ['[data-act=stir]', '[data-act=cancelcare]']),
+    'stir': ('kitchen', ['[data-act=cook]', '[data-kact=free]', '[data-ingr="banana"]', '[data-ingr="milk"]', '[data-act=mix]'], ['[data-kact=tap]', '[data-act=cancelcare]']),
     'find': ('adventures', ['[data-adv="mushroom"]'], ['.psub .backbtn', '[data-item]']),
 }
 
@@ -175,10 +175,11 @@ def test_leaving_cancels_timers_and_stale_callbacks(make_app):
 
 def test_cooking_cannot_be_interrupted_or_served_twice(make_app):
     a = mochi(make_app)
-    visit(a, 'kitchen'); a.page.click('[data-act=cook]'); a.page.click('[data-ingr="banana"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]')
+    visit(a, 'kitchen'); a.page.click('[data-act=cook]'); a.page.click('[data-kact=free]'); a.page.click('[data-ingr="banana"]'); a.page.click('[data-ingr="chocolate"]'); a.page.click('[data-act=mix]')
     a.page.click('#petsvg', force=True)  # cuddle mid-stir does nothing
     assert a.js('M.act.kind') == 'cook' and a.js('S.pet.daily ? (S.pet.daily.counts.cuddle || 0) : 0') == 0
-    for _ in range(5): a.page.click('[data-act=stir]')
+    from cookhelp import cook_through
+    cook_through(a)
     fed, cooked = a.js('S.pet.fedCount'), a.js('S.pet.cooked')
     a.js("const b = document.querySelector('[data-act=serve]'); HANDLERS.pet(b); HANDLERS.pet(b); b.click(); 0")
     assert a.js('S.pet.fedCount') == fed + 1 and a.js('S.pet.cooked') == cooked

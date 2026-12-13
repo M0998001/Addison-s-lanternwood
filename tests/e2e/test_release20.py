@@ -17,7 +17,7 @@ def visit(a, view):
         if a.js("M.view") in ('home', view): break
         a.page.click('.psub .backbtn')
     if view == 'decorate':
-        visit(a, 'bedroom'); a.page.click('#petmain [data-mview="decorate"]'); return
+        visit(a, 'bedroom'); a.page.click('#petmain [data-deco="bedroom"]'); return
     if a.js("M.view") != view: a.page.click(f'#petmain [data-mview="{view}"]')
     assert a.js("M.view") == view
 
@@ -102,7 +102,7 @@ CHECKS = {
     'kitchen': ['.pethead .menubtn', '.psub .backbtn', '[data-act=dofeed]', '[data-act=cook]', '#petsvg'],
     'bathroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="wash"]', '[data-care="brush"]', '#petsvg'],
     'playroom': ['.pethead .menubtn', '.psub .backbtn', '[data-gplay="forestdash"]', '[data-gplay="bubblemagic"]'],  # 2.1: games first; quick toy play is below
-    'bedroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="rest"]', '[data-mview="decorate"]', '#petsvg'],
+    'bedroom': ['.pethead .menubtn', '.psub .backbtn', '[data-care="rest"]', '[data-deco="bedroom"]', '#petsvg'],
     'wardrobe': ['.pethead .menubtn', '.psub .backbtn', '.mscroll [data-form]', '#petsvg'],
     'garden': ['.pethead .menubtn', '.psub .backbtn', '[data-plot="0"]', '[data-plot="5"]'],
     'treasure': ['.pethead .menubtn', '.psub .backbtn', '.mscroll [data-magic]'],

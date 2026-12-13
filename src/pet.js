@@ -184,14 +184,7 @@ function wearItem(state, id) {
 }
 function takeOff(state, slot) { if (!PET_SLOTS.includes(slot)) return false; state.pet.wear[slot] = null; return true; }
 // Put furniture in a room spot (moving it if it's elsewhere), or null to put the spot's item away.
-function placeFurniture(state, slot, id) {
-  if (!ROOM_SLOTS.some(s => s.id === slot)) return false;
-  const room = state.pet.room;
-  if (id === null) { delete room[slot]; return true; }
-  if (!state.owned.furniture.includes(id)) return false;
-  for (const k of Object.keys(room)) if (room[k] === id) delete room[k];
-  room[slot] = id; return true;
-}
+function placeFurniture(state, slot, id) { return placeItem(state, 'bedroom', slot, id); } // HOME-01: moves it from any room (rooms.js)
 // Evolution celebration: true once for each newly unlocked form.
 function pendingCelebration(pet) { const n = unlockedForms(pet.xp).length; return n - 1 > pet.seenForm ? PET_FORMS[n - 1] : null; }
 

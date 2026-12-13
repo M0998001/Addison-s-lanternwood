@@ -792,3 +792,31 @@ button.dcell{cursor:pointer;background:#fff}.dcell.lit{background:#ffe27a;transf
 .mfig.mfig.react-cheer{animation:mjump .6s ease-out 2}
 body.calm .mochi-eyes,body.calm .mfig[class*="idle-"],body.calm .mfig[class*="react-"]{animation:none!important}
 @media (prefers-reduced-motion:reduce){.mochi-eyes,.mfig[class*="idle-"],.mfig[class*="react-"]{animation:none!important}}
+/* ---- HOME-01: rooms ---- */
+.rlook{position:absolute;left:0;right:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55}
+.rlook[class*="wall-"]{top:0;height:68%}.rlook[class*="floor-"]{top:68%;bottom:0}
+.room-garden .rlook{display:none}
+.wall-sunny{background:#ffe39a}.wall-mint{background:#bdf0d6}.wall-lilac{background:#ddc8f7}.wall-sky{background:#bfe0ff}
+.wall-stripes{background:repeating-linear-gradient(90deg,#ffd0e1 0 22px,#fff4f8 22px 44px)}
+.wall-dots{background:radial-gradient(circle,#a9c8ff 0 5px,transparent 6px) 0 0/34px 34px,#eef4ff}
+.wall-stars{background:radial-gradient(circle,#fff6b0 0 2px,transparent 3px) 0 0/30px 30px,radial-gradient(circle,#fff6b0 0 1.5px,transparent 2.5px) 15px 15px/30px 30px,#5a5aa8}
+.floor-wood{background:repeating-linear-gradient(90deg,#d2a26e 0 46px,#c08a55 46px 48px)}
+.floor-checks{background:conic-gradient(#ffc3d4 25%,#fff 0 50%,#ffc3d4 0 75%,#fff 0) 0 0/40px 40px}
+.floor-rug{background:radial-gradient(ellipse at 50% 60%,#ffb9a8 0 40%,#ffe0c8 41% 46%,#e9b48c 47%)}
+.floor-tiles{background:linear-gradient(#fff 0 0) 0 0/38px 2px,linear-gradient(90deg,#fff 0 0) 0 0/2px 38px,#a8d4f2;background-repeat:repeat}
+.floor-grassy{background:repeating-linear-gradient(100deg,#9fd88a 0 8px,#8ccc77 8px 16px)}
+.swatch-card{position:relative;overflow:hidden}.swatch-card .sw{font-size:26px}
+.swatch-card[class*="wall-stars"]{color:#fff}
+.rfix{position:absolute;background:transparent;border:0;border-radius:18px;cursor:pointer;z-index:1}
+.rfix:focus-visible{outline:4px solid var(--amber,#f4b740)}
+.rslot.furn{cursor:pointer;min-width:56px;min-height:56px;z-index:2;transition:transform .2s}.rslot.furn.used{transform:translate(-50%,-50%) scale(1.15)}
+.rslot.furn.lit{filter:drop-shadow(0 0 14px #ffe58a) drop-shadow(0 0 6px #fff3b0)}
+button.rslot.target{outline:4px solid var(--amber,#f4b740);animation:cglow 1.6s ease-in-out infinite}
+.rdark{position:absolute;inset:0;background:rgba(20,20,60,.45);pointer-events:none;z-index:3}
+.dtabs{flex-wrap:wrap;margin-bottom:6px}.decobox .mscroll{max-height:none}
+.decolist .card small,.looklist .card small{display:block;font-size:12px;opacity:.75}
+.presets{display:grid;gap:8px;margin:6px 0}.preset{display:grid;gap:4px;background:#fff8ee;border-radius:14px;padding:8px 10px}.preset small{font-size:20px}.preset .row{gap:6px;flex-wrap:wrap}
+.nameinput{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #c9b6ff;width:100%;max-width:300px;margin:6px auto;display:block}
+/* decorating in portrait: the room comes first so a chosen piece can be placed without scrolling */
+@media not ((min-aspect-ratio:4/3) and (min-width:700px)){.view-decorate .mscene{order:-1}.view-decorate .mscene .mroom{max-width:calc(34dvh * 5 / 3);margin:0 auto}}
+.view-decorate .petsay{display:none}

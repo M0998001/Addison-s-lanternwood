@@ -49,8 +49,7 @@ function mochiFigure(p, mood = 'idle', cls = '') {
 function mochiLabel(p) { const worn = PET_SLOTS.map(s => p.wear[s] && PET_ACC.find(a => a.id === p.wear[s])).filter(Boolean).map(a => a.name); return `${p.name}, ${currentForm(p).name}${worn.length ? ', wearing ' + worn.join(', ') : ''}`; }
 
 function mochiRoom(p, room = 'bedroom', compact = false) {
-  const furn = room !== 'bedroom' ? '' : ROOM_SLOTS.map(sl => { const f = p.room[sl.id] && MOCHI_FURNITURE.find(x => x.id === p.room[sl.id]); const deco = M.view === 'decorate';
-    return f || deco ? `<${deco ? 'button' : 'span'} class="rslot ${f ? 'full' : 'empty'}" ${deco ? `data-rslot="${sl.id}" aria-label="${esc(sl.name)}: ${f ? esc(f.name) : 'empty'}"` : 'aria-hidden="true"'} style="left:${sl.x}%;top:${sl.y}%;font-size:${sl.size}cqw">${f ? f.e : '＋'}</${deco ? 'button' : 'span'}>` : ''; }).join('');
+  const furn = roomDecor(p, room); // HOME-01: furniture, built-ins, walls/floors and lights for any room
   const mood = M.sleeping ? 'sleep' : M.mood || (room === 'wardrobe' ? 'curious' : 'idle');
   const garden = room === 'garden' ? p.garden.map((pl, i) => { const st = gardenStage(pl), f = pl && GARDEN_FLOWERS.find(x => x.id === pl.f);
     const icon = { empty: '🕳️', seed: '🌰', sprout: '🌱', bud: '🌿', bloom: f && f.e }[st];
@@ -92,13 +91,14 @@ function careBar() {
     const foods = a.kind === 'feed' ? `<div class="grid treats foodtray">${['basic', ...PET_FOOD.filter(f => S.inv.food[f.id]).map(f => f.id)].map(id => { const f = foodInfo(id); return `<button class="card treat ${a.food === id ? 'sel' : ''}" data-pickfood="${id}" aria-pressed="${a.food === id}"><span class="te">${f.e}</span>${esc(f.name)}<small>${id === 'basic' ? 'Free' : '× ' + S.inv.food[id]}</small></button>`; }).join('')}</div>` : '';
     const toys = a.kind === 'play' && !a.toy ? toyPicker() : '';
     return `<div class="carebox act-${a.kind}" role="region" aria-label="${ACT_TITLES[a.kind][1]}">${a.kind === 'feed' ? '' : actHead(ACT_TITLES[a.kind].join(' '))}<p class="caremsg" aria-live="polite">${a.kind === 'play' && !a.toy ? 'Pick a toy to play with.' : msg}</p><div class="row center">
-      ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'feed' && M.view === 'kitchen' ? `<button class="btn amber" data-act="cook">🥣 Cook something</button><button class="btn ghost" data-act="recipes">📖 Recipes ${S.pet.recipes.length}/${RECIPES.length}</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
+      ${a.kind === 'feed' ? `<button class="btn" data-act="dofeed" ${a.food ? '' : 'disabled'}>🍽️ Feed</button>` : ''}${a.kind === 'feed' && M.view === 'kitchen' ? `<button class="btn amber" data-act="cook">🥣 Cook something</button><button class="btn ghost" data-act="recipes">📖 Recipes ${S.pet.recipes.length}/${RECIPES.length}</button><button class="btn ghost iconbtn decoicon" data-deco="kitchen" aria-label="Decorate the Kitchen">🪑</button>` : ''}${a.kind === 'wash' && !left ? '<button class="btn" data-act="rinse">🚿 Rinse</button>' : ''}
       </div>${foods}${toys}</div>`;
   }
   const b = (act, e, n) => `<button class="btn ${act === 'rest' && M.sleeping ? 'amber' : 'ghost'}" data-care="${act}">${act === 'rest' && M.sleeping ? '☀️ Wake up' : `${e} ${n}`}</button>`;
-  const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-mview="decorate">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Quick play with a toy') }[M.view] || '';
+  const btns = { bedroom: b('rest', '🌙', 'Nap') + (M.sleeping ? '' : '<button class="btn ghost" data-act="lullaby">🎵 Lullaby</button>') + '<button class="btn ghost" data-deco="bedroom">🪑 Decorate</button>', kitchen: b('feed', '🍎', 'Feed'), bathroom: b('wash', '🫧', 'Bubble bath') + b('brush', '🪮', 'Brush'), playroom: b('play', '🎾', 'Quick play with a toy') }[M.view] || '';
+  const deco = ['kitchen', 'bathroom', 'playroom'].includes(M.view) ? `<button class="btn ghost" data-deco="${M.view}">🪑 Decorate</button>` : '';
   const done = M.result ? `<p class="caremsg result" aria-live="polite">✅ ${esc(M.result)}</p>${careChips(M.changes)}` : '';
-  return btns ? `<div class="carebox">${done}<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}</div></div>` : done;
+  return btns ? `<div class="carebox">${done}<div class="carebtns" role="group" aria-label="Care for ${esc(S.pet.name)}">${btns}${deco}</div></div>` : done;
 }
 
 function mochiHeader(p, compact = false) {
@@ -108,7 +108,7 @@ function mochiHeader(p, compact = false) {
     <small>${prog.nextForm ? `${prog.toForm} more friendship XP until <b>${esc(prog.nextForm.name)}</b>` : `${esc(p.name)} is fully grown, and still learning with you!`}</small></div><div class="meters">${meters}</div>`;
 }
 const roomName = v => (MOCHI_ROOMS.find(r => r[0] === v) || [v, '🏠', "Mochi's Home"]);
-const PLACE_NAMES = { home: ['🏠', "Mochi's Home"], decorate: ['🪑', 'Decorate the Bedroom'], adventures: ['🗺️', 'Adventures'], boutique: ['🛍️', "Mochi's Boutique"] };
+const PLACE_NAMES = { home: ['🏠', "Mochi's Home"], decorate: ['🪑', 'Decorate'], adventures: ['🗺️', 'Adventures'], boutique: ['🛍️', "Mochi's Boutique"] };
 const placeName = v => v === 'game' && M.game ? [PLAY_GAMES.find(g => g.id === M.game.id).e, PLAY_GAMES.find(g => g.id === M.game.id).name] : v === 'adv' && M.adv ? ['🗺️', ADVENTURES.find(a => a.id === M.adv.id).name] : PLACE_NAMES[v] || roomName(v).slice(1);
 // NAV-01: always-visible header. "Main Menu" goes straight to the app's home screen from anywhere, even mid-activity.
 function petHeader(p) {
@@ -120,7 +120,7 @@ function petHeader(p) {
 // NAV-02: the local way back (one step up), separate from Main Menu; plus the labeled room picker.
 function petSubnav() {
   if (M.view === 'home') return '';
-  const back = M.view === 'decorate' ? ['bedroom', '⬅️ Back to Bedroom'] : M.view === 'adv' ? ['adventures', '⬅️ Back to Map'] : M.view === 'game' ? ['playroom', '⬅️ Back to Playroom']
+  const back = M.view === 'decorate' ? [decoRoomNow(), `⬅️ Back to ${roomLabel(decoRoomNow())}`] : M.view === 'adv' ? ['adventures', '⬅️ Back to Map'] : M.view === 'game' ? ['playroom', '⬅️ Back to Playroom']
     : M.view === 'boutique' && M.from === 'shop' ? ['@shop', '⬅️ Back to Prize Shop'] : ['home', `⬅️ ${esc(S.pet.name)}'s Home`];
   const btn = back[0] === '@shop' ? `<button class="btn ghost backbtn" data-go="shop">${back[1]}</button>` : `<button class="btn ghost backbtn" data-mview="${back[0]}">${back[1]}</button>`;
   return `<nav class="psub" aria-label="Places">${btn}${M.view === 'adv' || M.view === 'decorate' || M.view === 'game' ? '' : '<button class="btn ghost roomsbtn" data-act="rooms" aria-haspopup="dialog">🚪 Rooms</button>'}</nav>`;
@@ -196,8 +196,8 @@ SCREENS.pet = () => {
   const body = v === 'home' ? petHome(p)
     : v === 'wardrobe' ? lay(`<div class="mscroll">${wardrobeView(p)}</div>`, mochiRoom(p, 'wardrobe'))
     : v === 'boutique' ? boutiqueView()
-    : v === 'decorate' ? lay(`<div class="carebox"><p class="caremsg">Tap a ＋ spot to place furniture, or a piece to move it or put it away.</p>${S.owned.furniture.length ? '' : '<p class="center">Buy furniture in the 🛍️ Boutique to decorate.</p>'}<div class="row center"><button class="btn" data-mview="bedroom">✔ Done</button></div></div>`, mochiRoom(p, 'bedroom'))
-    : v === 'garden' ? lay(`<div class="carebox"><p class="caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p></div>`, mochiRoom(p, 'garden'))
+    : v === 'decorate' ? lay(decoPanel(), mochiRoom(p, decoRoomNow()))
+    : v === 'garden' ? lay(`<div class="carebox"><p class="caremsg">${p.picked ? `🌷 You've picked ${p.picked} flower${p.picked === 1 ? '' : 's'}! ` : ''}Plant a seed, then water it 3 times to make it bloom.</p><div class="row center"><button class="btn ghost" data-deco="garden">🪑 Decorate</button></div></div>`, mochiRoom(p, 'garden'))
     : v === 'treasure' ? lay(`<div class="mscroll">${treasureView(p)}</div>`, mochiRoom(p, 'treasure'))
     : v === 'adventures' ? adventuresView(p)
     : v === 'adv' ? adventureView(p)
@@ -259,12 +259,8 @@ HANDLERS.pet = t => {
   if (d.btab) { M.tab = d.btab; return render(); }
   if (d.bitem) { const [kind, id] = d.bitem.split(':'); return previewBuy(kind, id); }
   // Decorate
-  if (d.rslot) {
-    const sl = d.rslot, own = MOCHI_FURNITURE.filter(f => S.owned.furniture.includes(f.id));
-    return modal(`<h3>🪑 ${esc(ROOM_SLOTS.find(s => s.id === sl).name)}</h3><div class="grid treats">${own.map(f => `<button class="card treat ${p.room[sl] === f.id ? 'sel' : ''}" data-m="${f.id}"><span class="te">${f.e}</span>${esc(f.name)}</button>`).join('') || '<p>No furniture yet.</p>'}</div><div class="row center">${p.room[sl] ? '<button class="btn ghost" data-m="__away">📦 Put away</button>' : ''}<button class="btn ghost" data-m="__x">Close</button></div>`, k => {
-      if (!k || k === '__x') return; placeFurniture(S, sl, k === '__away' ? null : k); save(); SFX.tap(); render();
-    });
-  }
+  if (decoHandle(t)) return; // HOME-01
+  if (furnitureHandle(t)) return;
   if (M.busy && d.act === 'cuddle' && M.react) return skipReaction(); // CARE-02: tapping Mochi skips a reaction
   if (M.busy) return;
   // Care
@@ -370,7 +366,7 @@ let photoTok = 0, photoBusy = false;
 async function takePhoto() {
   if (photoBusy || !hasMochiArt()) return;
   photoBusy = true; const tok = ++photoTok, sid = M.sid;
-  const p = S.pet, room = M.view === 'decorate' ? 'bedroom' : isRoom(M.view) ? M.view : 'bedroom';
+  const p = S.pet, room = M.view === 'decorate' ? decoRoomNow() : isRoom(M.view) ? M.view : 'bedroom';
   try { await snapPhoto(p, room, () => tok === photoTok && sid === M.sid && cur.screen === 'pet'); }
   finally { if (tok === photoTok) photoBusy = false; }
 }
@@ -379,7 +375,7 @@ async function snapPhoto(p, room, still) {
     const W = 480, H = 288, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     x.fillStyle = '#d9e9d9'; x.fillRect(0, 0, W, H);
     try { x.drawImage(await loadImg(`art/mochi/rooms/${room}.svg`), 0, 0, W, H); } catch (e) { }
-    if (room === 'bedroom') { x.textAlign = 'center'; x.textBaseline = 'middle'; for (const sl of ROOM_SLOTS) { const f = p.room[sl.id] && MOCHI_FURNITURE.find(z => z.id === p.room[sl.id]); if (f) { x.font = `${sl.size * W / 100}px serif`; x.fillText(f.e, sl.x * W / 100, sl.y * H / 100); } } }
+    if (decoRoom(room)) { const lk = lookRoom(room) ? roomLook(S, room) : null; if (lk && lk.wall !== 'plain') { x.fillStyle = PHOTO_TINT[lk.wall]; x.fillRect(0, 0, W, H * 0.68); } if (lk && lk.floor !== 'plain') { x.fillStyle = PHOTO_TINT[lk.floor]; x.fillRect(0, H * 0.68, W, H * 0.32); } x.textAlign = 'center'; x.textBaseline = 'middle'; const rm = roomSpots(S, room); for (const sl of ROOM_SPOTS[room]) { const f = rm[sl.id] && MOCHI_FURNITURE.find(z => z.id === rm[sl.id]); if (f) { x.font = `${sl.size * W / 100}px serif`; x.fillText(f.e, sl.x * W / 100, sl.y * H / 100); } } }
     const s = H * 0.72, ox = (W - s) / 2, oy = H * 0.96 - s, k = s / 320;
     const artWorn = PET_SLOTS.map(sl => p.wear[sl] && PET_ACC.find(a => a.id === p.wear[sl])).filter(a => wearArt(a, ART_FILES));
     const drawWear = async a => { try { const im = await loadImg(`art/wear_${a.id}.webp`), [bx, by, bw, bh] = wearBox(a), r = Math.min(bw / im.width, bh / im.height); x.drawImage(im, ox + (bx + (bw - im.width * r) / 2) * k, oy + (by + (bh - im.height * r) / 2) * k, im.width * r * k, im.height * r * k); } catch (e) { } };

@@ -848,3 +848,4 @@ button.rslot.target{outline:4px solid var(--amber,#f4b740);animation:cglow 1.6s 
 .oset .row{gap:6px;flex-wrap:wrap}
 .outfit .row{flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.wtabs,.bslots{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.wtabs .tab,.bslots .tab{flex:none}}
+@media (max-height:500px){.wscroll .formcard{padding:4px}.wscroll .formmini{width:56px;height:56px}.wtop{margin-bottom:2px}.wtop .btn{min-height:40px;padding:4px 12px}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:4px}.wtabs .tab{flex:none;min-height:40px}}

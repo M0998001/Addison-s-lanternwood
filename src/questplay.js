@@ -1,0 +1,87 @@
+// ---------- ADV-01: playing a multi-stage adventure (screens; rules in quests.js) ----------
+// M.adv = { id, stage: 'quest' | 'done', q } for upgraded destinations. The trail map (top of the panel) shows each
+// stage and the clue stickers collected; Back to Map leaves at any time and nothing is lost or counted.
+const FIND_DECOYS = ['🌿', '🪨', '🌰', '🍂', '🌱'];
+let QT = null; // the raft clock: { q, raf, last }
+function stopQuestLoop() { if (QT) { cancelAnimationFrame(QT.raf); QT = null; } }
+function questMap(q) {
+  const Q = QUESTS[q.id];
+  return `<ol class="qmap" aria-label="Adventure trail">${Q.stages.map((st, k) => { const s = st.kind === 'fork' && q.path ? st.paths[q.path] : st, done = q.got.includes(k), now = k === q.i;
+    return `<li class="qnode ${done ? 'done' : ''} ${now ? 'now' : ''}" aria-label="${esc(s.name)}${done ? ', done, clue ' + q.clues[k] : now ? ', now' : ''}"><span class="qe" aria-hidden="true">${done ? q.clues[k] : s.e}</span><small>${esc(s.name)}</small></li>`; }).join('')}</ol>`;
+}
+function questMsg(q) {
+  const st = questStage(q), s = q.s;
+  if (q.cleared) return `You found a clue sticker: ${q.clues[q.i]}! Remember it for the treasure chest.`;
+  return { find: `Find ${s.need} mushrooms! Some hide under leaves. (${s.found} of ${s.need})`, raft: `Hop on the raft when it's right in front of ${S.pet.name}! (${s.hops} of ${s.need})`, fork: 'Two paths! Which way should we go?',
+    trail: s.brushed ? 'Which way do the paw prints go?' : `Brush away the leaves to find the paw prints. (${s.at} of ${s.need} crossings)`, helper: `Hedgehog lost 3 apples! Shake the bushes to find them. (${s.got} of ${s.need})`,
+    cave: `It's dark! Tap to shine the lantern and find ${s.need} glowing crystals. (${s.found} of ${s.need})`, chest: 'Tap the clue stickers in the order you found them to open the chest!' }[st.kind];
+}
+function questControls(q) {
+  const st = questStage(q), s = q.s;
+  if (q.cleared) return `<div class="row center"><button class="btn amber" data-qact="next">${q.i >= QUESTS[q.id].stages.length - 2 ? '🧰 To the treasure!' : '➡️ Keep going'}</button></div>`;
+  if (st.kind === 'fork') { const P = st.paths; return `<div class="advchoice"><button class="btn" data-qpath="left">⬅️ ${P.left.e} ${esc(P.left.name)}</button><button class="btn" data-qpath="right">${P.right.e} ${esc(P.right.name)} ➡️</button></div>`; }
+  if (st.kind === 'raft') return '<div class="row center"><button class="btn big" data-qact="jump">🐸 Hop!</button></div>';
+  if (st.kind === 'trail') return s.brushed ? '<div class="advchoice"><button class="btn" data-qway="left">⬅️ Left</button><button class="btn" data-qway="right">Right ➡️</button></div>' : '<div class="row center"><button class="btn" data-qact="brush">🍂 Brush the leaves</button></div>';
+  if (st.kind === 'chest') return `<div class="qslots" aria-label="Your code">${q.clues.map((_, k) => `<span class="qslot">${s.entry[k] || ''}</span>`).join('')}</div><div class="qkeys">${QUEST_CLUES.map(c => `<button class="qkey" data-qsym="${c}" aria-label="Sticker ${c}">${c}</button>`).join('')}<button class="qkey" data-qact="back" aria-label="Take one back">⌫</button></div>`;
+  return '';
+}
+function questScene(q) {
+  const st = questStage(q), s = q.s;
+  if (st.kind === 'find') return s.items.map((it, k) => it.done ? (it.target ? `<span class="qitem got" style="left:${it.x}%;top:${it.y}%" aria-hidden="true">✨</span>` : '') : `<button class="qitem" data-qtap="${k}" style="left:${it.x}%;top:${it.y}%" aria-label="${it.leaf ? 'Leaf pile' : it.target ? 'Mushroom' : 'Something in the grass'}">${it.leaf ? '🍂' : it.target ? '🍄' : FIND_DECOYS[k % FIND_DECOYS.length]}</button>`).join('');
+  if (st.kind === 'raft') return `<div class="qwater" aria-hidden="true"></div><span class="qspot" aria-hidden="true"></span><span class="qraft" id="qraft" style="left:${raftX(s, s.t || 0)}%" aria-hidden="true">🛶</span><div class="qhops" aria-hidden="true">${'🪵'.repeat(s.hops)}</div>`;
+  if (st.kind === 'fork') return '<span class="qsign" aria-hidden="true">🪧</span><span class="qpathl" aria-hidden="true">🐾🐾</span><span class="qpathr" aria-hidden="true">🦔</span>';
+  if (st.kind === 'trail') return `<span class="qsign" aria-hidden="true">🪧</span><span class="qleaves ${s.brushed ? 'away' : ''}" aria-hidden="true">${s.brushed ? (s.ways[s.at] === 'left' ? '⬅️🐾🐾' : '🐾🐾➡️') : '🍂🍂🍂'}</span><div class="qhops" aria-hidden="true">${'🐾'.repeat(s.at)}</div>`;
+  if (st.kind === 'helper') return `<span class="qhog" aria-hidden="true">🦔🧺${'🍎'.repeat(s.got)}</span>${s.bushes.map((b, k) => `<button class="qbush ${b.shaken ? 'shaken' : ''}" data-qbush="${k}" style="left:${12 + (k % 3) * 34}%;top:${k < 3 ? 34 : 64}%" ${b.shaken ? 'disabled' : ''} aria-label="Bush ${k + 1}${b.shaken ? (b.apple ? ', apple found' : ', just leaves') : ''}">🌳${b.shaken && b.apple ? '<i>🍎</i>' : ''}</button>`).join('')}`;
+  if (st.kind === 'cave') return `<div class="qdark" id="qdark" role="application" aria-label="Dark cave: tap to shine the lantern">${s.lights.map(l => `<span class="qlight" style="left:${l.x}%;top:${l.y}%"></span>`).join('')}${s.gems.map(g => `<span class="qgem ${g.done ? 'got' : ''}" style="left:${g.x}%;top:${g.y}%" aria-hidden="true">💎</span>`).join('')}</div>`;
+  if (st.kind === 'chest') return `<span class="qchest" aria-hidden="true">🧰</span>`;
+  return '';
+}
+function questView(p, a, st) {
+  const q = st.q, bg = a.bg ? `<img class="mbg" src="art/${a.bg}.${a.bg.startsWith('mochi/') ? 'svg' : 'webp'}" alt="" decoding="async">` : '';
+  const kind = questStage(q).kind;
+  const ctl = `<div class="carebox advqbox">${questMap(q)}<p class="caremsg" id="qmsg" aria-live="polite">${esc(q.msg || questMsg(q))}</p>${questControls(q)}</div>`;
+  return `<div class="mlayout advlayout"><div class="mctl">${ctl}</div><div class="mscene"><div class="mroom advscene qscene q-${kind}" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, q.cleared ? 'happy' : 'curious', q.cleared ? 'react-jump' : '')}</div><div class="qlayer">${questScene(q)}</div></div></div></div>`;
+}
+function questCleared(q) { q.cleared = true; q.msg = null; SFX.good(); render(); speak(questMsg(q)); }
+function questSay(q, t) { q.msg = t; const m = $('#qmsg'); if (m) m.textContent = t; speak(t); }
+// Input. Returns true when handled.
+function questHandle(d, t) {
+  const st = M.adv; if (!st || !st.q || st.stage !== 'quest') return false; const q = st.q, s = q.s, kind = questStage(q).kind;
+  if (d.qact === 'next' && q.cleared) { q.cleared = false; q.msg = null; stopQuestLoop(); if (questAdvance(q) === 'done') return finishAdventure(), true; SFX.tap(); render(); speak(questMsg(q)); return true; }
+  if (q.cleared) return true;
+  if (d.qpath) { if (questPickPath(q, d.qpath)) { SFX.tap(); q.msg = null; render(); speak(questMsg(q)); } return true; }
+  if (d.qtap !== undefined && kind === 'find') {
+    const r = findTap(s, +d.qtap); if (r === 'clear') return questCleared(q), true;
+    q.msg = { peek: 'A mushroom was hiding under there!', leaf: 'Just leaves here.', decoy: 'Not a mushroom. Keep looking!', found: null }[r] || null; SFX[r === 'found' || r === 'peek' ? 'pop' : 'tap'](); render(); if (q.msg) speak(q.msg); return true;
+  }
+  if (d.qact === 'jump' && kind === 'raft') {
+    const r = raftJump(s, s.t || 0); if (r === 'clear') return questCleared(q), true;
+    if (r === 'hop') { SFX.pop(); q.msg = 'Hop! Onto the next stream!'; render(); speak(q.msg); return true; }
+    SFX.tap(); questSay(q, r === 'early' ? 'Wait for it… the raft is still coming!' : 'Oops, it floated past. It will come back!'); return true;
+  }
+  if (d.qact === 'brush' && kind === 'trail') { trailBrush(s); SFX.pop(); q.msg = null; render(); speak(questMsg(q)); return true; }
+  if (d.qway && kind === 'trail') { const r = trailPick(s, d.qway); if (r === 'clear') return questCleared(q), true; if (r === 'wrong') { SFX.tap(); questSay(q, 'Hmm, no paw prints that way. Look again!'); return true; } SFX.good(); q.msg = 'This way! Another crossing ahead.'; render(); speak(q.msg); return true; }
+  if (d.qbush !== undefined && kind === 'helper') { const r = helperShake(s, +d.qbush); if (r === 'clear') return questCleared(q), true; q.msg = r === 'apple' ? 'An apple! Hedgehog is so happy!' : r === 'empty' ? 'Just leaves in this one.' : null; SFX[r === 'apple' ? 'pop' : 'tap'](); render(); if (q.msg) speak(q.msg); return true; }
+  if (d.qsym && kind === 'chest') { const r = chestEnter(q, d.qsym); SFX.tap(); if (r === 'clear') { SFX.win(); return finishAdventure(), true; } q.msg = r === 'wrong' ? 'The lock didn\'t open. Look at the trail map and try again!' : null; render(); if (q.msg) speak(q.msg); return true; }
+  if (d.qact === 'back' && kind === 'chest') { chestBack(q); render(); return true; }
+  return false;
+}
+function caveTap(e) {
+  const st = M.adv, q = st && st.q; if (!q || q.cleared || questStage(q).kind !== 'cave') return;
+  const el = $('#qdark'), r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+  const res = caveShine(q.s, x, y); if (res === 'clear') return questCleared(q);
+  q.msg = res === 'gem' ? 'A glowing crystal!' : null; SFX[res === 'gem' ? 'pop' : 'tap'](); render(); if (q.msg) speak(q.msg);
+}
+// After each render: the cave listens for taps; the raft drifts (paused while hidden).
+function afterQuestRender() {
+  const st = M.adv, q = st && st.q; if (!q || st.stage !== 'quest') return stopQuestLoop();
+  const dark = $('#qdark'); if (dark) dark.addEventListener('pointerdown', caveTap);
+  if (questStage(q).kind === 'raft' && !q.cleared) {
+    if (QT && QT.q === q && QT.i === q.i) return;
+    stopQuestLoop(); const s = q.s; s.t = s.t || 0; QT = { q, i: q.i, last: 0 };
+    const frame = ts => { if (!QT || QT.q !== M.adv?.q || cur.screen !== 'pet' || M.view !== 'adv' || q.cleared) return stopQuestLoop();
+      if (!QT.last || isHidden()) QT.last = ts; s.t += Math.min(0.1, (ts - QT.last) / 1000) * (calm() ? 0.7 : 1); QT.last = ts;
+      const el = $('#qraft'); if (el) el.style.left = raftX(s, s.t) + '%'; QT.raf = requestAnimationFrame(frame); };
+    QT.raf = requestAnimationFrame(frame);
+  } else stopQuestLoop();
+}

@@ -150,6 +150,9 @@ def test_mochi_in_lessons_is_quiet_and_can_be_turned_off(make_app):
 
 def _solve(a):
     """Plays the current adventure's puzzle like a child would, by tapping."""
+    if a.js('!!(M.adv && M.adv.q)'):
+        from questhelp import play_quest
+        return play_quest(a)
     st = a.js('M.adv'); adv = a.js("ADVENTURES.find(z => z.id === M.adv.id)")
     if st['stage'] == 'path': a.page.click('[data-path="left"]')
     if adv['puzzle'] in ('find', 'path'):

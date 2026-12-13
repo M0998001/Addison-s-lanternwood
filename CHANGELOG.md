@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0 — Mushroom Forest becomes a real adventure (Work Order 02, ADV-01, first destination)
+
+- **🍄 Mushroom Forest** is now a five-stop trail instead of one find-three puzzle:
+  1. **Find the mushrooms:** four are hiding, some under leaf piles; other things in the grass are only "not a mushroom".
+  2. **Cross the stream:** a raft drifts back and forth; tap Hop! when it's right in front of Mochi, three times.
+  3. **Pick a path:** the paths really play differently.
+     - **The hidden trail:** brush away leaves to see which way the paw prints go, at three crossings.
+     - **Help Hedgehog:** shake bushes to find his three lost apples.
+  4. **Explore the cave:** it's dark; tap to shine the lantern and find three glowing crystals.
+  5. **Open the treasure:** each stop gave a clue sticker on the trail map. Tap the stickers in order to open the chest.
+- The trail map at the top shows every stop and the stickers collected. Back to Map leaves at any time without losing anything. Nothing can be failed; a wrong move just says to try again.
+- Same lantern requirement, same first-clear reward (the Mushroom Lamp and +30 friendship XP, once). A clear from before still counts, and replays give no second reward. The other seven destinations are unchanged for now and will get their own trails next.
+
 ## 2.2.5 — Saved outfits and dress-up sets (Work Order 02, SHOP-02)
 
 - **💾 My outfits** (Wardrobe): save how Mochi looks now, clothes and fur together, up to 6 outfits. Wear one with a single tap, rename it or delete it. Each saved outfit shows a little Mochi wearing it. Pieces Addison doesn't own are never put on.

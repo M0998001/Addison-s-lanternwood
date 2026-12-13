@@ -31,6 +31,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `pet.js` | Mochi rules (pure): care, XP, forms, boutique, wardrobe, furniture, abilities, scrapbook, garden, photos, companions, adventures | no |
 | `rooms.js` | Decorating rules (pure): spots per room, moving furniture (`placeItem`, one place at a time), walls/floors/themes, saved rooms, save validation (`normalizeRooms`), what furniture and built-ins do | no |
 | `outfitsets.js` | Saved outfits, favorites, take-all-off/undo and themed sets (pure), save validation (`normalizeOutfits`) | no |
+| `quests.js` | Multi-stage adventure rules (pure): trails, stages, fork paths, clue stickers, the chest (`QUESTS`, `makeQuest`, stage moves) | no |
 | `core.js` | Schema, migrations, `normalize` (validation), `createStore` (persistence), rewards, backups | no |
 | `skills.js` | Skill catalog, mastery, spaced review, recommendations, daily log, report CSV | no |
 | `app.js` | Saving glue, sound/speech, art, router, `Timers`, lessons, time limit, boot, update banner | yes |
@@ -45,6 +46,7 @@ Lanternwood is a single-page, offline-first learning game for one child. Keep it
 | `personality.js` | Mochi's personality: idle moves, reaction sounds, skipping, the after-lesson cheer (lines and moves in `MOCHI_REACT`, `pet.js`) | yes |
 | `decor.js` | Decorating screens (`decoPanel`, `decoHandle`), furniture and built-in taps (`furnitureHandle`), room look layers | yes |
 | `outfits.js` | Wardrobe tabs (incl. My outfits, Sets, Favorites) and Boutique try-on screens, item thumbnails (`itemThumb`) | yes |
+| `questplay.js` | Multi-stage adventure screens: trail map, stage scenes and controls, raft clock (`questView`, `questHandle`; tests use `tests/e2e/questhelp.py`) | yes |
 | `mochi.js` | Mochi's seven rooms, care activities, wardrobe, boutique, decorating, garden, treasures (abilities, scrapbook, photos), evolution celebration, Mochi in lessons | yes |
 | `template.html`, `styles.css`, `sw.template.js` | Page shell (with CSP), styles, service-worker template | — |
 

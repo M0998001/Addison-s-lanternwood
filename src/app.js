@@ -487,6 +487,7 @@ function nextQ(id, at) {
 }
 function finishLesson() {
   const r = applyLessonResult(S, { id: L.id, subj: L.subj, lvl: L.lvl, marks: L.marks });
+  if (!r.duplicate && typeof M === 'object') M.learned = true; // CARE-02: Mochi cheers next time you visit
   const done = { subj: L.subj, lvl: L.lvl };
   if (r.duplicate) { Store.clearLesson(); L = null; return go('levels', { subj: done.subj }); }
   const outcomes = L.qs.map((q, k) => ({ skill: q.skill, ok: L.marks[k] === true, hinted: !!L.hinted[k] }));

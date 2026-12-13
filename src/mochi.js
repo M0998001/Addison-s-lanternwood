@@ -10,7 +10,7 @@ const MOCHI_VIEWS = ['home', 'decorate', 'adventures', 'boutique'];
 const resetMochi = (p = {}) => {
   const view = p.view && (MOCHI_VIEWS.includes(p.view) || MOCHI_ROOMS.some(r => r[0] === p.view)) ? p.view : 'home';
   if (typeof stopPlay === 'function') stopPlay();
-  M = { view, from: p.from === 'shop' ? 'shop' : null, tab: p.tab || M.tab || 'food', act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, sid: (M.sid || 0) + 1 };
+  M = { view, from: p.from === 'shop' ? 'shop' : null, tab: p.tab || M.tab || 'food', act: view === 'kitchen' ? { kind: 'feed', food: null } : null, mood: null, busy: false, sleeping: false, sid: (M.sid || 0) + 1, learned: !!M.learned };
 };
 // Change place inside Mochi's screens. Everything from the old place stops: timers, speech, a half-done activity
 // (nothing was used up yet), sparkles and pending photo/puzzle callbacks. The page starts at the top.
@@ -29,7 +29,6 @@ const mochiTimeKind = () => M.view === 'playroom' || M.view === 'game' || M.view
 // The seven rooms (art/mochi/rooms/<id>.svg) and what happens in each.
 const MOCHI_ROOMS = [['bedroom', '🛏️', 'Bedroom'], ['kitchen', '🍎', 'Kitchen'], ['bathroom', '🛁', 'Bathroom'], ['playroom', '🧸', 'Playroom'], ['wardrobe', '👒', 'Wardrobe'], ['garden', '🌷', 'Garden'], ['treasure', '💎', 'Treasures']];
 const isRoom = v => MOCHI_ROOMS.some(r => r[0] === v);
-const CARE_SAY = { cuddle: ['I love cuddles!', 'You make me so happy!', "I'm so happy you're here!"], feed: ['Yum, yum!', 'Thank you, that was tasty!'], wash: ['Bubbles! So sparkly!'], brush: ['Ooh, so fluffy!'], play: ['Wheee! That was fun!', 'Again, again!'], rest: ['Sweet dreams!'] };
 const SLOT_NAMES = { head: '👒 Head', face: '👓 Face', neck: '🧣 Neck', body: '🧥 Outfit', wings: '🪽 Wings', friend: '🦋 Buddy', aura: '✨ Magic' };
 const AURA_PARTS = { bubbleaura: '🫧', heartaura: '💗', leafaura: '🍁', petalaura: '🌼', sparkletrail: '✨', flowertrail: '🌸', stardust: '⭐', firefly: '•', moonglow: '🌙', snowsparkle: '❄️', rainbowaura: '🌈', crystalaura: '💎' };
 const hasMochiArt = () => typeof MOCHI_ART === 'object' && !!MOCHI_ART['stage-1-idle'];
@@ -63,7 +62,7 @@ function mochiRoom(p, room = 'bedroom', compact = false) {
   return `<div class="mroom room-${room}${compact ? ' compact' : ''}" id="stage">${MOCHI_FILES.includes('mochi/rooms/' + room) ? `<img class="mbg" src="art/mochi/rooms/${room}.svg" alt="" decoding="async">` : ''}${furn}${garden}${magic}
     <button class="iconbtn camera" data-act="photo" aria-label="Take a photo of ${esc(p.name)}">📷</button>
     ${p.companion && MOCHI_FILES.includes('mochi/companions/' + p.companion) ? `<img class="mcomp bob" src="art/mochi/companions/${p.companion}.svg" alt="${esc(MOCHI_COMPANIONS.find(c => c.id === p.companion).name)} is visiting">` : ''}
-    ${toyLayer()}<button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood)}</button>${targets}${food}
+    ${toyLayer()}<button class="mpet ${M.sleeping ? '' : 'bob'}" id="petsvg" data-act="cuddle" aria-label="${esc(mochiLabel(p))}. Tap to cuddle.">${mochiFigure(p, mood, M.react ? 'react-' + M.react : '')}</button>${targets}${food}
     <div class="petsay" id="petsay" aria-live="polite">${esc(M.say || (M.sleeping ? 'Zzz… sweet dreams!' : petMoodLine(p)))}</div></div>`;
 }
 // CARE-01: the meters that just moved, as small chips ("🎈 Play +15"). Nothing shown when nothing moved (already full).
@@ -207,7 +206,7 @@ SCREENS.pet = () => {
     : lay(careBar(), mochiRoom(p, v));
   return `<div class="petscreen view-${v}">${petHeader(p)}${petSubnav()}<main class="petmain" id="petmain">${body}</main></div>`;
 };
-function mochiSay(line, xp) { M.say = line + (xp ? ` (+${xp} friendship XP)` : ''); const el = $('#petsay'); if (el) el.textContent = M.say; speak(line); }
+function mochiSay(line, xp) { M.say = line + (xp ? ` (+${xp} friendship XP)` : ''); const el = $('#petsay'); if (el) el.textContent = M.say; if (S.settings.mochiVoice !== false) speak(line); }
 function finishCare(action, opts = {}) {
   const res = careAction(S, action, opts);
   if (res.needsConfirm) { const f = foodInfo(opts.food); return modal(`<div class="bigemoji">${f.e}</div><h3>${esc(S.pet.name)}'s tummy is full. Give the ${esc(f.name)} anyway?</h3><div class="row center"><button class="btn ghost" data-m="no">Save it for later</button><button class="btn" data-m="yes">Yes, a treat!</button></div>`, k => { if (k === 'yes') finishCare(action, Object.assign({}, opts, { confirmTreat: true })); }); }
@@ -215,9 +214,9 @@ function finishCare(action, opts = {}) {
   save(); checkTrophies();
   M.act = M.view === 'kitchen' && action === 'feed' ? { kind: 'feed', food: null } : null; M.mood = { feed: 'eat', play: 'play', cuddle: 'cuddle', rest: 'sleep' }[action] || 'happy'; M.sleeping = action === 'rest';
   M.changes = res.changes; M.result = `${{ cuddle: 'Cuddle', feed: 'Snack', wash: 'Bubble bath', brush: 'Brushing', play: 'Play time', rest: 'Nap' }[action]} done!${res.xp ? ` +${res.xp} friendship XP` : ''}`;
-  M.say = null; render(); mochiSay(R.pick(CARE_SAY[action]), res.xp); SFX.good();
+  M.say = null; M.react = MOCHI_REACT[opts.react || action].anim; render(); mochiSay(R.pick(MOCHI_REACT[opts.react || action].say), res.xp); SFX.good(); reactSound(M.react);
   const fx = { cuddle: '💕', feed: opts.food ? foodInfo(opts.food).e : '🍃', wash: '🫧', brush: '✨', play: '⭐' }[action]; if (fx) burst(fx);
-  if (action !== 'rest') { M.busy = true; Timers.later(() => { M.busy = false; M.mood = null; M.say = null; if (cur.screen === 'pet') render(); }, 1500); }
+  if (action !== 'rest') { M.busy = true; Timers.later(() => { M.busy = false; M.mood = null; M.say = null; M.react = null; if (cur.screen === 'pet') render(); }, 1500); }
   const cel = pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 1600);
 }
 function burst(e) { const st = $('#stage'); if (!st || calm()) return; for (let k = 0; k < 6; k++) { const b = document.createElement('span'); b.className = 'burst'; b.textContent = e; b.style.left = (35 + Math.random() * 30) + '%'; b.style.animationDelay = (k * 0.08) + 's'; st.appendChild(b); Timers.later(() => b.remove(), 1600); } }
@@ -266,6 +265,7 @@ HANDLERS.pet = t => {
       if (!k || k === '__x') return; placeFurniture(S, sl, k === '__away' ? null : k); save(); SFX.tap(); render();
     });
   }
+  if (M.busy && d.act === 'cuddle' && M.react) return skipReaction(); // CARE-02: tapping Mochi skips a reaction
   if (M.busy) return;
   // Care
   if (d.act === 'cuddle') { if (!(isRoom(M.view) || M.view === 'home') || (M.act && M.act.kind !== 'feed')) return; /* never interrupts cooking, bath, brushing or play (BUG-03) */ if (M.sleeping) { M.sleeping = false; return render(); } return finishCare('cuddle'); }
@@ -279,7 +279,7 @@ HANDLERS.pet = t => {
   if (d.act === 'cook') return cookStart(); // COOK-01: Free cooking, Recipe challenge or Café orders
   if (d.act === 'recipes') return recipeBook();
   if (KCOOK() && kitchenHandle(t)) return;
-  if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done' && !M.act.served) { M.act.served = true; const dish = M.act.dish; finishCare('feed', { food: 'basic' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
+  if (d.act === 'serve' && M.act && M.act.kind === 'cook' && M.act.stage === 'done' && !M.act.served) { M.act.served = true; const dish = M.act.dish; finishCare('feed', { food: 'basic', react: 'cook' }); Timers.later(() => mochiSay(`Yum! I love the ${dish.name}! Thank you, chef!`), 200); return; }
   if (d.act === 'cancelcare') { Timers.reset(); stopSpeech(); M.act = M.view === 'kitchen' ? { kind: 'feed', food: null } : null; M.result = null; M.busy = false; M.sid++; render(); return focusMain('.mctl'); } // nothing was used or changed
   if (d.pickfood) { if (!M.act || M.act.kind !== 'feed') return; M.act.food = d.pickfood; render(); return speak(foodInfo(d.pickfood).name); }
   if (d.act === 'dofeed' && M.act && M.act.food) return finishCare('feed', { food: M.act.food });
@@ -297,6 +297,7 @@ HANDLERS.pet = t => {
 AFTER.pet = () => {
   if (M.view === 'game') { if (!PG || PG.sid !== M.sid) afterGameRender(); return; }
   const added = syncScrapbook(S, today(), { met: true }); if (added.length) save();
+  if (M.idleTok !== Timers.token) { M.idleTok = Timers.token; startIdles(); } if (M.learned) Timers.later(learnCheer, 300);
   const cel = isRoom(M.view) && pendingCelebration(S.pet); if (cel) Timers.later(() => celebrate(cel), 400);
   // Swiping across bubbles or brush spots works as well as tapping them.
   showUpdateBanner(); // hidden while an activity runs, back once it ends
@@ -412,7 +413,7 @@ function lessonMochi() {
 }
 function mochiReact(ok) {
   const el = $('#lmochi'); if (!el) return;
-  el.innerHTML = `${mochiFigure(S.pet, ok ? 'happy' : 'curious')}<span class="lsay">${ok ? R.pick(['Yay!', 'You did it!', 'Great thinking!']) : 'We can learn together.'}</span>`;
+  el.innerHTML = `${mochiFigure(S.pet, ok ? 'happy' : 'curious', ok ? 'react-cheer' : '')}<span class="lsay">${ok ? R.pick(['Yay!', 'You did it!', 'Great thinking!']) : 'We can learn together.'}</span>`;
 }
 
 // ---- Adventures: untimed puzzles with no lesson questions; first clear gives a find and +30 XP ----
@@ -442,7 +443,7 @@ function adventureView(p) {
   else if (a.puzzle === 'sequence') { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
     area = `<div class="seqrow">${a.icons.map((e, k) => `<button class="seqbtn" data-seq="${k}" ${st.showing ? 'disabled' : ''} aria-label="Crystal ${k + 1}: ${esc(e)}">${e}<b>${k + 1}</b></button>`).join('')}</div>${st.showing ? '' : '<div class="advchoice"><button class="btn ghost" data-seqshow="1">👀 Show me again</button></div>'}`; }
   const ctl = `<div class="carebox"><p class="caremsg">${esc(msg)}</p>${st.stage === 'done' ? careChips(st.changes) + careTip(st.changes) : ''}${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? area : ''}</div>`;
-  return `<div class="mlayout advlayout"><div class="mctl">${ctl}</div><div class="mscene"><div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div></div></div>`;
+  return `<div class="mlayout advlayout"><div class="mctl">${ctl}</div><div class="mscene"><div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious', st.stage === 'done' && !st.reacted ? 'react-jump' : '')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div></div></div>`;
 }
 function playSequence() {
   const st = M.adv, a = ADVENTURES.find(z => z.id === st.id); st.showing = true; st.pos = 0; render();
@@ -454,7 +455,8 @@ function finishAdventure() {
   const care = careAction(S, 'adventure'); // CARE-01: every finished adventure (replays too) moves the meters a little
   syncScrapbook(S, today()); save(); SFX.win();
   Object.assign(M.adv, { stage: 'done', first: r.first, reward: r.reward, xp: r.xp, changes: care.changes }); render();
-  speak(r.first ? `Hooray! We found the ${r.reward.name}!` : 'What a fun adventure!');
+  if (S.settings.mochiVoice !== false) speak(r.first ? `Hooray! We found the ${r.reward.name}!` : R.pick(MOCHI_REACT.explore.say)); reactSound('jump');
+  const sid = M.sid; Timers.later(() => { if (M.sid === sid && M.adv) M.adv.reacted = true; }, 1600);
   if (r.first) burst(r.reward.e);
 }
 function advHandle(d, t) {

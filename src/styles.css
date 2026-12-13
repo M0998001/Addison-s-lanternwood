@@ -764,3 +764,31 @@ button.dcell{cursor:pointer;background:#fff}.dcell.lit{background:#ffe27a;transf
 .carechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 6px}
 .cchip{border-radius:999px;padding:3px 10px;font-weight:800;font-size:15px;background:#eef6ea;color:#2f6b2a}.cchip.down{background:#f6efe6;color:#8a5a2b}
 .caretip{text-align:center;font-size:15px;margin:2px 0 6px;opacity:.85}
+/* ---- CARE-02: Mochi's personality ---- */
+.mochi-eyes{transform-box:fill-box;transform-origin:center;animation:mblink 5.3s infinite}
+.lmochi .mochi-eyes{animation-duration:6.1s}
+@keyframes mblink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}97%{transform:scaleY(1)}}
+.mfig.mfig.idle-blink2 .mochi-eyes{animation:mblink2 1s 1}
+@keyframes mblink2{0%,30%,60%,100%{transform:scaleY(1)}15%,45%{transform:scaleY(.1)}}
+.mfig.mfig.idle-stretch{animation:mstretch 1.6s ease-in-out 1}
+@keyframes mstretch{0%,100%{transform:scale(1,1)}30%{transform:scale(.95,1.08) translateY(-3%)}60%{transform:scale(1.04,.96)}}
+.mfig.mfig.idle-sway{animation:msway 1.6s ease-in-out 1}
+@keyframes msway{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.mfig.mfig.idle-look{animation:mlook 1.6s ease-in-out 1}
+@keyframes mlook{0%,100%{transform:translateX(0)}30%,45%{transform:translateX(-3%) rotate(-3deg)}65%,80%{transform:translateX(3%) rotate(3deg)}}
+.mfig.mfig.idle-bounce{animation:mbounce .9s ease-out 1}
+@keyframes mbounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-6%)}55%{transform:translateY(0) scale(1.03,.97)}}
+.mfig.mfig.react-chew{animation:mchew .3s ease-in-out 5}
+@keyframes mchew{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.96)}}
+.mfig.mfig.react-shake{animation:mshake .25s ease-in-out 4}
+@keyframes mshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.mfig.mfig.react-yawn{animation:myawn 1.4s ease-in-out 1}
+@keyframes myawn{0%,100%{transform:scale(1)}40%{transform:scale(1.04,1.08) translateY(-2%)}}
+.mfig.mfig.react-wiggle{animation:mwiggle .5s ease-in-out 2}
+@keyframes mwiggle{0%,100%{transform:rotate(0) scale(1)}30%{transform:rotate(-5deg) scale(1.04)}70%{transform:rotate(5deg) scale(1.04)}}
+.mfig.mfig.react-hop{animation:mhop .5s ease-out 3}
+.mfig.mfig.react-jump{animation:mjump .7s ease-out 2}
+@keyframes mjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-16%) rotate(-6deg) scale(1.05)}}
+.mfig.mfig.react-cheer{animation:mjump .6s ease-out 2}
+body.calm .mochi-eyes,body.calm .mfig[class*="idle-"],body.calm .mfig[class*="react-"]{animation:none!important}
+@media (prefers-reduced-motion:reduce){.mochi-eyes,.mfig[class*="idle-"],.mfig[class*="react-"]{animation:none!important}}

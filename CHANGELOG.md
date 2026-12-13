@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.2 — Mochi's personality (Work Order 02, CARE-02)
+
+- **Mochi blinks**, and every so often, when nothing else is happening, stretches, sways, looks around, bounces or does a double blink.
+- **Reactions** to what Addison does, each with its own little move, a happy line and a tiny sound:
+  - chewing after a snack or a dish she cooked
+  - shaking off after a bath or brushing
+  - a wiggle for cuddles and a hop after playing
+  - a yawn at nap time and a jump after an adventure
+  - a cheer the next time she visits Mochi after a lesson
+- **Never in the way:** tapping Mochi skips a reaction, and nothing waits for one (Main Menu, Back and every button work as before). Lines are warm only: a test checks there's nothing sad, lonely or blaming.
+- **Settings apply:** "Less movement" (and the device's reduced-motion setting) turns off blinking, idle moves and reaction moves. Sound effects off silences the reaction sounds. A new kid setting, "Mochi talks out loud" (on by default), keeps Mochi's words on screen but quiet. The setting is saved as an optional field; older versions just ignore it.
+- Everything is made from Mochi's existing art. No new pictures, nothing online.
+
 ## 2.2.1 — Care that responds to play (Work Order 02, CARE-01)
 
 - Finishing an adventure (first time or again) now moves Mochi's meters a little: 🍎 Tummy −10, 🎈 Play +15, 🫧 Sparkle −10, 🌙 Energy −15. These are the work order's numbers, approved by the owner.

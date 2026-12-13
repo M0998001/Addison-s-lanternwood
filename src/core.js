@@ -42,7 +42,7 @@ function freshState() {
       xp: 0, activeForm: null, care: Object.assign({}, CARE_START), daily: null, masteryXp: [], room: {}, seenForm: 0, scrapbook: {}, garden: Array(6).fill(null), picked: 0, photos: [], games: {}, quests: [], relics: [], companion: null, recipes: [], cooked: 0, mochiV: 1 },
     stickers: {}, trophies: [], village: { plots: Array(12).fill(null) }, gallery: [], bestGame: {},
     settings: { pin: null, limit: 0, rate: 0.9, music: true, musicVol: 0.5, track: 'lullaby', lessonMusic: 'quiet', gameMusic: true, sfx: true, sfxVol: 0.8, autoRead: false, voice: '',
-      teach: 'first', mochiInLessons: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
+      teach: 'first', mochiInLessons: true, mochiVoice: true, reviewOn: true, reviewDays: [1, 3, 7], gameLimit: 0, calm: false, relaxedGames: false, readAnswers: 'all', gameVoice: true, hints: true },
     time: { day: today(), sec: 0 }, updated: Date.now()
   };
 }
@@ -220,7 +220,7 @@ function normalize(input, { strict = false } = {}) {
     gameMusic: bool(t.gameMusic, D.gameMusic, 'settings.gameMusic'), sfx: bool(t.sfx, D.sfx, 'settings.sfx'), sfxVol: num(t.sfxVol, 0, 1, D.sfxVol, 'settings.sfxVol'),
     autoRead: bool(t.autoRead, D.autoRead, 'settings.autoRead'), voice: str(t.voice, 120, '', 'settings.voice'),
     teach: ['first', 'always', 'off'].includes(t.teach) ? t.teach : (t.teach !== undefined && note('settings.teach invalid'), D.teach),
-    mochiInLessons: bool(t.mochiInLessons, D.mochiInLessons, 'settings.mochiInLessons'),
+    mochiInLessons: bool(t.mochiInLessons, D.mochiInLessons, 'settings.mochiInLessons'), mochiVoice: bool(t.mochiVoice, D.mochiVoice, 'settings.mochiVoice'),
     reviewOn: bool(t.reviewOn, D.reviewOn, 'settings.reviewOn'),
     reviewDays: t.reviewDays === undefined ? D.reviewDays.slice() : (Array.isArray(t.reviewDays) && t.reviewDays.length >= 1 && t.reviewDays.length <= 5 && t.reviewDays.every((d, i) => Number.isInteger(d) && d >= 1 && d <= 90 && (i === 0 || d > t.reviewDays[i - 1])) ? t.reviewDays.slice() : (note('settings.reviewDays invalid'), D.reviewDays.slice())),
     gameLimit: int(t.gameLimit, 0, 240, D.gameLimit, 'settings.gameLimit'),

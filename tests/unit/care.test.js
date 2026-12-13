@@ -39,3 +39,19 @@ test('nothing changes with time away: loading a save from long ago keeps every m
   const back = L.normalize(JSON.parse(JSON.stringify(s))).state;
   assert.strictEqual(JSON.stringify(back.pet.care), JSON.stringify(s.pet.care)); assert.strictEqual(back.pet.daily.counts.adventure, 3);
 });
+
+// CARE-02
+test('reactions cover playing, exploring, feeding, bathing and learning, and every line is warm', () => {
+  for (const k of ['cuddle', 'feed', 'cook', 'wash', 'brush', 'play', 'rest', 'explore', 'learn']) assert.ok(L.MOCHI_REACT[k] && L.MOCHI_REACT[k].say.length >= 2 && L.MOCHI_REACT[k].anim, k);
+  const guilt = /\b(sad|lonely|miss(ed)?|forgot|hungry|starv|dirty|smelly|bored|cry|ignored?|neglect|why didn't|left me|tired of you)\b/i;
+  for (const r of Object.values(L.MOCHI_REACT)) for (const line of r.say) assert.ok(!guilt.test(line), line);
+  const S = L.freshState(); for (const c of [[41, 41, 41, 41], [100, 100, 100, 100]]) { [S.pet.care.fullness, S.pet.care.playfulness, S.pet.care.cleanliness, S.pet.care.energy] = c; assert.ok(!guilt.test(L.petMoodLine(S.pet))); }
+});
+
+test('open eyes can blink; drawings without open eyes are untouched', () => {
+  for (let st = 1; st <= 5; st++) {
+    assert.ok(L.mochiSvg(st, 'idle', 'mint').includes('class="mochi-eyes"'), 'idle ' + st);
+    assert.ok(!L.mochiSvg(st, 'sleep', 'mint').includes('mochi-eyes'), 'sleep ' + st);
+  }
+  assert.ok(L.mochiSvg(2, 'curious', 'rose').includes('class="mochi-eyes"'));
+});

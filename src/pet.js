@@ -16,6 +16,20 @@ const CARE_ACTIONS = {
   // CARE-01 (owner-approved values, 2026-12): an adventure is busy fun. Its XP comes from the first clear (claimAdventure), not from care.
   adventure: { change: { fullness: -10, playfulness: 15, cleanliness: -10, energy: -15 }, xp: 0, xpTimes: 0 },
 };
+// CARE-02: what Mochi says and does right after something happens. Only warm, happy lines (a unit test checks
+// that none of them sound sad, lonely or blaming). anim is a short CSS reaction on Mochi's figure.
+const MOCHI_REACT = {
+  cuddle: { anim: 'wiggle', say: ['I love cuddles!', 'You make me so happy!', "I'm so happy you're here!", 'Squishy hug!'] },
+  feed: { anim: 'chew', say: ['Yum, yum!', 'Thank you, that was tasty!', 'Munch, munch… delicious!', 'My tummy is smiling!'] },
+  cook: { anim: 'chew', say: ['You are a super chef!', 'Mmm, I can taste the love!', 'Best dish ever!'] },
+  wash: { anim: 'shake', say: ['Bubbles! So sparkly!', 'Splish, splash! I feel shiny!', 'Shake, shake… all clean!'] },
+  brush: { anim: 'shake', say: ['Ooh, so fluffy!', 'My fur feels so soft!', 'Brushy, brushy!'] },
+  play: { anim: 'hop', say: ['Wheee! That was fun!', 'Again, again!', 'You are the best playmate!'] },
+  rest: { anim: 'yawn', say: ['Sweet dreams!', '*yawn* Cozy time…', 'Night-night!'] },
+  explore: { anim: 'jump', say: ['What an adventure!', 'We explored together!', 'Exploring with you is the best!'] },
+  learn: { anim: 'cheer', say: ['You learned so much! My lantern heart is glowing!', 'Wow, look how smart you are!', 'Learning with you makes me grow!'] },
+};
+const MOCHI_IDLES = ['stretch', 'sway', 'look', 'bounce', 'blink2'];
 // What changed, for showing after an activity: [[emoji, label, +/-n], ...] for each meter that moved.
 const careChangeList = changes => CARE_KEYS.filter(k => changes && changes[k]).map(k => [CARE_LABELS[k][0], CARE_LABELS[k][1], changes[k]]);
 const CARE_XP_DAILY_CAP = 30;
@@ -124,7 +138,8 @@ function mochiSvg(stage, mood, colorId) {
       .replace(/(<[^>]*class="mochi-paw"[^>]*fill=")#[0-9a-fA-F]{6}/g, `$1${col.d}`)
       .replace(/<g stroke="#416f59"/g, `<g stroke="${shade(col.d, 0.62)}"`);
   }
-  return svg.replace('<svg ', '<svg class="mochi-body" aria-hidden="true" focusable="false" ');
+  // CARE-02: open eyes get a class so they can blink (the closed, happy and sleepy eyes are drawn as lines and don't)
+  return svg.replace('<g fill="#263f3d"><ellipse', '<g class="mochi-eyes" fill="#263f3d"><ellipse').replace('<svg ', '<svg class="mochi-body" aria-hidden="true" focusable="false" ');
 }
 // Vector clothes for the boutique items, in the character's 320×320 space. Wings sit behind Mochi.
 const MOCHI_WEAR_SVG = {

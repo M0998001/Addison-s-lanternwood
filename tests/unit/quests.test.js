@@ -61,3 +61,57 @@ test('picking a path happens once; unknown quests are null', () => {
   q.i = 2; assert.ok(L.questPickPath(q, 'right')); assert.ok(!L.questPickPath(q, 'left')); assert.strictEqual(L.questStage(q).kind, 'helper');
   assert.strictEqual(L.makeQuest('nope'), null);
 });
+
+// ---------- Crystal Caverns and Rainbow Falls ----------
+// Solves whatever stage is up, the way a careful child would (with one mistake where the stage allows it).
+function solveStage(q) {
+  const s = q.s, k = L.questStage(q).kind;
+  if (k === 'find') { for (let i = 0; i < s.items.length; i++) if (s.items[i].target) while (L.findTap(s, i) === 'peek'); }
+  else if (k === 'raft') { let t = 0; while (s.hops < s.need) { if (Math.abs(L.raftX(s, t) - L.RAFT_SPOT) < 3) { L.raftJump(s, t); t += 1; } t += .02; } }
+  else if (k === 'trail') { while (s.at < s.need) { L.trailBrush(s); L.trailPick(s, s.ways[s.at]); } }
+  else if (k === 'helper') s.bushes.forEach((_, i) => L.helperShake(s, i));
+  else if (k === 'cave') s.gems.forEach(g => L.caveShine(s, g.x, g.y));
+  else if (k === 'pattern') { while (s.at < s.need) { const row = s.rows[s.at]; assert.strictEqual(L.patternPick(s, row.opts.find(o => o !== row.answer)), 'wrong'); L.patternPick(s, row.answer); } }
+  else if (k === 'beam') { for (;;) { const room = L.BEAM_ROOMS[s.room]; for (const [key, v] of Object.entries(room.fix)) if (s.m[key] !== v) L.beamTap(s, key); assert.ok(L.beamLit(s), 'room ' + s.room); if (L.beamNext(s) === 'clear') break; } }
+  else if (k === 'echo') { assert.strictEqual(L.echoTap(s, (s.seq[0] + 1) % 4), 'oops'); while (s.rounds < s.need) { const n = s.len; for (let i = 0; i < n; i++) L.echoTap(s, s.seq[i]); } }
+  else if (k === 'sort') { while (s.round < s.need) { const i = s.sizes.indexOf(s.next); L.sortTap(s, i); } }
+  else if (k === 'door') { while (s.at < s.need) { const r = s.rounds[s.at]; L.doorPick(s, r.counts.indexOf(r.want)); } }
+  else if (k === 'stones') { while (s.at < s.need) L.stonePick(s, s.rows[s.at].indexOf(L.RAINBOW_COLS[s.at][0])); }
+  else if (k === 'bridge') { while (s.at < s.need) L.bridgePick(s, s.planks.findIndex(p => !p.used && p.n === s.gaps[s.at])); }
+  else if (k === 'mix') { while (s.at < s.need) for (const c of L.PAINT_MIX[s.wants[s.at]]) L.mixPick(s, c); }
+  else if (k === 'colorhunt') { while (s.at < s.need) L.huntPick(s, s.things.findIndex(t => t.c === s.asks[s.at])); }
+  else if (k === 'mist') { L.mistWipe(s, 0); L.mistWipe(s, 3); assert.strictEqual(L.mistGuess(s, s.opts.indexOf(s.pic)), 'clear'); return; }
+  else if (k === 'chest') { for (const c of q.clues) L.chestEnter(q, c); return; }
+}
+function trail(id, seed, side) { const q = L.makeQuest(id, seed), kinds = []; for (let g = 0; g < 20; g++) { const st = L.questStage(q); if (st.kind === 'fork') { L.questPickPath(q, side); continue; } kinds.push(st.kind); solveStage(q); if (L.questAdvance(q) === 'done') break; } return { q, kinds: kinds.join() }; }
+
+test('Crystal Caverns and Rainbow Falls: five stops each, all new games, both paths finishable', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    assert.strictEqual(trail('caverns', seed, 'left').kinds, 'pattern,beam,echo,door,chest'); assert.strictEqual(trail('caverns', seed, 'right').kinds, 'pattern,beam,sort,door,chest');
+    assert.strictEqual(trail('falls', seed, 'left').kinds, 'stones,bridge,mix,mist,chest'); assert.strictEqual(trail('falls', seed, 'right').kinds, 'stones,bridge,colorhunt,mist,chest');
+  }
+  for (const id of Object.keys(L.QUESTS)) for (const st of L.QUESTS[id].stages) for (const k of st.paths ? Object.values(st.paths).map(p => p.kind) : [st.kind]) if (k !== 'chest' && k !== 'fork') { assert.ok(!seen.has(k), `${k} used twice`); seen.add(k); }
+});
+
+test('every beam room starts dark, and the light never loops forever', () => {
+  L.BEAM_ROOMS.forEach((room, i) => { const s = { room: i, m: Object.assign({}, room.start) }; assert.ok(!L.beamLit(s), 'room ' + i + ' starts dark'); assert.ok(L.beamTrace(s).side, 'leaves the room');
+    for (const [k, v] of Object.entries(room.fix)) s.m[k] = v; assert.ok(L.beamLit(s), 'room ' + i + ' fix'); });
+  const s = { room: 0, m: Object.assign({}, L.BEAM_ROOMS[0].start) }; assert.strictEqual(L.beamTap(s, '3,1'), 'again', 'only mirrors turn');
+});
+
+test('pattern rows have one right answer among three; door counts differ', () => {
+  for (let seed = 1; seed <= 60; seed++) { const q = L.makeQuest('caverns', seed); for (const r of q.s.rows) { assert.strictEqual(r.seq.length, 5); assert.strictEqual(new Set(r.opts).size, 3); assert.ok(r.opts.includes(r.answer)); }
+    q.i = 3; q.s = null; const d = (() => { const qq = L.makeQuest('caverns', seed); qq.i = 3; L.questAdvance(Object.assign(qq, { i: 2, path: 'left' })); return qq.s; })(); for (const r of d.rounds) { assert.strictEqual(new Set(r.counts).size, 3); assert.ok(r.counts.includes(r.want)); } }
+});
+
+test('mixing: two pots make the color; a wrong pair names what it made', () => {
+  const s = { kind: 'mix', at: 0, need: 3, wants: ['orange', 'green', 'purple'], picks: [] };
+  assert.strictEqual(L.mixPick(s, 'red'), 'more'); assert.strictEqual(L.mixPick(s, 'red'), 'undo'); L.mixPick(s, 'blue'); assert.strictEqual(L.mixPick(s, 'red'), 'wrong'); assert.strictEqual(s.made, 'purple');
+  L.mixPick(s, 'yellow'); assert.strictEqual(L.mixPick(s, 'red'), 'right'); assert.strictEqual(s.at, 1);
+});
+
+test('bridge planks: too short and too long are told apart; a used plank stays used', () => {
+  const s = { kind: 'bridge', at: 0, need: 3, gaps: [2, 3, 1], planks: [1, 2, 3, 2, 1].map(n => ({ n, used: false })) };
+  assert.strictEqual(L.bridgePick(s, 0), 'short'); assert.strictEqual(L.bridgePick(s, 2), 'long'); assert.strictEqual(L.bridgePick(s, 1), 'right'); assert.strictEqual(L.bridgePick(s, 1), 'again');
+});

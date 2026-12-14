@@ -155,15 +155,15 @@ def test_scroll_resets_on_room_change_and_focus_survives_small_updates(make_app)
 
 # ---------- BUG-01 / BUG-03: lifecycle, cooking protection ----------
 def test_leaving_cancels_timers_and_stale_callbacks(make_app):
-    a = mochi(make_app)
+    a = mochi(make_app); a.js("for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; save(); 0")  # (ADV-01: the first places are trails now)
     # pairs: flip two cards, leave before they settle, start another adventure: old callback must not touch it
     visit(a, 'adventures')
-    pairs = a.js("ADVENTURES.find(z => z.puzzle === 'pairs' && adventureOpen(S, z)).id")
+    pairs = a.js("ADVENTURES.find(z => z.puzzle === 'pairs' && !QUESTS[z.id] && adventureOpen(S, z)).id")
     a.page.click(f'[data-adv="{pairs}"]'); a.page.click('[data-card="0"]'); a.page.click('[data-card="1"]')
     a.page.click('.psub .backbtn'); a.page.click(f'[data-adv="{pairs}"]'); a.page.wait_for_timeout(1200)
     assert a.js("M.adv.cards.filter(c => c.done || c.open).length") == 0
     # sequence: leave while the pattern plays; nothing lights up or re-renders later
-    seq = a.js("ADVENTURES.find(z => z.puzzle === 'sequence' && adventureOpen(S, z)).id")
+    seq = a.js("ADVENTURES.find(z => z.puzzle === 'sequence' && !QUESTS[z.id] && adventureOpen(S, z)).id")
     a.page.click('.psub .backbtn'); a.page.click(f'[data-adv="{seq}"]'); a.page.wait_for_timeout(300)
     a.page.click('.psub .backbtn'); sid = a.js('M.sid'); a.page.wait_for_timeout(4500)
     assert a.js('M.view') == 'adventures' and a.js('M.sid') == sid and a.page.locator('.seqbtn').count() == 0

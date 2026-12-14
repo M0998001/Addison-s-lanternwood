@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.3.1 — Crystal Caverns and Rainbow Falls trails (Work Order 02, ADV-01)
+
+- **💎 Crystal Caverns:**
+  1. **Crystal patterns:** what comes next?
+  2. **Light the way:** tap mirrors to bounce a light beam out of three cave rooms.
+  3. **Pick a tunnel:**
+     - **Crystal echoes:** listen to the crystals, then play them back.
+     - **Sort the crystals:** tap them from smallest to biggest.
+  4. **The star doors:** open the door with the right number of stars.
+  5. **The treasure chest.**
+- **🌈 Rainbow Falls:**
+  1. **Rainbow stones:** hop across in rainbow order: red, orange, yellow, green, blue.
+  2. **Fix the bridge:** pick a plank as long as each gap; it says if a plank is too short or too long.
+  3. **Pick a path:**
+     - **Mix the colors:** two paints make orange, green or purple.
+     - **Find the colors:** find something red, blue…
+  4. **Peek through the mist:** blow away clouds and guess who's hiding.
+  5. **The treasure chest.**
+- Every stop is a different game from every other stop, Mushroom Forest included. Mistakes only get a gentle hint. Back to Map works at any time.
+- Same lantern requirements (3 and 5), same first-clear rewards (the Glow Gem and the Aqua fur), given once. Earlier clears still count. Five destinations are still to come.
+
 ## 2.3.0 — Mushroom Forest becomes a real adventure (Work Order 02, ADV-01, first destination)
 
 - **🍄 Mushroom Forest** is now a five-stop trail instead of one find-three puzzle:

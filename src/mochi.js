@@ -232,7 +232,7 @@ HANDLERS.pet = t => {
   if (d.magic) return useMagic(d.magic);
   if (d.photo !== undefined) return showPhoto(+d.photo);
   if (d.plot !== undefined) return gardenTap(+d.plot);
-  if (d.adv) { const a = ADVENTURES.find(z => z.id === d.adv); if (!a || !adventureOpen(S, a)) return; M.adv = startAdventure(a); mochiGo('adv'); speak(a.intro); if (a.puzzle === 'sequence') Timers.later(playSequence, 1500); return; }
+  if (d.adv) { const a = ADVENTURES.find(z => z.id === d.adv); if (!a || !adventureOpen(S, a)) return; M.adv = startAdventure(a); mochiGo('adv'); speak(a.intro); if (a.puzzle === 'sequence' && !QUESTS[a.id]) Timers.later(playSequence, 1500); return; }
   if (d.companion !== undefined) { setCompanion(S, d.companion === 'none' ? null : d.companion); save(); SFX.tap(); return render(); }
   if (M.view === 'adv' && advHandle(d, t)) return;
   if (d.act === 'rename') return modal(`<h3>Name your pet</h3><input type="text" id="pn" maxlength="14" value="${esc(p.name)}" style="width:100%;font-size:24px;text-align:center" aria-label="Pet name"><div class="row center" style="margin-top:14px"><button class="btn" data-m="ok">Save</button></div>`, k => { const v = document.getElementById('pn').value.trim(); if (k === 'ok' && v) { p.name = v; save(); render(); } });
@@ -413,7 +413,7 @@ function startAdventure(a) {
   if (a.puzzle === 'path') { st.stage = 'path'; }
   if (a.puzzle === 'find' || a.puzzle === 'path') { const spots = R.shuffle(Array.from({ length: 15 }, (_, k) => k)); st.items = spots.map((k, j) => ({ e: j < 3 ? a.look : R.pick(a.decoys), x: 30 + (k % 5) * 16, y: 26 + Math.floor(k / 5) * 25, found: false, target: j < 3 })); }
   if (a.puzzle === 'pairs') { st.cards = R.shuffle(a.icons.concat(a.icons)).map(e => ({ e, open: false, done: false })); st.flip = []; }
-  if (a.puzzle === 'sequence') { st.seq = Array.from({ length: a.steps || 3 }, () => R.int(0, a.icons.length - 1)); st.pos = 0; st.showing = true; }
+  if (a.puzzle === 'sequence' && !QUESTS[a.id]) { st.seq = Array.from({ length: a.steps || 3 }, () => R.int(0, a.icons.length - 1)); st.pos = 0; st.showing = true; }
   return st;
 }
 function adventureView(p) {
@@ -427,7 +427,7 @@ function adventureView(p) {
     area = st.items.map((it, k) => it.found ? `<span class="advitem found" style="left:${it.x}%;top:${it.y}%" aria-hidden="true">✨</span>` : `<button class="advitem" data-item="${k}" style="left:${it.x}%;top:${it.y}%" aria-label="${it.target ? 'Hidden ' : ''}${esc(it.e)}">${it.e}</button>`).join(''); }
   else if (a.puzzle === 'pairs') { const left = st.cards.filter(c => !c.done).length / 2; msg = `Find the matching pairs. ${left} to go.`;
     area = `<div class="pairs">${st.cards.map((c, k) => `<button class="pcard ${c.open || c.done ? 'open' : ''}" data-card="${k}" ${c.done ? 'disabled' : ''} aria-label="${c.open || c.done ? esc(c.e) : 'Card ' + (k + 1)}">${c.open || c.done ? c.e : '❔'}</button>`).join('')}</div>`; }
-  else if (a.puzzle === 'sequence') { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
+  else if (a.puzzle === 'sequence' && !QUESTS[a.id]) { msg = st.showing ? 'Watch the pattern…' : `Your turn! Tap ${st.pos + 1} of ${st.seq.length}.`;
     area = `<div class="seqrow">${a.icons.map((e, k) => `<button class="seqbtn" data-seq="${k}" ${st.showing ? 'disabled' : ''} aria-label="Crystal ${k + 1}: ${esc(e)}">${e}<b>${k + 1}</b></button>`).join('')}</div>${st.showing ? '' : '<div class="advchoice"><button class="btn ghost" data-seqshow="1">👀 Show me again</button></div>'}`; }
   const ctl = `<div class="carebox"><p class="caremsg">${esc(msg)}</p>${st.stage === 'done' ? careChips(st.changes) + careTip(st.changes) : ''}${st.stage !== 'play' || a.puzzle === 'sequence' || a.puzzle === 'pairs' ? area : ''}</div>`;
   return `<div class="mlayout advlayout"><div class="mctl">${ctl}</div><div class="mscene"><div class="mroom advscene" id="stage">${bg}<div class="advmochi" aria-hidden="true">${mochiFigure(p, st.stage === 'done' ? 'happy' : 'curious', st.stage === 'done' && !st.reacted ? 'react-jump' : '')}</div>${st.stage === 'play' && (a.puzzle === 'find' || a.puzzle === 'path') ? area : ''}<div class="petsay" id="petsay" aria-live="polite">${esc(msg)}</div></div></div></div>`;
@@ -450,7 +450,7 @@ function advHandle(d, t) {
   if (questHandle(d, t)) return true;
   const st = M.adv, a = ADVENTURES.find(z => z.id === st.id);
   if (d.path) { st.stage = 'play'; render(); speak(d.path === 'left' ? 'Ooh, twisty! Look closely.' : 'So sunny! Look closely.'); return true; }
-  if (d.advagain) { M.adv = startAdventure(a); render(); if (a.puzzle === 'sequence') playSequence(); return true; }
+  if (d.advagain) { M.adv = startAdventure(a); render(); if (a.puzzle === 'sequence' && !QUESTS[a.id]) playSequence(); return true; }
   if (d.item !== undefined) { const it = st.items[+d.item]; if (!it || it.found) return true;
     if (!it.target) { SFX.tap(); mochiSay('Not that one. Keep looking!'); return true; }
     it.found = true; SFX.pop(); if (st.items.every(i => !i.target || i.found)) finishAdventure(); else render(); return true; }

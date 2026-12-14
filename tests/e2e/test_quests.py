@@ -49,3 +49,53 @@ def test_trail_fits(make_app, W, H):
         a.page.locator(sel).first.scroll_into_view_if_needed(); assert in_view(a, sel, W, H), upto
         assert a.js('document.documentElement.scrollWidth <= innerWidth + 1'), upto
     assert a.errors == []
+
+
+LIT = "for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; save(); 0"
+@pytest.mark.parametrize('qid,side,kinds,reward', [
+    ('caverns', 'left', 'pattern,beam,echo,door,chest', "S.pet.relics.includes('gem')"),
+    ('caverns', 'right', 'pattern,beam,sort,door,chest', "S.pet.relics.includes('gem')"),
+    ('falls', 'left', 'stones,bridge,mix,mist,chest', "S.owned.colors.includes('aqua')"),
+    ('falls', 'right', 'stones,bridge,colorhunt,mist,chest', "S.owned.colors.includes('aqua')")])
+def test_caverns_and_falls_trails(make_app, qid, side, kinds, reward):
+    a = mochi(make_app); a.js(LIT); xp = a.js('S.pet.xp')
+    visit(a, 'adventures'); a.page.click(f'[data-adv="{qid}"]'); assert a.page.locator('.qnode').count() == 5
+    seen = []
+    for _ in range(300):
+        if a.js("M.adv.stage") != 'quest': break
+        k = a.js('questStage(M.adv.q).kind')
+        if k != 'fork' and (not seen or seen[-1] != k): seen.append(k)
+        play_quest(a, side, steps=1)
+    play_quest(a, side)
+    assert ','.join(x for x in seen if x != 'fork') == kinds
+    gain = a.js('S.pet.xp') - xp; assert a.js('M.adv.stage') == 'done' and a.js(reward) and gain > 0
+    a.page.click('[data-advagain="1"]'); play_quest(a, side)
+    assert a.js('S.pet.xp') - xp == gain and a.errors == []
+
+def test_mistakes_are_gentle(make_app):
+    a = mochi(make_app); a.js(LIT); visit(a, 'adventures'); a.page.click('[data-adv="falls"]')
+    wrong = a.js("M.adv.q.s.rows[0].findIndex(c => c !== 'red')"); a.page.click(f'[data-qstone="{wrong}"]')
+    assert 'Remember the rainbow' in a.page.inner_text('#qmsg') and a.js('M.adv.q.s.at') == 0
+    play_quest(a, upto='bridge'); gap = a.js('M.adv.q.s.gaps[0]')
+    other = a.js(f"M.adv.q.s.planks.findIndex(p => p.n !== {gap})"); a.page.click(f'[data-qplank="{other}"]')
+    assert ('Too short' in a.page.inner_text('#qmsg') or 'Too long' in a.page.inner_text('#qmsg')) and a.js('M.adv.q.s.at') == 0
+    play_quest(a, 'left', upto='mist'); a.page.click('[data-qfog="0"]'); a.page.click('[data-qfog="1"]')
+    bad = a.js("M.adv.q.s.opts.findIndex(o => o !== M.adv.q.s.pic)"); a.page.click(f'[data-qguess="{bad}"]')
+    assert 'Not quite' in a.page.inner_text('#qmsg') and a.js('M.adv.stage') == 'quest' and a.errors == []
+
+@pytest.mark.parametrize('W,H', SIZES)
+def test_new_trails_fit(make_app, W, H):
+    a = mochi(make_app, viewport={'width': W, 'height': H}); a.js(LIT)
+    for qid, side, stops in [('caverns', 'left', {'pattern': '[data-qpick]', 'beam': '[data-qmirror]', 'echo': '[data-qecho="3"]', 'door': '[data-qdoor="2"]'}),
+                             ('caverns', 'right', {'sort': '[data-qsort="0"]'}),
+                             ('falls', 'left', {'stones': '[data-qstone="2"]', 'bridge': '[data-qplank="4"]', 'mix': '[data-qpaint="blue"]', 'mist': '[data-qfog="5"]'}),
+                             ('falls', 'right', {'colorhunt': '[data-qhunt="5"]'})]:
+        visit(a, 'adventures'); a.page.click(f'[data-adv="{qid}"]')
+        for k, sel in stops.items():
+            play_quest(a, side, upto=k); a.js("window.scrollTo(0, 0)")
+            a.page.locator(sel).first.scroll_into_view_if_needed(); assert in_view(a, sel, W, H), (qid, k)
+            assert a.js('document.documentElement.scrollWidth <= innerWidth + 1'), (qid, k)
+            for b in a.js(f"[...document.querySelectorAll('{sel.split('=')[0]}]')].map(e => {{ const r = e.getBoundingClientRect(); return [r.width, r.height]; }})" if '=' in sel else "[]"):
+                assert b[0] >= 40 and b[1] >= 40, (qid, k, b)
+        a.page.click('.psub .backbtn')
+    assert a.errors == []

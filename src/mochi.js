@@ -287,6 +287,7 @@ AFTER.pet = () => {
   showUpdateBanner(); // hidden while an activity runs, back once it ends
   const st = $('#stage'); if (!st) return;
   if (toyAct()) afterToyRender(); else stopToy();
+  afterQuestRender();
   afterKitchenRender();
   st.classList.toggle('swipe', !!(M.act && (M.act.kind === 'wash' || M.act.kind === 'brush')));
   // Drag the chosen food onto Mochi to feed.
@@ -407,6 +408,7 @@ function adventuresView(p) {
     return `<button class="card treat advcard ${open ? '' : 'locked'}" ${open ? `data-adv="${a.id}"` : 'disabled'} aria-label="${esc(a.name)}${open ? (done ? ', explored. Play again' : ', ready to explore') : `, light ${a.need} lanterns to open`}">${a.bg && ART_FILES.concat(MOCHI_FILES).includes(a.bg) ? `<img class="advbg" src="art/${a.bg}.${a.bg.startsWith('mochi/') ? 'svg' : 'webp'}" alt="" decoding="async">` : ''}<span class="te">${open ? a.e : '🔒'}</span>${esc(a.name)}<small>${open ? (done ? 'Explored ✓ · Play again' : 'New! Tap to explore') : `🏮 ${a.need} lanterns`}</small></button>`; }).join('')}</div>`;
 }
 function startAdventure(a) {
+  if (QUESTS[a.id]) return { id: a.id, stage: 'quest', q: makeQuest(a.id, (Date.now() % 99991) + 1) }; // ADV-01: a multi-stage trail
   const st = { id: a.id, stage: 'play', tries: 0 };
   if (a.puzzle === 'path') { st.stage = 'path'; }
   if (a.puzzle === 'find' || a.puzzle === 'path') { const spots = R.shuffle(Array.from({ length: 15 }, (_, k) => k)); st.items = spots.map((k, j) => ({ e: j < 3 ? a.look : R.pick(a.decoys), x: 30 + (k % 5) * 16, y: 26 + Math.floor(k / 5) * 25, found: false, target: j < 3 })); }
@@ -416,6 +418,7 @@ function startAdventure(a) {
 }
 function adventureView(p) {
   const a = ADVENTURES.find(z => z.id === M.adv.id), st = M.adv;
+  if (st.q && st.stage === 'quest') return questView(p, a, st);
   const bg = a.bg ? `<img class="mbg" src="art/${a.bg}.${a.bg.startsWith('mochi/') ? 'svg' : 'webp'}" alt="" decoding="async">` : '';
   let area = '', msg = a.intro;
   if (st.stage === 'path') { msg = 'Which way should we go?'; area = `<div class="advchoice"><button class="btn" data-path="left">⬅️ The twisty path</button><button class="btn" data-path="right">The sunny path ➡️</button></div>`; }
@@ -444,6 +447,7 @@ function finishAdventure() {
   if (r.first) burst(r.reward.e);
 }
 function advHandle(d, t) {
+  if (questHandle(d, t)) return true;
   const st = M.adv, a = ADVENTURES.find(z => z.id === st.id);
   if (d.path) { st.stage = 'play'; render(); speak(d.path === 'left' ? 'Ooh, twisty! Look closely.' : 'So sunny! Look closely.'); return true; }
   if (d.advagain) { M.adv = startAdventure(a); render(); if (a.puzzle === 'sequence') playSequence(); return true; }

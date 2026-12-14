@@ -849,3 +849,32 @@ button.rslot.target{outline:4px solid var(--amber,#f4b740);animation:cglow 1.6s 
 .outfit .row{flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.wtabs,.bslots{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.wtabs .tab,.bslots .tab{flex:none}}
 @media (max-height:500px){.wscroll .formcard{padding:4px}.wscroll .formmini{width:56px;height:56px}.wtop{margin-bottom:2px}.wtop .btn{min-height:40px;padding:4px 12px}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:4px}.wtabs .tab{flex:none;min-height:40px}}
+/* ---- ADV-01: multi-stage adventures ---- */
+.qmap{list-style:none;display:flex;gap:4px;padding:0;margin:0 0 6px;justify-content:space-between;counter-reset:q}
+.qnode{flex:1;display:grid;justify-items:center;gap:2px;position:relative;opacity:.6}.qnode.now,.qnode.done{opacity:1}
+.qnode .qe{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#efe2c8}
+.qnode.now .qe{background:var(--amber);box-shadow:0 0 0 3px #fff}.qnode.done .qe{background:#dff3d8}
+.qnode small{font-size:11px;text-align:center;line-height:1.1;font-weight:700}
+.qnode:not(:last-child)::after{content:'';position:absolute;top:20px;left:calc(50% + 22px);right:calc(-50% + 22px);border-top:3px dotted #b9a27c}
+.qscene .advmochi{z-index:2}.qlayer{position:absolute;inset:0;z-index:3}
+.qitem{position:absolute;transform:translate(-50%,-50%);font-size:max(30px,7cqw);min-width:52px;min-height:52px;background:rgba(255,255,255,.25);border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
+.qitem.got{background:none;pointer-events:none}
+.qwater{position:absolute;left:0;right:0;top:40%;height:30%;background:repeating-linear-gradient(170deg,#8fd0f0 0 14px,#a8dcf5 14px 28px);opacity:.85;border-radius:8px}
+.qspot{position:absolute;left:50%;top:55%;width:22%;height:24%;transform:translate(-50%,-50%);border:4px dashed rgba(255,255,255,.95);border-radius:16px}
+.qraft{position:absolute;top:55%;transform:translate(-50%,-50%);font-size:max(40px,10cqw);pointer-events:none}
+.qhops{position:absolute;right:3%;top:4%;font-size:26px;background:rgba(255,255,255,.75);border-radius:12px;padding:0 6px;min-height:32px}
+.qsign{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);font-size:max(40px,10cqw)}
+.qpathl,.qpathr{position:absolute;top:58%;font-size:max(28px,7cqw)}.qpathl{left:10%}.qpathr{right:10%}
+.qleaves{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:max(32px,8cqw);background:rgba(255,255,255,.55);border-radius:20px;padding:2px 12px}
+.qhog{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-size:max(28px,6cqw);background:rgba(255,255,255,.75);border-radius:16px;padding:0 10px;white-space:nowrap}
+.qbush{position:absolute;transform:translate(-50%,-50%);font-size:max(44px,11cqw);background:none;border:0;cursor:pointer;padding:0;min-width:56px;min-height:56px}
+.qbush.shaken{opacity:.6}.qbush i{position:absolute;right:0;top:0;font-size:.5em;font-style:normal}
+.qdark{position:absolute;inset:0;background:#141428;cursor:crosshair;touch-action:none}
+.qlight{position:absolute;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,236,160,.55),rgba(255,236,160,.15) 55%,transparent 70%);pointer-events:none}
+.qgem{position:absolute;transform:translate(-50%,-50%);font-size:max(30px,7cqw);opacity:0;pointer-events:none}.qgem.got{opacity:1;filter:drop-shadow(0 0 10px #9ff)}
+.q-cave .advmochi{opacity:.35}
+.qchest{position:absolute;left:62%;top:55%;transform:translate(-50%,-50%);font-size:max(60px,15cqw)}
+.qslots{display:flex;gap:6px;justify-content:center;margin:4px 0}.qslot{width:46px;height:46px;border-radius:12px;background:#fff;border:3px dashed #c9a96b;display:grid;place-items:center;font-size:26px}
+.qkeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:330px;margin:6px auto}.qkey{min-height:52px;font-size:28px;border-radius:14px;background:#fff8ee;box-shadow:var(--shadow);cursor:pointer}
+.btn.big{font-size:24px;min-height:64px;padding:10px 28px}
+@media (max-height:500px){.qnode small{display:none}.qnode .qe{width:32px;height:32px;font-size:18px}.qkey{min-height:44px;font-size:22px}}

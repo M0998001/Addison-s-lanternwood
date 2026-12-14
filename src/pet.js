@@ -258,7 +258,7 @@ function setCompanion(state, id) { if (id === null) { state.pet.companion = null
 // Adventures unlock by lanterns lit (levels passed). Each has an untimed puzzle with no lesson questions,
 // a fixed first-clear find and +30 friendship XP once; replaying is free play.
 const ADVENTURES = [
-  { id: 'mushroom', name: 'Mushroom Forest', e: '🍄', need: 1, bg: 'region_reading', puzzle: 'find', look: '🍄', decoys: ['🌿', '🍂', '🪨', '🌱', '🌳'], reward: { kind: 'furniture', id: 'mushlamp' }, intro: 'Mushrooms are hiding! Can you find 3?' },
+  { id: 'mushroom', name: 'Mushroom Forest', e: '🍄', need: 1, bg: 'region_reading', puzzle: 'find', look: '🍄', decoys: ['🌿', '🍂', '🪨', '🌱', '🌳'], reward: { kind: 'furniture', id: 'mushlamp' }, intro: 'A trail through the Mushroom Forest! Five stops, and a treasure at the end.' },
   { id: 'caverns', name: 'Crystal Caverns', e: '💎', need: 3, bg: 'region_math', puzzle: 'sequence', icons: ['🔷', '🔶', '💜', '💚'], reward: { kind: 'relic', id: 'gem' }, intro: 'The crystals glow in a pattern. Tap them in the same order!' },
   { id: 'falls', name: 'Rainbow Falls', e: '🌈', need: 5, bg: 'region_art', puzzle: 'pairs', icons: ['🌈', '🐠', '🌺'], reward: { kind: 'color', id: 'aqua' }, intro: 'Find the matching pairs by the waterfall.' },
   { id: 'meadow', name: 'Butterfly Meadow', e: '🦋', need: 8, bg: 'region_health', puzzle: 'find', look: '🦋', decoys: ['🌼', '🌸', '🌿', '🐝', '🍀'], reward: { kind: 'acc', id: 'petalaura' }, intro: 'Butterflies are playing hide-and-seek. Find 3!' },

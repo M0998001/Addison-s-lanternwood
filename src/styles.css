@@ -902,3 +902,33 @@ button.rslot.target{outline:4px solid var(--amber,#f4b740);animation:cglow 1.6s 
 .qfog{position:absolute;left:58%;top:52%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:min(62%,320px);aspect-ratio:3/2;overflow:hidden;border-radius:30px}
 .qcloud{font-size:max(36px,8cqw);background:#f2f5ff;border:0;border-radius:0;cursor:pointer;min-width:44px;min-height:44px}.qfog span{display:block}
 .q-pattern .advmochi,.q-beam .advmochi,.q-sort .advmochi,.q-echo .advmochi,.q-door .advmochi,.q-bridge .advmochi,.q-mist .advmochi{opacity:.5}
+/* ADV-01: Butterfly Meadow and Moonlight Lake */
+.qflow{position:absolute;transform:translate(-50%,-50%);font-size:max(30px,7cqw);pointer-events:none}
+.qbf{position:absolute;transform:translate(-50%,-50%);font-size:max(36px,8cqw);background:none;border:0;padding:0;min-width:52px;min-height:52px;cursor:pointer;transition:transform .2s}
+.qbf.resting{transform:translate(-50%,-50%) scale(1.15);filter:drop-shadow(0 0 8px #fff)}
+.qbf.bf-blue,.qloose .bf-blue{background:radial-gradient(circle,#5aa8ff 0 42%,transparent 68%)}.qbf.bf-yellow{background:radial-gradient(circle,#ffd23f 0 42%,transparent 68%)}.qbf.bf-pink{background:radial-gradient(circle,#ff8fc8 0 42%,transparent 68%)}.qbf.bf-green{background:radial-gradient(circle,#6fd37a 0 42%,transparent 68%)}
+.qcol .qbf.bf-blue{background:radial-gradient(circle,#5aa8ff 0 42%,rgba(255,255,255,.6) 68%)}.qcol .qbf.bf-yellow{background:radial-gradient(circle,#ffd23f 0 42%,rgba(255,255,255,.6) 68%)}.qcol .qbf.bf-pink{background:radial-gradient(circle,#ff8fc8 0 42%,rgba(255,255,255,.6) 68%)}.qcol .qbf.bf-green{background:radial-gradient(circle,#6fd37a 0 42%,rgba(255,255,255,.6) 68%)}
+.qcards{position:absolute;left:58%;top:52%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(66%,360px)}
+.qcards .pcard{aspect-ratio:1;min-height:48px;font-size:max(26px,5cqw)}
+.qbedwant{position:absolute;left:58%;top:18%;transform:translateX(-50%);background:rgba(255,255,255,.85);border-radius:14px;padding:4px 12px;font-size:max(26px,5.5cqw)}
+.qbed{position:absolute;left:58%;top:62%;transform:translate(-50%,-50%);display:flex;gap:8px}.qslot2{width:max(58px,12cqw);height:max(58px,12cqw);font-size:max(30px,7cqw);border-radius:14px;background:#a87b4f;border:3px solid #fff;cursor:pointer}
+.qcol{position:absolute;top:50%;transform:translateY(-50%);display:grid;gap:8px}.qcol.l{left:30%}.qcol.r{left:72%}.qcol .qbf{position:relative;transform:none;background:rgba(255,255,255,.6);border-radius:16px}
+.qcol .qbf.sel{outline:4px solid var(--amber)}.qbf.shadow{filter:brightness(0) opacity(.75)}.qbf.shadow.lit{filter:none}.qbf.placed{opacity:.35}
+.qcol .sh-blue{font-size:max(36px,8cqw)}.qcol .sh-yellow{font-size:max(28px,6cqw)}.qcol .sh-pink{font-size:max(44px,10cqw)}.qcol .sh-green{font-size:max(32px,7cqw)}
+.qcol .bf-yellow{font-size:max(28px,6cqw)}.qcol .bf-pink{font-size:max(44px,10cqw)}.qcol .bf-green{font-size:max(32px,7cqw)}
+.qalbum{position:absolute;left:58%;top:30%;transform:translate(-50%,-50%);display:flex;gap:8px}.qpage{min-width:80px;min-height:70px;border-radius:14px;border:5px solid #ccc;font-size:28px;cursor:pointer;display:grid;justify-items:center}
+.qpage span{font-size:16px}.qpage.bf-blue{border-color:#5aa8ff;background:#dcecff}.qpage.bf-yellow{border-color:#ffd23f;background:#fff5cc}.qpage.bf-pink{border-color:#ff8fc8;background:#ffe3f1}.qpage.bf-green{border-color:#6fd37a;background:#e2f7e4}
+.qloose{position:absolute;left:58%;top:72%;transform:translate(-50%,-50%);display:flex;gap:6px}.qloose .qbf{position:relative;transform:none}.qloose .qbf.sel{outline:4px solid var(--amber);border-radius:50%}
+.qlake{position:absolute;left:0;right:0;top:40%;bottom:0;background:linear-gradient(#3d6fb0cc,#1f3f73ee)}.qlake.full{top:0;background:linear-gradient(#5584c4cc,#24467ccc)}
+.qfish{position:absolute;transform:translate(-50%,-50%);font-size:max(28px,6cqw);pointer-events:none}
+.qline{position:absolute;left:50%;top:10%;width:2px;background:#fff}.qbob{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;transition:top .15s}.qbob.dip{top:44%}
+.qpad{position:absolute;transform:translate(-50%,-50%);font-size:max(40px,9cqw);background:none;border:0;cursor:pointer;min-width:56px;min-height:56px;padding:0}
+.qpad b{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:18px;color:#fff;text-shadow:0 1px 3px #000}.qpad.done{opacity:.5}.qpad i{position:absolute;right:-8px;top:-10px;font-size:26px;font-style:normal}
+.qsky{position:absolute;left:58%;top:6%;transform:translateX(-50%);background:#1b1f4a;border-radius:12px;padding:6px}
+.sgrid{display:grid;grid-template-columns:repeat(3,18px);gap:4px}.sgrid i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.08)}.sgrid i.on{background:#ffe680;box-shadow:0 0 8px #ffe680}
+.qrefl{background:#24467c;border-radius:12px;padding:8px;border:3px solid #fff;cursor:pointer}
+.qlane{position:absolute;top:0;bottom:0;width:33.3%;background:transparent;border:0;border-right:2px dashed rgba(255,255,255,.3);cursor:pointer}
+.qboat{position:absolute;top:86%;transform:translate(-50%,-50%);font-size:max(40px,9cqw);pointer-events:none;transition:left .2s}
+.qrock{position:absolute;transform:translate(-50%,-50%);font-size:max(32px,7cqw);pointer-events:none}
+.qitem.seen{opacity:.5}
+.q-lily .advmochi,.q-boat .advmochi,.q-reflect .advmochi,.q-match .advmochi,.q-album .advmochi,.q-shadow .advmochi,.q-flowerbed .advmochi{opacity:.4}

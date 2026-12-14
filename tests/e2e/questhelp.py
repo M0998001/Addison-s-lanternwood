@@ -47,6 +47,38 @@ def play_quest(a, side='left', upto=None, steps=400):
         elif k == 'mist':
             if a.js("M.adv.q.s.cleared < 2"): a.page.click('[data-qfog]')
             else: a.page.click(f'[data-qguess="{a.js("M.adv.q.s.opts.indexOf(M.adv.q.s.pic)")}"]')
+        elif k == 'flutter':
+            for _ in range(400):
+                if a.js("M.adv.q.cleared"): break
+                i = a.js("M.adv.q.s.bf.findIndex(b => !b.done && flutterPos(b, M.adv.q.s.t || 0).resting)")
+                if i >= 0: a.page.dispatch_event(f'[data-qbf="{i}"]', 'click')
+                a.page.wait_for_timeout(40)
+        elif k == 'match':
+            pair = a.js("(() => { const c = M.adv.q.s.cards; for (let i = 0; i < c.length; i++) if (!c[i].done) for (let j = i + 1; j < c.length; j++) if (!c[j].done && c[j].e === c[i].e) return [i, j]; })()")
+            a.page.click(f'[data-qcard="{pair[0]}"]'); a.page.click(f'[data-qcard="{pair[1]}"]')
+        elif k == 'flowerbed':
+            for f in a.js("M.adv.q.s.want[M.adv.q.s.round]"): a.page.click(f'[data-qflower="{f}"]')
+        elif k == 'shadow':
+            kk = a.js("M.adv.q.s.kinds.find(k => !M.adv.q.s.done.includes(k))"); a.page.click(f'[data-qshb="{kk}"]'); a.page.click(f'[data-qshs="{kk}"]')
+        elif k == 'album':
+            i = a.js("M.adv.q.s.loose.findIndex(b => !b.done)"); a.page.click(f'[data-qloose="{i}"]'); a.page.click(f'[data-qpage="{a.js(f"M.adv.q.s.loose[{i}].k")}"]')
+        elif k == 'fishing':
+            if not a.js("M.adv.q.s.cast"): a.page.click(f'[data-qdepth="{a.js("M.adv.q.s.got % 3")}"]')
+            for _ in range(800):
+                if a.js("fishNibble(M.adv.q.s, M.adv.q.s.t || 0)"): a.page.click('[data-qact="reel"]'); break
+                a.page.wait_for_timeout(20)
+        elif k == 'lily':
+            a.page.click(f'[data-qlily="{a.js("M.adv.q.s.pads.findIndex(p => p.n === M.adv.q.s.at + 1)")}"]')
+        elif k == 'reflect':
+            a.page.click(f'[data-qrefl="{a.js("(r => r.opts.findIndex(o => o.join() === r.right.join()))(M.adv.q.s.rounds[M.adv.q.s.at])")}"]')
+        elif k == 'boat':
+            for _ in range(2000):
+                if a.js("M.adv.q.cleared"): break
+                lane = a.js("(s => { const n = s.rocks.filter(r => !r.done).sort((x, y) => x.at - y.at)[0]; return n && n.lane === s.lane ? (s.lane + 1) % 3 : -1; })(M.adv.q.s)")
+                if lane >= 0: a.page.click(f'[data-qlane="{lane}"]')
+                a.page.wait_for_timeout(40)
+        elif k == 'discover':
+            a.page.click(f'[data-qfind="{a.js("M.adv.q.s.things.findIndex(t => !t.seen)")}"]')
         elif k == 'chest':
             for c in a.js("M.adv.q.clues"): a.page.click(f'[data-qsym="{c}"]')
     if steps < 400: return

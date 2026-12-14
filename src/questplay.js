@@ -20,6 +20,12 @@ function questMsg(q) {
     door: () => s.rounds[s.at] ? `Open the door with ${s.rounds[s.at].want} stars! (${s.at} of ${s.need})` : '',
     stones: () => `Hop across on the rainbow! Tap the ${RAINBOW_COLS[Math.min(s.at, 4)][2]} stone. (${s.at} of ${s.need})`, bridge: () => `Fix the bridge! Pick a plank as long as the gap. (${s.at} of ${s.need})`,
     mix: () => s.wants[s.at] ? `Mix two paints to make ${s.wants[s.at]}! (${s.at} of ${s.need})` : '', colorhunt: () => s.asks[s.at] ? `Find something ${s.asks[s.at]}! (${s.at} of ${s.need})` : '',
+    flutter: () => `Butterflies rest on flowers for a moment. Tap one while it rests! (${s.got} of ${s.need})`, match: () => `Find the flower pairs! (${s.pairs} of ${s.need})`,
+    flowerbed: () => `Plant the flowers to look like the picture! (${s.round} of ${s.need})`, shadow: () => s.pick ? 'Now tap its shadow!' : `Tap a butterfly, then its shadow. (${s.done.length} of ${s.need})`,
+    album: () => s.pick !== null ? 'Which page does it go on?' : `Put each butterfly on its own page in the album. (${s.done} of ${s.need})`,
+    fishing: () => s.cast ? 'Wait for the bobber to dip… then Reel!' : `Pick where to fish: near the top, the middle or deep down. (${s.got} of ${s.need})`,
+    lily: () => `Hop on the lily pads in number order: 1, 2, 3… (${s.at} of ${s.need})`, reflect: () => `The stars shine in the lake upside down! Which picture is the reflection? (${s.at} of ${s.need})`,
+    boat: () => `Steer the paper boat around the rocks! (${s.passed} of ${s.need})`, discover: () => `Tap the water friends to learn about them! (${s.seen} of ${s.need})`,
     mist: () => s.cleared < 2 ? 'Something is hiding in the mist! Tap the clouds to blow them away.' : 'What is hiding in the mist? Tap a picture when you know!' };
   return (M2[st.kind] || (() => ''))();
 }
@@ -33,6 +39,11 @@ function questControls(q) {
   if (st.kind === 'echo') return `<div class="row center"><button class="btn ghost" data-qact="listen">👂 Listen</button></div>`;
   if (st.kind === 'mix') { const w = s.wants[s.at]; return `<div class="qopts">${['red', 'yellow', 'blue'].map(c => `<button class="qpaint p-${c} ${s.picks.includes(c) ? 'sel' : ''}" data-qpaint="${c}" aria-pressed="${s.picks.includes(c)}" aria-label="${c} paint">🎨<small>${c}</small></button>`).join('')}</div>${w ? `<p class="center small">Make <span class="qswatch p-${w}"></span> ${w}</p>` : ''}`; }
   if (st.kind === 'mist' && s.cleared >= 2) return `<div class="qopts">${s.opts.map((o, i) => `<button class="qkey big" data-qguess="${i}" aria-label="${o[1]}">${o[0]}</button>`).join('')}</div>`;
+  if (st.kind === 'flowerbed') return `<div class="qopts">${MATCH_FLOWERS.slice(0, 4).map(f => `<button class="qkey big" data-qflower="${f}" aria-label="${f}">${f}</button>`).join('')}</div>`;
+  if (st.kind === 'fishing') return s.cast ? '<div class="row center"><button class="btn big" data-qact="reel">🎣 Reel!</button><button class="btn ghost" data-qact="uncast">↩️ Fish somewhere else</button></div>'
+    : `<div class="qopts">${['Near the top', 'Middle', 'Deep down'].map((n, d) => `<button class="btn" data-qdepth="${d}">${['🌊', '🐟', '🐚'][d]} ${n}</button>`).join('')}</div>`;
+  if (st.kind === 'reflect') { const r = s.rounds[Math.min(s.at, s.need - 1)]; return `<div class="qopts">${r.opts.map((o, i) => `<button class="qrefl" data-qrefl="${i}" aria-label="Reflection picture ${i + 1}">${starGrid(o)}</button>`).join('')}</div>`; }
+  if (st.kind === 'boat') return '<div class="row center"><button class="btn big" data-qact="left" aria-label="Steer left">⬅️</button><button class="btn big" data-qact="right" aria-label="Steer right">➡️</button></div>';
   if (st.kind === 'bridge') return `<div class="qplanks" role="group" aria-label="Planks">${s.planks.map((p, k) => `<button class="qplank n${p.n}" data-qplank="${k}" ${p.used ? 'disabled' : ''} aria-label="Plank ${p.n} long${p.used ? ', used' : ''}">${'🪵'.repeat(p.n)}</button>`).join('')}</div>`;
   if (st.kind === 'chest') return `<div class="qslots" aria-label="Your code">${q.clues.map((_, k) => `<span class="qslot">${s.entry[k] || ''}</span>`).join('')}</div><div class="qkeys">${QUEST_CLUES.map(c => `<button class="qkey" data-qsym="${c}" aria-label="Sticker ${c}">${c}</button>`).join('')}<button class="qkey" data-qact="back" aria-label="Take one back">⌫</button></div>`;
   return '';
@@ -60,6 +71,16 @@ function questScene(q) {
   if (st.kind === 'bridge') return `<div class="qwater falls" aria-hidden="true"></div><div class="qbridge" aria-label="Bridge">${s.gaps.map((n, k) => `<span class="qgap n${n} ${k < s.at ? 'fixed' : k === s.at ? 'now' : ''}" aria-label="Gap ${n} long${k < s.at ? ', fixed' : ''}">${k < s.at ? '🪵'.repeat(n) : '·'.repeat(n)}</span>`).join('<span class="qplankok">🪵</span>')}</div>`;
   if (st.kind === 'mix') return `<div class="qpot ${s.made ? 'p-' + s.made : ''}" aria-hidden="true">🫙</div>`;
   if (st.kind === 'colorhunt') return s.things.map((t, k) => t.done ? `<span class="qitem got" style="left:${t.x}%;top:${t.y}%" aria-hidden="true">✨</span>` : `<button class="qitem" data-qhunt="${k}" style="left:${t.x}%;top:${t.y}%" aria-label="Something ${t.c}">${COLOR_THINGS[t.c]}</button>`).join('');
+  if (st.kind === 'flutter') return MATCH_FLOWERS.slice(0, 5).map((f, k) => `<span class="qflow" style="left:${12 + k * 19}%;top:${k % 2 ? 78 : 64}%" aria-hidden="true">${f}</span>`).join('') + s.bf.map((b, k) => { const p = flutterPos(b, s.t || 0); return b.done ? '' : `<button class="qbf bf-${b.kind} ${p.resting ? 'resting' : ''}" id="qbf${k}" data-qbf="${k}" style="left:${p.x}%;top:${p.y}%" aria-label="${b.kind} butterfly">🦋</button>`; }).join('') + `<div class="qhops" aria-hidden="true">${'🦋'.repeat(s.got)}</div>`;
+  if (st.kind === 'match') return `<div class="qcards">${s.cards.map((c, k) => `<button class="pcard ${c.open || c.done ? 'open' : ''}" data-qcard="${k}" ${c.done ? 'disabled' : ''} aria-label="${c.open || c.done ? c.e : 'Card ' + (k + 1)}">${c.open || c.done ? c.e : '🍃'}</button>`).join('')}</div>`;
+  if (st.kind === 'flowerbed') { const want = s.want[Math.min(s.round, s.need - 1)]; return `<div class="qbedwant" aria-label="The picture: ${want.join(' ')}">🖼️ ${want.join('')}</div><div class="qbed">${s.bed.map((f, i) => `<button class="qslot2" data-qbed="${i}" aria-label="Flower spot ${i + 1}${f ? ': ' + f + ', tap to take it out' : ''}">${f || '🟫'}</button>`).join('')}</div>`; }
+  if (st.kind === 'shadow') return `<div class="qcol l">${s.kinds.map(k => `<button class="qbf bf-${k} ${s.pick === k ? 'sel' : ''} ${s.done.includes(k) ? 'placed' : ''}" data-qshb="${k}" ${s.done.includes(k) ? 'disabled' : ''} aria-label="${k} butterfly">🦋</button>`).join('')}</div><div class="qcol r">${s.shadows.map(k => `<button class="qbf shadow sh-${k} ${s.done.includes(k) ? 'lit' : ''}" data-qshs="${k}" aria-label="A shadow">🦋</button>`).join('')}</div>`;
+  if (st.kind === 'album') return `<div class="qalbum">${s.pages.map(pg => `<button class="qpage bf-${pg}" data-qpage="${pg}" aria-label="${pg} page">📒<span>${s.loose.filter(b => b.done && b.k === pg).map(() => '🦋').join('')}</span></button>`).join('')}</div><div class="qloose">${s.loose.map((b, i) => b.done ? '' : `<button class="qbf bf-${b.k} ${s.pick === i ? 'sel' : ''}" data-qloose="${i}" aria-label="${b.k} butterfly">🦋</button>`).join('')}</div>`;
+  if (st.kind === 'fishing') return `<div class="qlake" aria-hidden="true"></div>${s.fish.map((f, k) => `<span class="qfish" id="qfish${k}" style="left:${fishX(f, s.t || 0)}%;top:${48 + f.d * 16}%" aria-hidden="true">🐟</span>`).join('')}${s.cast ? `<span class="qline" style="height:${40 + s.depth * 16}%" aria-hidden="true"></span><span class="qbob" id="qbob" aria-hidden="true">🔴</span>` : ''}<div class="qhops" aria-hidden="true">${'🐟'.repeat(s.got)}</div>`;
+  if (st.kind === 'lily') return `<div class="qlake full" aria-hidden="true"></div>${s.pads.map((p, k) => `<button class="qpad ${p.n && p.n <= s.at ? 'done' : ''}" data-qlily="${k}" style="left:${p.x}%;top:${p.y}%" aria-label="Lily pad ${p.n || p.n2}">🪷<b>${p.n || p.n2}</b>${p.n === s.at ? '<i>🐸</i>' : ''}</button>`).join('')}`;
+  if (st.kind === 'reflect') { const r = s.rounds[Math.min(s.at, s.need - 1)]; return `<div class="qsky" aria-label="Stars in the sky">${starGrid(r.sky)}</div><div class="qlake" aria-hidden="true"></div>`; }
+  if (st.kind === 'boat') return `<div class="qlake full" aria-hidden="true"></div>${[0, 1, 2].map(l => `<button class="qlane" data-qlane="${l}" style="left:${l * 33.3}%" aria-label="Lane ${l + 1}"></button>`).join('')}<div id="qrocks"></div><span class="qboat" id="qboat" style="left:${16.6 + s.lane * 33.3}%" aria-hidden="true">⛵</span><div class="qhops" aria-hidden="true">${s.passed} / ${s.need}</div>`;
+  if (st.kind === 'discover') return `<div class="qlake full" aria-hidden="true"></div>${s.things.map((t, k) => `<button class="qitem ${t.seen ? 'seen' : ''}" data-qfind="${k}" style="left:${t.x}%;top:${t.y}%" aria-label="${t.seen ? 'Seen' : 'A water friend'}">${t.e}</button>`).join('')}`;
   if (st.kind === 'mist') return `<span class="qmistpic" aria-hidden="true">${s.pic[0]}</span><div class="qfog">${s.fog.map((f, k) => f ? `<button class="qcloud" data-qfog="${k}" aria-label="Cloud, tap to blow it away">☁️</button>` : '<span></span>').join('')}</div>`;
   return '';
 }
@@ -106,6 +127,22 @@ function questHandle(d, t) {
   if (d.qplank !== undefined && kind === 'bridge') return say(bridgePick(s, +d.qplank), ['right'], { right: 'It fits!', short: 'Too short! Try a longer plank.', long: 'Too long! Try a shorter plank.' });
   if (d.qpaint && kind === 'mix') { const r = mixPick(s, d.qpaint); return say(r, ['right', 'more'], { right: `You made ${s.made}!`, wrong: `That makes ${s.made}! Try a different pair.` }); }
   if (d.qhunt !== undefined && kind === 'colorhunt') return say(huntPick(s, +d.qhunt), ['right'], { right: 'You found it!', wrong: `That's not ${s.asks[s.at]}. Look again!` });
+  if (d.qbf !== undefined && kind === 'flutter') return say(flutterTap(s, +d.qbf, s.t || 0), ['caught'], { caught: 'Got one! So gently.', flying: 'Too fast! Wait until it rests on a flower.' });
+  if (d.qcard !== undefined && kind === 'match') { const r = matchFlip(s, +d.qcard); if (r === 'miss') { render(); const sid = M.sid; Timers.later(() => { if (M.sid === sid && M.adv?.q === q) { matchHide(s); render(); } }, 900); SFX.tap(); return true; } return say(r, ['pair'], { pair: 'A pair!' }); }
+  if (d.qflower && kind === 'flowerbed') { const i = s.bed.indexOf(null); if (i < 0) return true; return say(bedPlant(s, i, d.qflower), ['planted', 'right'], { right: 'Just like the picture! Here\'s another.', wrong: 'Not quite like the picture. Tap a flower in the bed to take it out.' }); }
+  if (d.qbed !== undefined && kind === 'flowerbed') { s.bed[+d.qbed] = null; SFX.tap(); q.msg = null; render(); return true; }
+  if (d.qshb && kind === 'shadow') { s.pick = d.qshb; SFX.tap(); q.msg = null; render(); return true; }
+  if (d.qshs && kind === 'shadow') { if (!s.pick) return true; const r = shadowMatch(s, s.pick, d.qshs); s.pick = null; return say(r, ['right'], { right: 'A perfect match!', wrong: 'That shadow has a different shape or size. Try another!' }); }
+  if (d.qloose !== undefined && kind === 'album') { s.pick = +d.qloose; SFX.tap(); q.msg = null; render(); return true; }
+  if (d.qpage && kind === 'album') { if (s.pick === null) return true; const r = albumPut(s, s.pick, d.qpage); s.pick = null; return say(r, ['right'], { wrong: 'Look at the colors: which page matches?' }); }
+  if (d.qdepth !== undefined && kind === 'fishing') { fishCast(s, +d.qdepth); SFX.pop(); q.msg = null; render(); return true; }
+  if (d.qact === 'uncast' && kind === 'fishing') { s.cast = false; q.msg = null; render(); return true; }
+  if (d.qact === 'reel' && kind === 'fishing') return say(fishReel(s, s.t || 0), ['fish'], { fish: 'A fish! Hello, fishy! (Back it goes.)', empty: 'Not yet! Wait for the bobber to dip.' });
+  if (d.qlily !== undefined && kind === 'lily') return say(lilyHop(s, +d.qlily), ['hop'], { wrong: `Which number comes after ${s.at || 'the start'}? Look for ${s.at + 1}!` });
+  if (d.qrefl !== undefined && kind === 'reflect') return say(reflectPick(s, +d.qrefl), ['right'], { right: 'Yes! Upside down, like in water.', wrong: 'Hmm. In water, the top goes to the bottom. Try again!' });
+  if ((d.qact === 'left' || d.qact === 'right') && kind === 'boat') { boatSteer(s, s.lane + (d.qact === 'left' ? -1 : 1)); SFX.tap(); const b = $('#qboat'); if (b) b.style.left = (16.6 + s.lane * 33.3) + '%'; return true; }
+  if (d.qlane !== undefined && kind === 'boat') { boatSteer(s, +d.qlane); SFX.tap(); const b = $('#qboat'); if (b) b.style.left = (16.6 + s.lane * 33.3) + '%'; return true; }
+  if (d.qfind !== undefined && kind === 'discover') { const th = s.things[+d.qfind], r = discoverTap(s, +d.qfind); if (r === 'again') return true; q.msg = `${th.e} ${th.fact}`; SFX.pop(); if (r === 'clear') { speak(th.fact); q.lastFact = q.msg; return questCleared(q), true; } render(); speak(th.fact); return true; }
   if (d.qfog !== undefined && kind === 'mist') return say(mistWipe(s, +d.qfog), ['wiped'], {});
   if (d.qguess !== undefined && kind === 'mist') return say(mistGuess(s, +d.qguess), [], { wrong: 'Not quite! Blow away another cloud and look again.' });
   return false;
@@ -120,12 +157,12 @@ function caveTap(e) {
 function afterQuestRender() {
   const st = M.adv, q = st && st.q; if (!q || st.stage !== 'quest') return stopQuestLoop();
   const dark = $('#qdark'); if (dark) dark.addEventListener('pointerdown', caveTap);
-  if (questStage(q).kind === 'raft' && !q.cleared) {
+  if (['raft', 'flutter', 'fishing', 'boat'].includes(questStage(q).kind) && !q.cleared) {
     if (QT && QT.q === q && QT.i === q.i) return;
     stopQuestLoop(); const s = q.s; s.t = s.t || 0; QT = { q, i: q.i, last: 0 };
     const frame = ts => { if (!QT || QT.q !== M.adv?.q || cur.screen !== 'pet' || M.view !== 'adv' || q.cleared) return stopQuestLoop();
       if (!QT.last || isHidden()) QT.last = ts; s.t += Math.min(0.1, (ts - QT.last) / 1000) * (calm() ? 0.7 : 1); QT.last = ts;
-      const el = $('#qraft'); if (el) el.style.left = raftX(s, s.t) + '%'; QT.raf = requestAnimationFrame(frame); };
+      questTick(q, s); if (q.cleared) return stopQuestLoop(); QT.raf = requestAnimationFrame(frame); };
     QT.raf = requestAnimationFrame(frame);
   } else stopQuestLoop();
 }
@@ -135,4 +172,18 @@ function playEcho(q) {
   const s = q.s, sid = M.sid; if (q.echoing || q.cleared || !s || s.kind !== 'echo' || M.adv?.q !== q) return; q.echoing = true; q.msg = 'Listen…'; render();
   s.seq.slice(0, s.len).forEach((k, j) => Timers.later(() => { if (M.sid !== sid) return; tone(ECHO_NOTES[k], .3, 'sine', 0, .2); const b = $('#qe' + k); if (b) { b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 450); } }, 300 + j * 650));
   Timers.later(() => { q.echoing = false; if (M.sid !== sid) return; q.msg = 'Your turn!'; s.pos = 0; render(); }, 300 + s.len * 650);
+}
+
+const starGrid = dots => `<span class="sgrid">${Array.from({ length: 9 }, (_, i) => `<i class="${dots.includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
+// One frame of a moving stage: move things on screen without a full redraw.
+function questTick(q, s) {
+  if (s.kind === 'raft') { const el = $('#qraft'); if (el) el.style.left = raftX(s, s.t) + '%'; }
+  if (s.kind === 'flutter') s.bf.forEach((b, k) => { const el = $('#qbf' + k); if (!el) return; const p = flutterPos(b, s.t); el.style.left = p.x + '%'; el.style.top = p.y + '%'; el.classList.toggle('resting', p.resting); });
+  if (s.kind === 'fishing') { s.fish.forEach((f, k) => { const el = $('#qfish' + k); if (el) { el.style.left = fishX(f, s.t) + '%'; el.style.transform = `translate(-50%,-50%) scaleX(${f.v > 0 ? -1 : 1})`; } }); const b = $('#qbob'); if (b) b.classList.toggle('dip', fishNibble(s, s.t)); }
+  if (s.kind === 'boat') {
+    const ev = boatStep(s, 0); // (time already advanced by the caller)
+    for (const e of ev) { if (e === 'clear') return questCleared(q); if (e === 'bump') { SFX.tap(); questSay(q, 'Bump! Boats are tough. Keep steering!'); } }
+    const box = $('#qrocks'); if (box) box.innerHTML = s.rocks.filter(r => !r.done && r.at - s.t < 3).map(r => `<span class="qrock" style="left:${16.6 + r.lane * 33.3}%;top:${Math.min(86, 86 - (r.at - s.t) * 26)}%">🪨</span>`).join('');
+    const hop = document.querySelector('.q-boat .qhops'); if (hop) hop.textContent = `${s.passed} / ${s.need}`;
+  }
 }

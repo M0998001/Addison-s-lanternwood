@@ -31,7 +31,35 @@ const QUESTS = {
       { kind: 'chest', name: 'Open the treasure', e: '🧰' },
     ],
   },
+  meadow: {
+    stages: [
+      { kind: 'flutter', name: 'Catch butterflies', e: '🦋' },
+      { kind: 'match', name: 'Flower pairs', e: '🌼' },
+      { kind: 'fork', name: 'Pick a path', e: '🪧', paths: { left: { kind: 'flowerbed', name: 'Copy the flowerbed', e: '🌷' }, right: { kind: 'shadow', name: 'Butterfly shadows', e: '🌑' } } },
+      { kind: 'album', name: 'Butterfly album', e: '📒' },
+      { kind: 'chest', name: 'Open the treasure', e: '🧰' },
+    ],
+  },
+  lake: {
+    stages: [
+      { kind: 'fishing', name: 'Gentle fishing', e: '🎣' },
+      { kind: 'lily', name: 'Lily-pad hops', e: '🪷' },
+      { kind: 'fork', name: 'Pick a path', e: '🪧', paths: { left: { kind: 'reflect', name: 'Star reflections', e: '✨' }, right: { kind: 'boat', name: 'Paper boat', e: '⛵' } } },
+      { kind: 'discover', name: 'Water discoveries', e: '🔍' },
+      { kind: 'chest', name: 'Open the treasure', e: '🧰' },
+    ],
+  },
 };
+// ---- Butterfly Meadow and Moonlight Lake data ----
+const BFLY_KINDS = [['blue', '#5aa8ff'], ['yellow', '#ffd23f'], ['pink', '#ff8fc8'], ['green', '#6fd37a']];
+const MATCH_FLOWERS = ['🌻', '🌷', '🌹', '🌼', '🪻', '🌸'];
+// Water facts (simple, well-known; reviewed wording for a 6-year-old).
+const LAKE_FACTS = [['🐸', 'Frogs start life as tadpoles that swim with a tail.'], ['🐢', 'Turtles come up to the top of the water to breathe air.'], ['🐟', 'Fish breathe underwater with gills.'], ['🦆', 'Ducks have oily feathers that keep them dry.'], ['🪷', 'Water lilies float because their leaves are full of air.'], ['🐌', 'Some snails live under the water and eat tiny plants.']];
+// Little star pictures (dots on a 3×3 grid) for the reflections.
+const STAR_SHAPES = [[0, 4, 8, 2], [0, 1, 5, 8], [3, 4, 2, 7], [6, 4, 1, 2], [0, 3, 4, 7], [0, 2, 4, 7]];
+const mirrorRow = dots => dots.map(d => (2 - Math.floor(d / 3)) * 3 + d % 3).sort((a, b) => a - b); // flip upside down (like water)
+const mirrorCol = dots => dots.map(d => Math.floor(d / 3) * 3 + (2 - d % 3)).sort((a, b) => a - b);
+const LANES = 3;
 // ---- Crystal Caverns and Rainbow Falls data ----
 const CRYSTALS = ['🔷', '🔶', '💜', '💚', '❤️'];
 const PATTERN_SHAPES = ['ABAB', 'AABB', 'ABCABC', 'AAB', 'ABB'];
@@ -100,6 +128,22 @@ function makeStage(q) {
     case 'mix': return { kind: 'mix', at: 0, need: 3, wants: Object.keys(PAINT_MIX).sort(() => r() - .5), picks: [] };
     case 'colorhunt': { const ps = []; for (const y of [40, 76]) for (const x of [18, 50, 82]) ps.push({ x: x + (r() - .5) * 8, y: y + (r() - .5) * 8 });
       const cols = RAINBOW_COLS.map(c => c[0]).sort(() => r() - .5); return { kind: 'colorhunt', at: 0, need: 3, asks: cols.slice(0, 3), things: cols.map((c, k) => ({ c, x: ps[k].x, y: ps[k].y, done: false })) }; }
+    case 'flutter': { // 3 butterflies drift; each rests on a flower now and then: tap while it rests
+      return { kind: 'flutter', need: 3, got: 0, bf: [0, 1, 2].map(k => ({ kind: BFLY_KINDS[k][0], x0: 15 + r() * 70, y0: 30 + r() * 45, vx: (r() < .5 ? -1 : 1) * (9 + r() * 5), vy: (r() < .5 ? -1 : 1) * (6 + r() * 4), off: r() * 4, done: false })) };
+    }
+    case 'match': { const pick = MATCH_FLOWERS.slice().sort(() => r() - .5).slice(0, 4), cards = pick.concat(pick).sort(() => r() - .5); return { kind: 'match', need: 4, pairs: 0, cards: cards.map(e => ({ e, open: false, done: false })), flip: [] }; }
+    case 'flowerbed': { const mk = () => [0, 1, 2].map(() => MATCH_FLOWERS[Math.floor(r() * 4)]); return { kind: 'flowerbed', round: 0, need: 2, want: [mk(), mk()], bed: [null, null, null], pick: null }; }
+    case 'shadow': { const ks = BFLY_KINDS.map(b => b[0]).sort(() => r() - .5).slice(0, 3); return { kind: 'shadow', need: 3, done: [], kinds: ks, shadows: ks.slice().sort(() => r() - .5), pick: null }; }
+    case 'album': { const ks = BFLY_KINDS.slice(0, 3).map(b => b[0]), loose = []; for (const k of ks) for (let n = 0; n < 2; n++) loose.push(k); loose.sort(() => r() - .5);
+      return { kind: 'album', pages: ks, loose: loose.map(k => ({ k, done: false })), need: loose.length, done: 0, pick: null }; }
+    case 'fishing': return { kind: 'fishing', need: 3, got: 0, depth: null, cast: false, bite: false, fish: [0, 1, 2].map(d => ({ d, x0: r() * 100, v: (r() < .5 ? -1 : 1) * (12 + r() * 8) })) };
+    case 'lily': { const cells = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) cells.push({ x: 14 + x * 24 + (r() - .5) * 6, y: 32 + y * 24 + (r() - .5) * 6 }); cells.sort(() => r() - .5);
+      return { kind: 'lily', need: 6, at: 0, pads: cells.slice(0, 9).map((c, k) => Object.assign(c, { n: k < 6 ? k + 1 : null, n2: k >= 6 ? 7 + k - 6 : null })) }; }
+    case 'reflect': { const rounds = [0, 1].map(() => { const sh = STAR_SHAPES[Math.floor(r() * STAR_SHAPES.length)].slice().sort((a, b) => a - b), right = mirrorRow(sh);
+      const rot = d => d.map(x => (x % 3) * 3 + (2 - Math.floor(x / 3))).sort((a, b) => a - b), wrong = [sh, mirrorCol(sh), mirrorCol(right), rot(sh), rot(right)].filter(o => o.join() !== right.join()).filter((o, i, a) => a.findIndex(z => z.join() === o.join()) === i).slice(0, 2);
+      return { sky: sh, opts: [right, ...wrong].sort(() => r() - .5), right }; }); return { kind: 'reflect', at: 0, need: 2, rounds }; }
+    case 'boat': { const rocks = []; let t = 2; for (let k = 0; k < 12; k++) { rocks.push({ lane: Math.floor(r() * LANES), at: t, done: false }); t += 1.4 + r() * .8; } return { kind: 'boat', lane: 1, t: 0, passed: 0, need: 8, bumps: 0, rocks }; }
+    case 'discover': { const fs = LAKE_FACTS.slice().sort(() => r() - .5).slice(0, 4), ps = [[18, 45], [42, 72], [62, 40], [84, 70]]; return { kind: 'discover', need: 4, seen: 0, things: fs.map((f, k) => ({ e: f[0], fact: f[1], x: ps[k][0] + (r() - .5) * 6, y: ps[k][1] + (r() - .5) * 6, seen: false })) }; }
     case 'mist': { const pic = MIST_PICS[Math.floor(r() * MIST_PICS.length)], opts = [pic, ...MIST_PICS.filter(p => p !== pic).sort(() => r() - .5).slice(0, 2)].sort(() => r() - .5);
       return { kind: 'mist', pic, opts, fog: [true, true, true, true, true, true], cleared: 0 }; }
   }
@@ -175,3 +219,31 @@ function mixPick(s, color) {
 function huntPick(s, k) { const t = s.things[k]; if (!t || t.done) return 'again'; if (t.c !== s.asks[s.at]) return 'wrong'; t.done = true; s.at++; return s.at >= s.need ? 'clear' : 'right'; }
 function mistWipe(s, k) { if (!s.fog[k]) return 'again'; s.fog[k] = false; s.cleared++; return 'wiped'; }
 function mistGuess(s, i) { const o = s.opts[i]; if (!o) return 'again'; return o === s.pic ? 'clear' : 'wrong'; }
+
+// ---- Butterfly Meadow moves ----
+const FLUTTER_CYCLE = 4, FLUTTER_REST = 1.6; // seconds flying, then resting on a flower
+function flutterPos(b, t) { const c = (t + b.off) % (FLUTTER_CYCLE + FLUTTER_REST), tf = Math.floor((t + b.off) / (FLUTTER_CYCLE + FLUTTER_REST)) * FLUTTER_CYCLE + Math.min(c, FLUTTER_CYCLE);
+  return { x: qReflect(b.x0 + b.vx * tf, 10, 90), y: qReflect(b.y0 + b.vy * tf, 26, 84), resting: c >= FLUTTER_CYCLE }; }
+function flutterTap(s, k, t) { const b = s.bf[k]; if (!b || b.done) return 'again'; if (!flutterPos(b, t).resting) return 'flying'; b.done = true; s.got++; return s.got >= s.need ? 'clear' : 'caught'; }
+function matchFlip(s, k) { const c = s.cards[k]; if (!c || c.done || c.open || s.flip.length >= 2) return 'again'; c.open = true; s.flip.push(k); if (s.flip.length < 2) return 'one';
+  const [a, b] = s.flip.map(i => s.cards[i]); if (a.e === b.e) { a.done = b.done = true; s.flip = []; s.pairs++; return s.pairs >= s.need ? 'clear' : 'pair'; } return 'miss'; }
+function matchHide(s) { for (const i of s.flip) s.cards[i].open = false; s.flip = []; }
+function bedPlant(s, slot, flower) { if (s.round >= s.need || s.bed[slot] === undefined) return 'again'; s.bed[slot] = flower; if (s.bed.some(x => !x)) return 'planted';
+  if (s.bed.every((x, i) => x === s.want[s.round][i])) { s.round++; s.bed = [null, null, null]; return s.round >= s.need ? 'clear' : 'right'; } return 'wrong'; }
+function shadowMatch(s, kind, shadowKind) { if (s.done.includes(kind)) return 'again'; if (kind !== shadowKind) return 'wrong'; s.done.push(kind); return s.done.length >= s.need ? 'clear' : 'right'; }
+function albumPut(s, i, page) { const b = s.loose[i]; if (!b || b.done) return 'again'; if (b.k !== page) return 'wrong'; b.done = true; s.done++; return s.done >= s.need ? 'clear' : 'right'; }
+// ---- Moonlight Lake moves ----
+const FISH_X = 50, FISH_WINDOW = 9;
+const fishX = (f, t) => qReflect(f.x0 + f.v * t, 6, 94);
+function fishCast(s, depth) { if (s.got >= s.need) return 'again'; s.depth = depth; s.cast = true; return 'cast'; }
+// A fish at the hook's depth swimming past the hook: a nibble (the bobber dips). Reel then.
+const fishNibble = (s, t) => s.cast && s.fish.some(f => f.d === s.depth && Math.abs(fishX(f, t) - FISH_X) <= FISH_WINDOW);
+function fishReel(s, t) { if (!s.cast) return 'again'; if (!fishNibble(s, t)) return 'empty'; /* too early: keep waiting */ s.got++; s.cast = false; const f = s.fish.find(f => f.d === s.depth); f.x0 = (f.x0 + 50) % 100; return s.got >= s.need ? 'clear' : 'fish'; }
+function lilyHop(s, k) { const p = s.pads[k]; if (!p || s.at >= s.need) return 'again'; if (p.n !== s.at + 1) return 'wrong'; s.at++; return s.at >= s.need ? 'clear' : 'hop'; }
+function reflectPick(s, i) { const r = s.rounds[s.at]; if (!r || !r.opts[i]) return 'again'; if (r.opts[i].join() !== r.right.join()) return 'wrong'; s.at++; return s.at >= s.need ? 'clear' : 'right'; }
+// The paper boat: rocks float down three lanes; switching lanes dodges them. A bump just wobbles (no losing).
+const BOAT_REACH = 0.35;
+function boatStep(s, dt) { s.t += dt; const ev = []; for (const rk of s.rocks) { if (rk.done || s.t < rk.at) continue; rk.done = true; if (rk.lane === s.lane) { s.bumps++; ev.push('bump'); } else { s.passed++; ev.push(s.passed >= s.need ? 'clear' : 'pass'); } }
+  if (s.rocks.every(rk => rk.done) && s.passed < s.need) { let t = s.t + 1.5; for (const rk of s.rocks) { rk.at = t; rk.done = false; t += 1.6; } } return ev; }
+const boatSteer = (s, lane) => { s.lane = Math.max(0, Math.min(LANES - 1, lane)); };
+function discoverTap(s, k) { const th = s.things[k]; if (!th || th.seen) return 'again'; th.seen = true; s.seen++; return s.seen >= s.need ? 'clear' : 'fact'; }

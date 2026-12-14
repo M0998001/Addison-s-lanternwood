@@ -51,12 +51,16 @@ def test_trail_fits(make_app, W, H):
     assert a.errors == []
 
 
-LIT = "for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; save(); 0"
+LIT = "for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; save(); 0"  # 36 lanterns
 @pytest.mark.parametrize('qid,side,kinds,reward', [
     ('caverns', 'left', 'pattern,beam,echo,door,chest', "S.pet.relics.includes('gem')"),
     ('caverns', 'right', 'pattern,beam,sort,door,chest', "S.pet.relics.includes('gem')"),
     ('falls', 'left', 'stones,bridge,mix,mist,chest', "S.owned.colors.includes('aqua')"),
-    ('falls', 'right', 'stones,bridge,colorhunt,mist,chest', "S.owned.colors.includes('aqua')")])
+    ('falls', 'right', 'stones,bridge,colorhunt,mist,chest', "S.owned.colors.includes('aqua')"),
+    ('meadow', 'left', 'flutter,match,flowerbed,album,chest', "S.owned.acc.includes('petalaura')"),
+    ('meadow', 'right', 'flutter,match,shadow,album,chest', "S.owned.acc.includes('petalaura')"),
+    ('lake', 'left', 'fishing,lily,reflect,discover,chest', "S.owned.acc.includes('lilycap')"),
+    ('lake', 'right', 'fishing,lily,boat,discover,chest', "S.owned.acc.includes('lilycap')")])
 def test_caverns_and_falls_trails(make_app, qid, side, kinds, reward):
     a = mochi(make_app); a.js(LIT); xp = a.js('S.pet.xp')
     visit(a, 'adventures'); a.page.click(f'[data-adv="{qid}"]'); assert a.page.locator('.qnode').count() == 5
@@ -89,7 +93,11 @@ def test_new_trails_fit(make_app, W, H):
     for qid, side, stops in [('caverns', 'left', {'pattern': '[data-qpick]', 'beam': '[data-qmirror]', 'echo': '[data-qecho="3"]', 'door': '[data-qdoor="2"]'}),
                              ('caverns', 'right', {'sort': '[data-qsort="0"]'}),
                              ('falls', 'left', {'stones': '[data-qstone="2"]', 'bridge': '[data-qplank="4"]', 'mix': '[data-qpaint="blue"]', 'mist': '[data-qfog="5"]'}),
-                             ('falls', 'right', {'colorhunt': '[data-qhunt="5"]'})]:
+                             ('falls', 'right', {'colorhunt': '[data-qhunt="5"]'}),
+                             ('meadow', 'left', {'match': '[data-qcard="7"]', 'flowerbed': '[data-qflower]', 'album': '[data-qpage]'}),
+                             ('meadow', 'right', {'shadow': '[data-qshs]'}),
+                             ('lake', 'left', {'fishing': '[data-qdepth="2"]', 'lily': '[data-qlily]', 'reflect': '[data-qrefl]', 'discover': '[data-qfind]'}),
+                             ('lake', 'right', {'boat': '[data-qact="right"]'})]:
         visit(a, 'adventures'); a.page.click(f'[data-adv="{qid}"]')
         for k, sel in stops.items():
             play_quest(a, side, upto=k); a.js("window.scrollTo(0, 0)")
@@ -98,4 +106,19 @@ def test_new_trails_fit(make_app, W, H):
             for b in a.js(f"[...document.querySelectorAll('{sel.split('=')[0]}]')].map(e => {{ const r = e.getBoundingClientRect(); return [r.width, r.height]; }})" if '=' in sel else "[]"):
                 assert b[0] >= 40 and b[1] >= 40, (qid, k, b)
         a.page.click('.psub .backbtn')
+    assert a.errors == []
+
+
+def test_meadow_and_lake_are_gentle(make_app):
+    a = mochi(make_app); a.js(LIT); visit(a, 'adventures'); a.page.click('[data-adv="meadow"]')
+    i = a.js("M.adv.q.s.bf.findIndex(b => !flutterPos(b, M.adv.q.s.t || 0).resting)")
+    if i >= 0: a.page.dispatch_event(f'[data-qbf="{i}"]', 'click'); assert 'Too fast' in a.page.inner_text('#qmsg') or a.js('M.adv.q.s.got') == 1
+    play_quest(a, upto='match'); c = a.js("M.adv.q.s.cards.map(x => x.e)"); j = next(k for k in range(1, 8) if c[k] != c[0])
+    a.page.click('[data-qcard="0"]'); a.page.click(f'[data-qcard="{j}"]'); a.page.wait_for_timeout(1100); assert a.js("M.adv.q.s.cards.filter(x => x.open).length") == 0
+    play_quest(a, 'right', upto='shadow'); ks = a.js('M.adv.q.s.kinds'); a.page.click(f'[data-qshb="{ks[0]}"]'); a.page.click(f'[data-qshs="{ks[1]}"]')
+    assert 'different shape' in a.page.inner_text('#qmsg') and a.js('M.adv.q.s.done') == []
+    a.page.click('.psub .backbtn'); a.page.click('[data-adv="lake"]'); a.page.click('[data-qdepth="0"]'); a.page.click('[data-qact="reel"]') if not a.js("fishNibble(M.adv.q.s, M.adv.q.s.t)") else None
+    assert a.js('M.adv.q.s.cast') and a.js('M.adv.q.s.got') == 0
+    play_quest(a, upto='lily'); wrong = a.js("M.adv.q.s.pads.findIndex(p => p.n === 3)"); a.page.click(f'[data-qlily="{wrong}"]'); assert 'Look for 1' in a.page.inner_text('#qmsg')
+    play_quest(a, 'left', upto='discover'); a.page.click('[data-qfind="0"]'); assert a.js('M.adv.q.s.things[0].fact') in a.page.inner_text('#qmsg')
     assert a.errors == []

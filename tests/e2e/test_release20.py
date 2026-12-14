@@ -158,10 +158,11 @@ def test_leaving_cancels_timers_and_stale_callbacks(make_app):
     a = mochi(make_app); a.js("for (const k of SUBJECT_KEYS) for (let l = 1; l <= 6; l++) S.prog[k].best[l] = 9; save(); 0")  # (ADV-01: the first places are trails now)
     # pairs: flip two cards, leave before they settle, start another adventure: old callback must not touch it
     visit(a, 'adventures')
-    pairs = a.js("ADVENTURES.find(z => z.puzzle === 'pairs' && !QUESTS[z.id] && adventureOpen(S, z)).id")
-    a.page.click(f'[data-adv="{pairs}"]'); a.page.click('[data-card="0"]'); a.page.click('[data-card="1"]')
-    a.page.click('.psub .backbtn'); a.page.click(f'[data-adv="{pairs}"]'); a.page.wait_for_timeout(1200)
-    assert a.js("M.adv.cards.filter(c => c.done || c.open).length") == 0
+    from questhelp import play_quest  # (ADV-01: the flower pairs are a stop on the Butterfly Meadow trail now)
+    a.page.click('[data-adv="meadow"]'); play_quest(a, upto='match'); c = a.js("M.adv.q.s.cards.map(x => x.e)"); j = next(k for k in range(1, 8) if c[k] != c[0])
+    a.page.click('[data-qcard="0"]'); a.page.click(f'[data-qcard="{j}"]')
+    a.page.click('.psub .backbtn'); a.page.click('[data-adv="meadow"]'); a.page.wait_for_timeout(1200)
+    assert a.js("M.adv.q.i") == 0 and a.js("M.adv.q.s.kind") == 'flutter'
     # sequence: leave while the pattern plays; nothing lights up or re-renders later
     seq = a.js("ADVENTURES.find(z => z.puzzle === 'sequence' && !QUESTS[z.id] && adventureOpen(S, z)).id")
     a.page.click('.psub .backbtn'); a.page.click(f'[data-adv="{seq}"]'); a.page.wait_for_timeout(300)

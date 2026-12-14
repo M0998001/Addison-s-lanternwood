@@ -80,6 +80,16 @@ function solveStage(q) {
   else if (k === 'bridge') { while (s.at < s.need) L.bridgePick(s, s.planks.findIndex(p => !p.used && p.n === s.gaps[s.at])); }
   else if (k === 'mix') { while (s.at < s.need) for (const c of L.PAINT_MIX[s.wants[s.at]]) L.mixPick(s, c); }
   else if (k === 'colorhunt') { while (s.at < s.need) L.huntPick(s, s.things.findIndex(t => t.c === s.asks[s.at])); }
+  else if (k === 'flutter') { assert.ok(s.bf.length === 3); let t = 0; while (s.got < s.need && t < 60) { s.bf.forEach((b, i) => { if (!b.done && L.flutterPos(b, t).resting) L.flutterTap(s, i, t); }); t += .1; } assert.strictEqual(s.got, 3); }
+  else if (k === 'match') { const byE = {}; s.cards.forEach((c, i) => (byE[c.e] = byE[c.e] || []).push(i)); for (const [a2, b2] of Object.values(byE)) { L.matchFlip(s, a2); L.matchFlip(s, b2); } }
+  else if (k === 'flowerbed') { while (s.round < s.need) s.want[s.round].slice().forEach((f, i) => L.bedPlant(s, i, f)); }
+  else if (k === 'shadow') { for (const kk of s.kinds) L.shadowMatch(s, kk, kk); }
+  else if (k === 'album') { s.loose.forEach((b, i) => L.albumPut(s, i, b.k)); }
+  else if (k === 'fishing') { for (let d = 0; d < 3 && s.got < s.need; d++) { L.fishCast(s, d); let t = 0; while (!L.fishNibble(s, t) && t < 30) t += .05; assert.ok(t < 30, 'a fish comes by'); L.fishReel(s, t); } }
+  else if (k === 'lily') { for (let n = 1; n <= 6; n++) L.lilyHop(s, s.pads.findIndex(p => p.n === n)); }
+  else if (k === 'reflect') { while (s.at < s.need) { const r = s.rounds[s.at]; L.reflectPick(s, r.opts.findIndex(o => o.join() === r.right.join())); } }
+  else if (k === 'boat') { let t = 0; while (s.passed < s.need && t < 120) { const next = s.rocks.filter(r => !r.done).sort((a2, b2) => a2.at - b2.at)[0]; if (next && next.lane === s.lane) L.boatSteer(s, (s.lane + 1) % 3); L.boatStep(s, .05); t += .05; } assert.strictEqual(s.bumps, 0); }
+  else if (k === 'discover') { s.things.forEach((_, i) => L.discoverTap(s, i)); }
   else if (k === 'mist') { L.mistWipe(s, 0); L.mistWipe(s, 3); assert.strictEqual(L.mistGuess(s, s.opts.indexOf(s.pic)), 'clear'); return; }
   else if (k === 'chest') { for (const c of q.clues) L.chestEnter(q, c); return; }
 }
@@ -114,4 +124,26 @@ test('mixing: two pots make the color; a wrong pair names what it made', () => {
 test('bridge planks: too short and too long are told apart; a used plank stays used', () => {
   const s = { kind: 'bridge', at: 0, need: 3, gaps: [2, 3, 1], planks: [1, 2, 3, 2, 1].map(n => ({ n, used: false })) };
   assert.strictEqual(L.bridgePick(s, 0), 'short'); assert.strictEqual(L.bridgePick(s, 2), 'long'); assert.strictEqual(L.bridgePick(s, 1), 'right'); assert.strictEqual(L.bridgePick(s, 1), 'again');
+});
+
+test('Butterfly Meadow and Moonlight Lake: five stops each, new games, both paths finishable', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    assert.strictEqual(trail('meadow', seed, 'left').kinds, 'flutter,match,flowerbed,album,chest'); assert.strictEqual(trail('meadow', seed, 'right').kinds, 'flutter,match,shadow,album,chest');
+    assert.strictEqual(trail('lake', seed, 'left').kinds, 'fishing,lily,reflect,discover,chest'); assert.strictEqual(trail('lake', seed, 'right').kinds, 'fishing,lily,boat,discover,chest');
+  }
+});
+test('butterflies can only be caught resting; fish only when one swims by; early reeling keeps waiting', () => {
+  const q = L.makeQuest('meadow', 4), s = q.s, b = s.bf[0]; let t = 0; while (L.flutterPos(b, t).resting) t += .05; assert.strictEqual(L.flutterTap(s, 0, t), 'flying');
+  const f = { kind: 'fishing', need: 3, got: 0, depth: null, cast: false, fish: [{ d: 0, x0: 10, v: 10 }, { d: 1, x0: 90, v: -10 }, { d: 2, x0: 50, v: 10 }] };
+  assert.strictEqual(L.fishReel(f, 0), 'again'); L.fishCast(f, 0); assert.strictEqual(L.fishReel(f, 0), 'empty'); assert.ok(f.cast); assert.strictEqual(L.fishReel(f, 4), 'fish');
+});
+test('reflections: one right answer among different pictures; facts are short', () => {
+  for (let seed = 1; seed < 60; seed++) { const q = L.makeQuest('lake', seed); q.i = 2; q.path = 'left'; const st = (L.questAdvance(Object.assign(q, { i: 1 })), q.s); for (const r of st.rounds) { assert.ok(r.opts.length >= 2); assert.strictEqual(new Set(r.opts.map(o => o.join())).size, r.opts.length); assert.strictEqual(r.opts.filter(o => o.join() === r.right.join()).length, 1); } }
+  for (const [, fact] of L.LAKE_FACTS) assert.ok(fact.split(' ').length <= 12, fact);
+});
+test('lily pads: hop in number order; wrong pads are refused; boat bumps never end the ride', () => {
+  const q = L.makeQuest('lake', 3); q.i = 1; L.questAdvance(Object.assign(q, { i: 0 })); const s = q.s;
+  assert.strictEqual(L.lilyHop(s, s.pads.findIndex(p => p.n === 2)), 'wrong'); assert.strictEqual(L.lilyHop(s, s.pads.findIndex(p => p.n === 1)), 'hop');
+  const b = { kind: 'boat', lane: 1, t: 0, passed: 0, need: 8, bumps: 0, rocks: [{ lane: 1, at: .1, done: false }] };
+  for (let k = 0; k < 400; k++) L.boatStep(b, .05); assert.ok(b.bumps >= 1 && b.passed === 0 && b.rocks.some(r => !r.done), 'more rocks keep coming');
 });

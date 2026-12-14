@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.3.2 — Butterfly Meadow and Moonlight Lake trails (Work Order 02, ADV-01)
+
+- **🦋 Butterfly Meadow:**
+  1. **Catch butterflies:** tap one while it rests on a flower.
+  2. **Flower pairs:** a memory game.
+  3. **Pick a path:**
+     - **Copy the flowerbed:** plant flowers to match a picture.
+     - **Butterfly shadows:** match each butterfly to its shadow by size.
+  4. **Butterfly album:** put each butterfly on the page of its color.
+  5. **The treasure chest.**
+- **🌙 Moonlight Lake:**
+  1. **Gentle fishing:** pick a depth, wait for the bobber to dip, reel. Every fish goes back in the water.
+  2. **Lily-pad hops:** hop in number order, 1 to 6.
+  3. **Pick a path:**
+     - **Star reflections:** pick how the stars look upside down in the water.
+     - **Paper boat:** steer around rocks; a bump only wobbles.
+  4. **Water discoveries:** tap frogs, turtles, fish, ducks… to hear a simple true fact about each.
+  5. **The treasure chest.**
+- Same lantern requirements (8 and 12) and the same one-time rewards (Petal Aura, Lily Cap). Earlier clears still count. Ancient Ruins, Secret Garden and Starlight Mountain are next.
+- The water facts are short and well-known, but please have a grown-up give them a quick read.
+
 ## 2.3.1 — Crystal Caverns and Rainbow Falls trails (Work Order 02, ADV-01)
 
 - **💎 Crystal Caverns:**
